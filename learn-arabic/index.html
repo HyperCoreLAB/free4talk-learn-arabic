@@ -1207,6 +1207,212 @@
       cursor: pointer;
     }
 
+    .lib-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 2px 12px;
+      margin-bottom: 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .lib-tabs::-webkit-scrollbar { display: none; }
+
+    .lib-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 31px;
+      padding: 0 13px;
+      border-radius: 9999px;
+      border: 1px solid var(--glass-border-subtle);
+      background: var(--glass-bg);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+    .lib-tab:hover { background: var(--pill-active-bg); color: var(--text-primary); }
+    .lib-tab:active { transform: scale(0.96); }
+    .lib-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.24);
+    }
+
+    /* Inline PDF Viewer Control Strip (Reload + Switch Engine - zero external links) */
+    .pdf-engine-bar {
+      width: 100%;
+      max-width: 960px;
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .pdf-engine-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Universal Inline Content Stage (Articles, Fatwas, Audios, Videos, Posters) */
+    .content-stage-card {
+      width: 100%;
+      max-width: 820px;
+      margin: 8px auto 24px;
+      padding: 20px 22px;
+      border-radius: 22px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--page-shadow);
+      color: var(--text-primary);
+      user-select: text;
+    }
+    .content-stage-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .content-stage-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.35;
+      margin: 0 0 6px;
+      letter-spacing: -0.015em;
+    }
+    .content-stage-author {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .content-stage-body {
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .content-media-player {
+      width: 100%;
+      margin: 12px 0 14px;
+      border-radius: 14px;
+      background: #000000;
+      max-height: 62dvh;
+    }
+    .content-audio-player {
+      width: 100%;
+      margin: 12px 0 14px;
+      border-radius: 9999px;
+    }
+    .content-poster-img {
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      display: block;
+      margin: 10px 0;
+      box-shadow: var(--page-shadow);
+    }
+    .content-track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .content-track-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border-subtle);
+      background: var(--pill-active-bg);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .content-track-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Settings Sheet Controls */
+    .settings-group {
+      margin-bottom: 12px;
+    }
+    .settings-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .settings-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .settings-seg-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .settings-pill {
+      height: 34px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border-subtle);
+      background: var(--ios-modal-tile);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .settings-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .settings-select {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border-subtle);
+      background: var(--ios-modal-tile);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+      margin-bottom: 7px;
+    }
+
     .lib-section-head {
       display: flex;
       align-items: center;
@@ -1713,6 +1919,9 @@
       <header id="topBarWrap">
         <div id="topHeader" class="liquid-glass">
           <div class="hdr-group">
+            <button id="settingsBtn" class="glass-btn icon-btn" title="Settings" aria-label="Settings">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
             <button id="backToLibraryBtn" class="glass-btn reader-only" title="Back to Books" aria-label="Back to Books" style="padding: 0 8px;">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
               <span id="backBooksLabel" class="mobile-collapse">Books</span>
@@ -1776,6 +1985,16 @@
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               <span id="libUploadLabel">Add PDF</span>
             </button>
+          </div>
+
+          <div id="libTabs" class="lib-tabs" role="tablist" aria-label="IslamHouse Categories">
+            <button class="lib-tab active" data-type="books" role="tab" aria-selected="true">Books (PDF)</button>
+            <button class="lib-tab" data-type="articles" role="tab" aria-selected="false">Articles</button>
+            <button class="lib-tab" data-type="fatwa" role="tab" aria-selected="false">Fatwa</button>
+            <button class="lib-tab" data-type="audios" role="tab" aria-selected="false">Audios</button>
+            <button class="lib-tab" data-type="videos" role="tab" aria-selected="false">Videos</button>
+            <button class="lib-tab" data-type="quran" role="tab" aria-selected="false">Quran</button>
+            <button class="lib-tab" data-type="poster" role="tab" aria-selected="false">Posters</button>
           </div>
 
           <div class="lib-section-head">
@@ -1865,6 +2084,51 @@
         <div id="prayerTitle" class="prayer-title">Don't forget to pray</div>
         <div id="prayerSub" class="prayer-sub">Take a moment to remember Allah and offer your Salah on time.</div>
         <button id="prayerOkBtn" class="prayer-btn" type="button">InshaAllah</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Sheet (100% iOS 27.3 Liquid Glass Blur - Opens from Left Home Settings Button) -->
+  <div id="settingsModal" class="ios-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="ios-sheet-card ios-liquid-glass">
+      <div class="ios-sheet-inner">
+        <div class="access-head">
+          <div>
+            <div id="settingsModalTitle" class="access-title">Settings</div>
+            <div id="settingsModalSub" class="access-sub">Theme, language, Salat reminder &amp; room preferences.</div>
+          </div>
+          <button id="closeSettingsModalBtn" class="ios-close-btn" title="Close Settings" aria-label="Close Settings">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="settings-group">
+          <div id="setThemeLbl" class="settings-label">Theme</div>
+          <div class="settings-seg">
+            <button id="setThemeLight" class="settings-pill" type="button">☀️ Light</button>
+            <button id="setThemeSepia" class="settings-pill" type="button">📜 Sepia</button>
+            <button id="setThemeDark" class="settings-pill" type="button">🌙 Dark</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div id="setLangLbl" class="settings-label">App Interface</div>
+          <div class="settings-seg-2">
+            <button id="setLangEn" class="settings-pill" type="button">English</button>
+            <button id="setLangBn" class="settings-pill" type="button">বাংলা</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div id="setPrayerLbl" class="settings-label">Salat Reminder Language (Local Timezone)</div>
+          <select id="settingsPrayerLangSelect" class="settings-select" aria-label="Salat Reminder Language"></select>
+          <button id="previewPrayerBtn" class="mob-menu-btn accent" type="button" style="height:34px;font-size:12px;">Preview Salat Reminder</button>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button id="settingsRoomBtn" class="mob-menu-btn" type="button" style="flex:1;height:36px;font-size:12px;">Room Control</button>
+          <button id="clearCacheBtn" class="mob-menu-btn" type="button" style="flex:1;height:36px;font-size:12px;">Refresh Cache</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2155,7 +2419,22 @@
         "Africa/Nairobi": "sw", "Africa/Dar_es_Salaam": "sw", "Africa/Mogadishu": "so",
         "Africa/Lagos": "ha", "Africa/Addis_Ababa": "am", "Africa/Asmara": "ti",
         "Indian/Antananarivo": "mg", "Africa/Kigali": "rw", "Africa/Harare": "sn",
-        "Africa/Blantyre": "ny", "Africa/Johannesburg": "zu"
+        "Africa/Blantyre": "ny", "Africa/Johannesburg": "zu",
+        "Europe/London": "en", "Europe/Dublin": "en",
+        "America/New_York": "en", "America/Chicago": "en", "America/Denver": "en", "America/Los_Angeles": "en",
+        "America/Toronto": "en", "America/Vancouver": "en", "Australia/Sydney": "en", "Australia/Melbourne": "en",
+        "Australia/Brisbane": "en", "Australia/Perth": "en", "Pacific/Auckland": "en",
+        "America/Montreal": "fr", "Africa/Abidjan": "fr", "Africa/Bamako": "fr", "Africa/Conakry": "fr",
+        "Africa/Ouagadougou": "fr", "Africa/Niamey": "fr", "Africa/Ndjamena": "fr", "Africa/Douala": "fr",
+        "Africa/Kinshasa": "fr", "Africa/Brazzaville": "fr", "Africa/Libreville": "fr",
+        "America/Guatemala": "es", "America/Havana": "es", "America/Santo_Domingo": "es",
+        "America/La_Paz": "es", "America/Montevideo": "es", "America/Asuncion": "es",
+        "America/Guayaquil": "es", "America/Panama": "es", "America/Costa_Rica": "es",
+        "America/El_Salvador": "es", "America/Tegucigalpa": "es", "America/Managua": "es",
+        "America/Manaus": "pt", "America/Bahia": "pt", "America/Belem": "pt",
+        "Africa/Luanda": "pt", "Africa/Maputo": "pt", "Asia/Dili": "pt",
+        "Asia/Novosibirsk": "ru", "Asia/Vladivostok": "ru", "Asia/Krasnoyarsk": "ru", "Asia/Irkutsk": "ru",
+        "Europe/Samara": "ru", "Asia/Omsk": "ru", "Asia/Pyongyang": "ko", "Asia/Qostanay": "kk"
       };
 
       function resolvePrayerCode(raw) {
@@ -2168,12 +2447,23 @@
         return null;
       }
 
-      function detectLocalPrayerLangCode() {
+      function detectLocalPrayerLangCode(ignoreSaved) {
+        // 0. Honor explicit user selection in Settings (unless requesting raw auto-detection)
+        if (!ignoreSaved) {
+          const saved = readStore('la_prayer_lang', 'auto');
+          if (saved && saved !== 'auto' && PRAYER_I18N[saved]) return saved;
+        }
         // 1. Prioritize local timezone first (reliable across Free4Talk WebRTC & en-US browsers)
         try {
           const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-          if (tz && TZ_TO_LANG[tz] && PRAYER_I18N[TZ_TO_LANG[tz]]) {
-            return TZ_TO_LANG[tz];
+          if (tz) {
+            if (TZ_TO_LANG[tz] && PRAYER_I18N[TZ_TO_LANG[tz]]) return TZ_TO_LANG[tz];
+            const tzLower = tz.toLowerCase();
+            for (const key in TZ_TO_LANG) {
+              if (key.toLowerCase() === tzLower && PRAYER_I18N[TZ_TO_LANG[key]]) {
+                return TZ_TO_LANG[key];
+              }
+            }
           }
         } catch (_) {}
 
@@ -2216,6 +2506,7 @@
         activeBookType: 'default',
         activeRemotePdfUrl: '',
         activeRemoteTitle: '',
+        activeSyncItem: null,
         defaultPdfLoaded: false,
         pdfBytes: null,
         isCustomPdf: false,
@@ -2306,6 +2597,19 @@
       const libSectionMeta = document.getElementById('libSectionMeta');
       const bookGrid = document.getElementById('bookGrid');
       const libScrollSentinel = document.getElementById('libScrollSentinel');
+      const libTabs = document.getElementById('libTabs');
+      const settingsBtn = document.getElementById('settingsBtn');
+      const settingsModal = document.getElementById('settingsModal');
+      const closeSettingsModalBtn = document.getElementById('closeSettingsModalBtn');
+      const settingsPrayerLangSelect = document.getElementById('settingsPrayerLangSelect');
+      const previewPrayerBtn = document.getElementById('previewPrayerBtn');
+      const settingsRoomBtn = document.getElementById('settingsRoomBtn');
+      const clearCacheBtn = document.getElementById('clearCacheBtn');
+      const setThemeLight = document.getElementById('setThemeLight');
+      const setThemeSepia = document.getElementById('setThemeSepia');
+      const setThemeDark = document.getElementById('setThemeDark');
+      const setLangEn = document.getElementById('setLangEn');
+      const setLangBn = document.getElementById('setLangBn');
       const libSentinelText = document.getElementById('libSentinelText');
       const prayerModal = document.getElementById('prayerModal');
       const prayerCard = document.getElementById('prayerCard');
@@ -3593,8 +3897,12 @@
             f4t.participants = Array.isArray(msg.data) ? msg.data : (Array.isArray(msg.participants) ? msg.participants : []);
             if (f4t.isHost) {
               broadcastState();
-              if (state.isCustomPdf && state.customPdfBytes && state.accessMode === 'host_only') {
-                broadcastCustomPdfToRoom(state.customPdfName, state.customPdfBytes);
+              if (state.accessMode === 'host_only') {
+                if (state.activeSyncItem) {
+                  broadcastOpenBook(state.activeSyncItem);
+                } else if (state.isCustomPdf && state.customPdfBytes) {
+                  broadcastCustomPdfToRoom(state.customPdfName, state.customPdfBytes);
+                }
               }
             }
             break;
@@ -3623,6 +3931,22 @@
                 openDefaultBookFromLibrary(true);
               } else if (data.bookType === 'islamhouse' && data.pdfUrl) {
                 openIslamHousePdf(data.title || 'Book', data.pdfUrl, true);
+              } else if (data.bookType === 'islamhouse_media' && data.item) {
+                openIslamHouseContent(data.item, data.contentType || 'articles', true);
+              }
+              break;
+            }
+
+            if (data.type === 'MEDIA_SYNC' && state.accessMode === 'host_only') {
+              const mediaEl = pagesContainer.querySelector('audio, video');
+              if (mediaEl) {
+                try {
+                  if (typeof data.time === 'number' && Math.abs(mediaEl.currentTime - data.time) > 1.5) {
+                    mediaEl.currentTime = data.time;
+                  }
+                  if (data.playing) mediaEl.play().catch(() => {});
+                  else mediaEl.pause();
+                } catch (_) {}
               }
               break;
             }
@@ -3707,6 +4031,7 @@
       // ================================================================
       const ihCache = new Map();
       const libState = {
+        type: 'books',
         lang: 'en',
         page: 1,
         hasMore: false,
@@ -3768,7 +4093,8 @@
           updateBookMetaUI();
           resizeSlotsPreserveScroll();
         }
-        if (!fromSync) broadcastOpenBook({ bookType: 'default' });
+        state.activeSyncItem = { bookType: 'default' };
+        if (!fromSync) broadcastOpenBook(state.activeSyncItem);
       }
 
       function pickPdfAttachment(item) {
@@ -3813,30 +4139,37 @@
         loaderText.textContent = state.lang === 'bn' ? `খোলা হচ্ছে: ${title}...` : `Opening ${title}...`;
         if (!fromSync) broadcastOpenBook({ bookType: 'islamhouse', title, pdfUrl });
 
-        // 0ms instant inline PDF viewer (skips CORS probe on islamhouse.com to cut 1.8s latency)
-        let host = '';
-        try { host = new URL(pdfUrl).host; } catch (_) {}
-        if (host && !host.includes('islamhouse.com')) {
-          try {
-            const ctrl = new AbortController();
-            const t = setTimeout(() => ctrl.abort(), 1200);
-            const res = await fetch(pdfUrl, { mode: 'cors', signal: ctrl.signal });
-            clearTimeout(t);
-            if (res.ok) {
-              const buf = await res.arrayBuffer();
-              const bytes = new Uint8Array(buf);
-              if (bytes.length > 100 && bytes[0] === 0x25 && bytes[1] === 0x50) {
-                state.customPdfBytes = bytes;
-                await openPdfBytes(title + '.pdf', bytes, true);
-                state.activeBookType = 'islamhouse';
-                state.activeRemotePdfUrl = pdfUrl;
-                state.activeRemoteTitle = title;
-                applyPermissionsUI();
-                return;
-              }
-            }
-          } catch (_) {}
-        }
+        state.activeSyncItem = { bookType: 'islamhouse', title, pdfUrl };
+
+        // Dual-engine inline PDF viewer: tries fast PDF.js range stream (full zoom/dark/sync) if CORS allows,
+        // otherwise drops cleanly into instant multi-engine inline viewer (Google Viewer + Drive Viewer + Direct Embed)
+        try {
+          const pdfjsLib = await ensurePdfJs();
+          const loadingTask = pdfjsLib.getDocument({
+            url: pdfUrl,
+            disableAutoFetch: true,
+            disableStream: false,
+            rangeChunkSize: 65536
+          });
+          const streamedDoc = await Promise.race([
+            loadingTask.promise,
+            new Promise((_, rej) => setTimeout(() => rej(new Error('stream_timeout')), 1900))
+          ]);
+          if (streamedDoc && streamedDoc.numPages > 0) {
+            customPdfDoc = streamedDoc;
+            state.nativeEmbedMode = false;
+            state.totalPages = streamedDoc.numPages;
+            state.page = 1;
+            pdfLoader.classList.add('hidden');
+            pagesContainer.classList.remove('hidden');
+            iosScrollTrack.classList.remove('hidden');
+            updateBookMetaUI();
+            buildChapterSidebar();
+            populatePageSelect();
+            buildCustomPdfSlots(streamedDoc);
+            return;
+          }
+        } catch (_) {}
 
         state.nativeEmbedMode = true;
         state.totalPages = 1;
@@ -3846,24 +4179,203 @@
         iosScrollTrack.classList.add('hidden');
 
         const safeTitle = String(title || 'Book').replace(/</g, '&lt;');
+        const isBn = state.lang === 'bn';
+        const engines = [
+          { name: 'Google Viewer', build: (u) => `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(u)}` },
+          { name: 'Drive Viewer', build: (u) => `https://drive.google.com/viewerng/viewer?embedded=true&url=${encodeURIComponent(u)}` },
+          { name: 'Direct PDF', build: (u) => `${u}#toolbar=0&navpanes=0&view=FitH` }
+        ];
+        let engineIdx = 0;
+
+        const bar = document.createElement('div');
+        bar.className = 'pdf-engine-bar liquid-glass';
+        bar.innerHTML = `
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;max-width:52%;">${safeTitle}</span>
+          <div class="pdf-engine-actions">
+            <button type="button" class="glass-btn pdf-reload-btn">${isBn ? 'রিলোড PDF' : 'Reload PDF'}</button>
+            <button type="button" class="glass-btn accent-btn pdf-switch-btn">${isBn ? 'ভিউয়ার বদলান' : 'Switch Viewer'}</button>
+          </div>`;
+        pagesContainer.appendChild(bar);
+
         const wrap = document.createElement('div');
         wrap.className = 'iframe-loader-wrap';
 
         const overlay = document.createElement('div');
         overlay.className = 'iframe-loader-overlay';
-        overlay.innerHTML = `<div class="spinner"></div><div>${state.lang === 'bn' ? 'বই লোড হচ্ছে...' : 'Loading book...'}</div>`;
+        overlay.innerHTML = `<div class="spinner"></div><div>${isBn ? 'পিডিএফ লোড হচ্ছে...' : 'Loading PDF...'}</div>`;
 
         const iframe = document.createElement('iframe');
-        iframe.src = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(pdfUrl)}`;
         iframe.title = safeTitle;
         iframe.setAttribute('loading', 'eager');
-        iframe.addEventListener('load', () => overlay.classList.add('done'), { once: true });
-        setTimeout(() => overlay.classList.add('done'), 3500);
+
+        function loadEngine(idx) {
+          engineIdx = idx % engines.length;
+          overlay.classList.remove('done');
+          const eng = engines[engineIdx];
+          iframe.src = eng.build(pdfUrl);
+          setTimeout(() => overlay.classList.add('done'), 3200);
+        }
+
+        iframe.addEventListener('load', () => overlay.classList.add('done'));
+        bar.querySelector('.pdf-reload-btn').addEventListener('click', () => {
+          overlay.classList.remove('done');
+          const bust = (pdfUrl.includes('?') ? '&' : '?') + '_r=' + Date.now();
+          iframe.src = engines[engineIdx].build(pdfUrl + (engineIdx === 2 ? '' : bust));
+          setTimeout(() => overlay.classList.add('done'), 3200);
+        });
+        bar.querySelector('.pdf-switch-btn').addEventListener('click', () => {
+          loadEngine(engineIdx + 1);
+          showToast(`${engines[engineIdx].name}`);
+        });
 
         wrap.appendChild(overlay);
         wrap.appendChild(iframe);
         pagesContainer.appendChild(wrap);
+        loadEngine(0);
 
+        updateBookMetaUI();
+        buildChapterSidebar();
+        populatePageSelect();
+      }
+
+      function stripHtmlTags(html) {
+        if (!html) return '';
+        const div = document.createElement('div');
+        div.innerHTML = String(html);
+        return (div.textContent || div.innerText || '').replace(/\n{3,}/g, '\n\n').trim();
+      }
+
+      function broadcastMediaSync(mediaEl) {
+        if (!f4t.inRoom || !f4t.isHost || state.accessMode !== 'host_only') return;
+        const recipients = getViewerIds();
+        if (!recipients.length) return;
+        postToParent({
+          cmd: 'MESSAGE',
+          protocol: 'TCP',
+          to: recipients.join('|'),
+          data: { type: 'MEDIA_SYNC', playing: !mediaEl.paused, time: mediaEl.currentTime || 0 }
+        });
+      }
+
+      async function openIslamHouseContent(item, contentType, fromSync) {
+        const title = item.title || 'IslamHouse';
+        state.activeBookType = 'islamhouse';
+        state.isCustomPdf = true;
+        state.customPdfName = title;
+        state.customPdfBytes = null;
+        state.activeSyncItem = { bookType: 'islamhouse_media', contentType, item };
+        enterReaderView();
+        cleanupActiveDocument();
+        state.nativeEmbedMode = true;
+        state.totalPages = 1;
+        state.page = 1;
+        pdfLoader.classList.add('hidden');
+        pagesContainer.classList.remove('hidden');
+        iosScrollTrack.classList.add('hidden');
+        if (!fromSync) broadcastOpenBook(state.activeSyncItem);
+
+        let fullItem = item;
+        const itemUrl = item.api_url || `${ISLAMHOUSE_API_BASE}/main/get-item/${item.id}/${libState.lang}/json`;
+        if (!item.full_description && (!Array.isArray(item.attachments) || !item.attachments.length)) {
+          try {
+            const res = await fetch(itemUrl);
+            if (res.ok) fullItem = await res.json();
+          } catch (_) {}
+        }
+
+        const atts = Array.isArray(fullItem.attachments) ? fullItem.attachments : [];
+        const pdfAtt = pickPdfAttachment(fullItem);
+        if (contentType === 'books' && pdfAtt && pdfAtt.url) {
+          openIslamHousePdf(title, pdfAtt.url, fromSync);
+          return;
+        }
+
+        const author = (Array.isArray(fullItem.prepared_by) && fullItem.prepared_by[0] && fullItem.prepared_by[0].title)
+          ? fullItem.prepared_by[0].title
+          : 'IslamHouse';
+        const bodyText = stripHtmlTags(fullItem.full_description || fullItem.description || '');
+        const safeTitle = String(title).replace(/</g, '&lt;');
+        const safeAuthor = String(author).replace(/</g, '&lt;');
+
+        const card = document.createElement('div');
+        card.className = 'content-stage-card';
+        card.innerHTML = `
+          <span class="content-stage-badge">${String(contentType || 'item').toUpperCase()} • ${libState.lang.toUpperCase()}</span>
+          <h2 class="content-stage-title">${safeTitle}</h2>
+          <div class="content-stage-author">${safeAuthor}</div>`;
+
+        const audioAtts = atts.filter((a) => a && a.url && (/mp3|ogg|wav|m4a/i.test(String(a.extension_type || a.url))));
+        const videoAtts = atts.filter((a) => a && a.url && (/mp4|webm|m4v/i.test(String(a.extension_type || a.url))));
+        const imgAtts = atts.filter((a) => a && a.url && (/jpg|jpeg|png|webp|gif/i.test(String(a.extension_type || a.url))));
+
+        if (videoAtts.length) {
+          const vid = document.createElement('video');
+          vid.className = 'content-media-player';
+          vid.controls = true;
+          vid.playsInline = true;
+          vid.preload = 'metadata';
+          vid.src = videoAtts[0].url;
+          vid.addEventListener('play', () => broadcastMediaSync(vid));
+          vid.addEventListener('pause', () => broadcastMediaSync(vid));
+          vid.addEventListener('seeked', () => broadcastMediaSync(vid));
+          card.appendChild(vid);
+        } else if (audioAtts.length) {
+          const aud = document.createElement('audio');
+          aud.className = 'content-audio-player';
+          aud.controls = true;
+          aud.preload = 'metadata';
+          aud.src = audioAtts[0].url;
+          aud.addEventListener('play', () => broadcastMediaSync(aud));
+          aud.addEventListener('pause', () => broadcastMediaSync(aud));
+          aud.addEventListener('seeked', () => broadcastMediaSync(aud));
+          card.appendChild(aud);
+
+          if (audioAtts.length > 1) {
+            const list = document.createElement('div');
+            list.className = 'content-track-list';
+            audioAtts.forEach((t, i) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'content-track-btn' + (i === 0 ? ' active' : '');
+              btn.innerHTML = `<span>${i + 1}. ${(t.description || title).replace(/</g, '&lt;')}</span><span>${t.size || 'MP3'}</span>`;
+              btn.addEventListener('click', () => {
+                list.querySelectorAll('.content-track-btn').forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+                aud.src = t.url;
+                aud.play().catch(() => {});
+              });
+              list.appendChild(btn);
+            });
+            card.appendChild(list);
+          }
+        } else if (imgAtts.length || (contentType === 'poster' && normalizeImageUrl(fullItem.image))) {
+          const posterSrc = imgAtts.length ? imgAtts[0].url : normalizeImageUrl(fullItem.image);
+          const pImg = document.createElement('img');
+          pImg.className = 'content-poster-img';
+          pImg.src = posterSrc;
+          pImg.alt = safeTitle;
+          pImg.referrerPolicy = 'no-referrer';
+          card.appendChild(pImg);
+        }
+
+        if (pdfAtt && pdfAtt.url && !audioAtts.length && !videoAtts.length && !imgAtts.length) {
+          const openPdfBtn = document.createElement('button');
+          openPdfBtn.type = 'button';
+          openPdfBtn.className = 'book-read-btn';
+          openPdfBtn.style.cssText = 'max-width:240px;margin:10px 0 14px;';
+          openPdfBtn.textContent = state.lang === 'bn' ? 'পিডিএফ হিসেবে পড়ুন' : 'Open Attached PDF';
+          openPdfBtn.addEventListener('click', () => openIslamHousePdf(title, pdfAtt.url, false));
+          card.appendChild(openPdfBtn);
+        }
+
+        if (bodyText) {
+          const bodyDiv = document.createElement('div');
+          bodyDiv.className = 'content-stage-body';
+          bodyDiv.textContent = bodyText;
+          card.appendChild(bodyDiv);
+        }
+
+        pagesContainer.appendChild(card);
         updateBookMetaUI();
         buildChapterSidebar();
         populatePageSelect();
@@ -3871,15 +4383,17 @@
 
       async function handleIslamHouseBookClick(book) {
         if (!canControlApp()) {
-          showToast(state.lang === 'bn' ? 'শুধু হোস্ট বই পরিবর্তন করতে পারবেন' : 'View Only — only the Host can open books');
+          showToast(state.lang === 'bn' ? 'শুধু হোস্ট কনটেন্ট পরিবর্তন করতে পারবেন' : 'View Only — only the Host can open items');
           return;
         }
-        const att = await resolveBookPdfAttachment(book);
-        if (!att || !att.url) {
-          showToast(state.lang === 'bn' ? 'এই বইয়ের পিডিএফ পাওয়া যায়নি' : 'PDF file not available for this book');
-          return;
+        if (libState.type === 'books') {
+          const att = await resolveBookPdfAttachment(book);
+          if (att && att.url && (/pdf/i.test(String(att.extension_type || att.url)))) {
+            openIslamHousePdf(book.title || 'Islamic Book', att.url, false);
+            return;
+          }
         }
-        openIslamHousePdf(book.title || 'Islamic Book', att.url, false);
+        openIslamHouseContent(book, libState.type, false);
       }
 
       function normalizeImageUrl(raw) {
@@ -3969,6 +4483,18 @@
         const safeTitle = String(book.title || 'Book').replace(/</g, '&lt;');
         const safeAuthor = String(author).replace(/</g, '&lt;');
         const imgUrl = normalizeImageUrl(book.image);
+        const typeTagMap = { books: 'PDF', articles: 'ARTICLE', fatwa: 'FATWA', audios: 'AUDIO', videos: 'VIDEO', quran: 'QURAN', poster: 'POSTER' };
+        const ctaMap = {
+          books: isBn ? 'পড়ুন' : 'Read Book',
+          articles: isBn ? 'পড়ুন' : 'Read Article',
+          fatwa: isBn ? 'উত্তর পড়ুন' : 'Read Fatwa',
+          audios: isBn ? 'শুনুন' : 'Listen',
+          videos: isBn ? 'দেখুন' : 'Watch',
+          quran: isBn ? 'খুলুন' : 'Open Quran',
+          poster: isBn ? 'দেখুন' : 'View Poster'
+        };
+        const typeTag = typeTagMap[libState.type] || 'PDF';
+        const ctaText = ctaMap[libState.type] || (isBn ? 'খুলুন' : 'Open');
 
         const card = document.createElement('div');
         card.className = 'book-card';
@@ -3977,7 +4503,7 @@
             <div class="book-cover-art">
               <div class="book-cover-frame"></div>
               <div class="book-cover-top">
-                <span class="book-cover-badge">${libState.lang.toUpperCase()} • PDF</span>
+                <span class="book-cover-badge">${libState.lang.toUpperCase()} • ${typeTag}</span>
                 <span class="book-cover-crest" aria-hidden="true">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                 </span>
@@ -3985,7 +4511,7 @@
               <div class="book-cover-title">${safeTitle}</div>
               <div class="book-cover-foot">
                 <span>${sizeOnly ? sizeOnly : 'IslamHouse'}</span>
-                <span>PDF</span>
+                <span>${typeTag}</span>
               </div>
             </div>
             ${sizeOnly ? `<span class="book-pill-corner hidden">${sizeOnly}</span>` : ''}
@@ -3994,12 +4520,14 @@
             <div class="book-title">${safeTitle}</div>
             <div class="book-meta">${safeAuthor}</div>
             <div class="book-actions">
-              <button class="book-read-btn" type="button">${isBn ? 'পড়ুন' : 'Read Book'}</button>
+              <button class="book-read-btn" type="button">${ctaText}</button>
             </div>
           </div>`;
 
         const thumbEl = card.querySelector('.book-thumb');
-        attachCoverImage(thumbEl, imgUrl, pdfUrl, safeTitle, idx < 6);
+        const isPdfAtt = pdfUrl && /\.pdf(\?|$)/i.test(pdfUrl);
+        const isImgAtt = pdfUrl && /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(pdfUrl);
+        attachCoverImage(thumbEl, imgUrl || (isImgAtt ? pdfUrl : ''), isPdfAtt ? pdfUrl : '', safeTitle, idx < 6);
 
         card.addEventListener('click', () => handleIslamHouseBookClick(book));
         return card;
@@ -4016,7 +4544,7 @@
         bookGrid.innerHTML = '';
         const frag = document.createDocumentFragment();
 
-        if (!q || 'learn arabic'.includes(q) || 'নূরানী'.includes(q) || 'আরবী'.includes(q) || 'arabic'.includes(q)) {
+        if (libState.type === 'books' && (!q || 'learn arabic'.includes(q) || 'নূরানী'.includes(q) || 'আরবী'.includes(q) || 'arabic'.includes(q))) {
           frag.appendChild(createFeaturedBookCard());
         }
 
@@ -4054,10 +4582,12 @@
         updateSentinelVisibility();
       }
 
-      async function fetchIslamHouseBooks(langCode, pageNum, append) {
+      async function fetchIslamHouseBooks(langCode, pageNum, append, contentType) {
         if (append && (libState.loading || !libState.hasMore)) return;
+        const typeSlug = contentType || libState.type || 'books';
         const myFetchId = ++activeFetchId;
-        const cacheKey = `ih_books_${langCode}_${pageNum}`;
+        const cacheKey = `ih_${typeSlug}_${langCode}_${pageNum}`;
+        libState.type = typeSlug;
         libState.lang = langCode;
         libState.page = pageNum;
         libState.loading = true;
@@ -4082,7 +4612,7 @@
         }
 
         if (!payload) {
-          const url = `${ISLAMHOUSE_API_BASE}/main/books/${langCode}/${langCode}/${pageNum}/24/json`;
+          const url = `${ISLAMHOUSE_API_BASE}/main/${typeSlug}/${langCode}/${langCode}/${pageNum}/24/json`;
           try {
             const res = await fetch(url);
             if (res.ok) {
@@ -4110,7 +4640,8 @@
           const total = payload.links && payload.links.total_items ? payload.links.total_items : libState.books.length;
           const totalPages = payload.links && payload.links.pages_number ? Number(payload.links.pages_number) : 1;
           libState.hasMore = pageNum < totalPages;
-          libSectionMeta.textContent = `IslamHouse • ${total} Books`;
+          const typeLabel = typeSlug.charAt(0).toUpperCase() + typeSlug.slice(1);
+          libSectionMeta.textContent = `IslamHouse • ${total} ${typeLabel}`;
           if (append) {
             appendNewBookCards(items, prevCount);
           } else {
@@ -4155,6 +4686,95 @@
         libUploadBtn.addEventListener('click', triggerUploadPicker);
         backToLibraryBtn.addEventListener('click', enterLibraryView);
 
+
+        // IslamHouse Category Tabs (Books PDF default + Articles, Fatwa, Audios, Videos, Quran, Posters)
+        if (libTabs) {
+          libTabs.addEventListener('click', (e) => {
+            const btn = e.target.closest('.lib-tab');
+            if (!btn) return;
+            const chosenType = btn.dataset.type || 'books';
+            if (chosenType === libState.type) return;
+            libTabs.querySelectorAll('.lib-tab').forEach((t) => {
+              const on = t === btn;
+              t.classList.toggle('active', on);
+              t.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            libraryView.scrollTop = 0;
+            fetchIslamHouseBooks(libState.lang, 1, false, chosenType);
+          });
+        }
+
+        // Settings Modal (Left side of Home Header)
+        function syncSettingsModalUI() {
+          setThemeLight.classList.toggle('active', state.theme === 'light');
+          setThemeSepia.classList.toggle('active', state.theme === 'sepia');
+          setThemeDark.classList.toggle('active', state.theme === 'dark');
+          setLangEn.classList.toggle('active', state.lang === 'en');
+          setLangBn.classList.toggle('active', state.lang === 'bn');
+          settingsRoomBtn.classList.toggle('hidden', !canManageAccess());
+        }
+
+        if (settingsPrayerLangSelect) {
+          const autoCode = detectLocalPrayerLangCode(true);
+          const autoName = (PRAYER_I18N[autoCode] && PRAYER_I18N[autoCode].name) ? PRAYER_I18N[autoCode].name : 'English';
+          const autoOpt = document.createElement('option');
+          autoOpt.value = 'auto';
+          autoOpt.textContent = `Auto (Local Timezone: ${autoName})`;
+          settingsPrayerLangSelect.appendChild(autoOpt);
+          Object.keys(PRAYER_I18N).forEach((code) => {
+            const o = document.createElement('option');
+            o.value = code;
+            o.textContent = PRAYER_I18N[code].name;
+            settingsPrayerLangSelect.appendChild(o);
+          });
+          settingsPrayerLangSelect.value = readStore('la_prayer_lang', 'auto') || 'auto';
+          settingsPrayerLangSelect.addEventListener('change', () => {
+            writeStore('la_prayer_lang', settingsPrayerLangSelect.value);
+            renderPrayerReminder(detectLocalPrayerLangCode());
+            showToast(state.lang === 'bn' ? 'সালাত রিমাইন্ডার ভাষা আপডেট হয়েছে' : 'Salat reminder language updated');
+          });
+        }
+
+        function openSettingsModal() {
+          syncSettingsModalUI();
+          settingsModal.classList.add('open');
+        }
+        function closeSettingsModal() {
+          settingsModal.classList.remove('open');
+        }
+
+        if (settingsBtn) settingsBtn.addEventListener('click', openSettingsModal);
+        if (closeSettingsModalBtn) closeSettingsModalBtn.addEventListener('click', closeSettingsModal);
+        if (settingsModal) settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) closeSettingsModal(); });
+        if (setThemeLight) setThemeLight.addEventListener('click', () => { applyTheme('light'); syncSettingsModalUI(); });
+        if (setThemeSepia) setThemeSepia.addEventListener('click', () => { applyTheme('sepia'); syncSettingsModalUI(); });
+        if (setThemeDark) setThemeDark.addEventListener('click', () => { applyTheme('dark'); syncSettingsModalUI(); });
+        if (setLangEn) setLangEn.addEventListener('click', () => { applyLang('en'); syncSettingsModalUI(); });
+        if (setLangBn) setLangBn.addEventListener('click', () => { applyLang('bn'); syncSettingsModalUI(); });
+        if (previewPrayerBtn) {
+          previewPrayerBtn.addEventListener('click', () => {
+            closeSettingsModal();
+            renderPrayerReminder(detectLocalPrayerLangCode());
+            prayerModal.classList.add('open');
+          });
+        }
+        if (settingsRoomBtn) {
+          settingsRoomBtn.addEventListener('click', () => {
+            closeSettingsModal();
+            openAccessModal();
+          });
+        }
+        if (clearCacheBtn) {
+          clearCacheBtn.addEventListener('click', () => {
+            ihCache.clear();
+            try {
+              Object.keys(localStorage).forEach((k) => { if (k.startsWith('ih_')) localStorage.removeItem(k); });
+            } catch (_) {}
+            closeSettingsModal();
+            fetchIslamHouseBooks(libState.lang, 1, false, libState.type);
+            showToast(state.lang === 'bn' ? 'লাইব্রেরি রিফ্রেশ করা হয়েছে' : 'Library cache refreshed');
+          });
+        }
 
         // Auto-hide floating header bar when scrolling down in Library (reappears on scroll up or top)
         let lastLibScrollY = 0;
