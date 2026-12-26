@@ -1148,16 +1148,72 @@
       font-weight: 500;
     }
 
-    .spinner {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 3px solid var(--glass-border-subtle);
-      border-top-color: var(--accent);
-      animation: spin 0.7s linear infinite;
+    /* Authentic iOS 27.3 UIActivityIndicatorView (12-spoke capsule spinner) */
+    .ios-activity {
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      color: #636366;
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .ios-activity {
+      color: #d1d1d6;
+    }
+    .ios-activity.sm {
+      width: 20px;
+      height: 20px;
+    }
+    .ios-activity svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .ios-activity rect {
+      fill: currentColor;
+      opacity: 0.16;
+      animation: iosSpokeFade 0.84s linear infinite;
+    }
+    .ios-activity rect:nth-child(1)  { animation-delay: -0.84s; }
+    .ios-activity rect:nth-child(2)  { animation-delay: -0.77s; }
+    .ios-activity rect:nth-child(3)  { animation-delay: -0.70s; }
+    .ios-activity rect:nth-child(4)  { animation-delay: -0.63s; }
+    .ios-activity rect:nth-child(5)  { animation-delay: -0.56s; }
+    .ios-activity rect:nth-child(6)  { animation-delay: -0.49s; }
+    .ios-activity rect:nth-child(7)  { animation-delay: -0.42s; }
+    .ios-activity rect:nth-child(8)  { animation-delay: -0.35s; }
+    .ios-activity rect:nth-child(9)  { animation-delay: -0.28s; }
+    .ios-activity rect:nth-child(10) { animation-delay: -0.21s; }
+    .ios-activity rect:nth-child(11) { animation-delay: -0.14s; }
+    .ios-activity rect:nth-child(12) { animation-delay: -0.07s; }
+    @keyframes iosSpokeFade {
+      0%   { opacity: 1; }
+      100% { opacity: 0.16; }
     }
 
-    @keyframes spin { to { transform: rotate(360deg); } }
+    /* Authentic iOS 27.3 Liquid Glass Settings App Icon button */
+    #settingsBtn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 9px;
+      background: transparent;
+      border: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+    }
+    #settingsBtn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
+    }
+    #settingsBtn:active {
+      transform: scale(0.94);
+    }
+    #settingsBtn svg {
+      display: block;
+      width: 30px;
+      height: 30px;
+    }
 
     @media (max-width: 768px) {
       #topBarWrap { padding: 5px 8px 0; }
@@ -1956,9 +2012,6 @@
       <header id="topBarWrap">
         <div id="topHeader" class="liquid-glass">
           <div class="hdr-group">
-            <button id="settingsBtn" class="glass-btn icon-btn" title="Settings" aria-label="Settings">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            </button>
             <button id="backToLibraryBtn" class="glass-btn reader-only" title="Back to Books" aria-label="Back to Books" style="padding: 0 8px;">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
               <span id="backBooksLabel" class="mobile-collapse">Books</span>
@@ -1989,7 +2042,6 @@
             <button id="zoomInBtn" class="glass-btn icon-btn hide-mini mobile-collapse reader-only" title="Zoom In (+)" aria-label="Zoom In">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
             </button>
-            <button id="langBtn" class="glass-btn hide-mini mobile-collapse" title="Switch Language">বাংলা</button>
             <button id="themeBtn" class="glass-btn icon-btn mobile-collapse" title="Switch Theme" aria-label="Switch Theme">
               <span id="themeIcon">☀️</span>
             </button>
@@ -2000,6 +2052,59 @@
             <button id="discardPdfBtn" class="glass-btn danger-btn hide-mini mobile-collapse hidden" title="Discard uploaded PDF">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
               <span id="discardBtnLabel">Discard</span>
+            </button>
+            <button id="settingsBtn" class="glass-btn icon-btn" title="Settings" aria-label="Settings">
+              <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="iosSetBg" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f2f4f7"/>
+                    <stop offset="52%" stop-color="#c6cbd3"/>
+                    <stop offset="100%" stop-color="#8b929d"/>
+                  </linearGradient>
+                  <radialGradient id="iosSetWell" cx="50%" cy="46%" r="54%">
+                    <stop offset="0%" stop-color="#3c4046"/>
+                    <stop offset="70%" stop-color="#222529"/>
+                    <stop offset="100%" stop-color="#141619"/>
+                  </radialGradient>
+                  <linearGradient id="iosSetMetal" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="45%" stop-color="#cfd4dc"/>
+                    <stop offset="100%" stop-color="#7c838e"/>
+                  </linearGradient>
+                  <linearGradient id="iosSetGlass" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/>
+                    <stop offset="45%" stop-color="#ffffff" stop-opacity="0.06"/>
+                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <rect x="0.5" y="0.5" width="59" height="59" rx="14" fill="url(#iosSetBg)" stroke="rgba(255,255,255,0.68)" stroke-width="1"/>
+                <circle cx="30" cy="30" r="23.2" fill="url(#iosSetWell)" stroke="rgba(255,255,255,0.35)" stroke-width="0.9"/>
+                <circle cx="30" cy="30" r="21.5" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.8" stroke-dasharray="1.3 2.08"/>
+                <g fill="url(#iosSetMetal)">
+                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(0 30 30)"/>
+                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(30 30 30)"/>
+                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(60 30 30)"/>
+                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(90 30 30)"/>
+                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(120 30 30)"/>
+                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(150 30 30)"/>
+                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(180 30 30)"/>
+                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(210 30 30)"/>
+                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(240 30 30)"/>
+                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(270 30 30)"/>
+                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(300 30 30)"/>
+                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(330 30 30)"/>
+                </g>
+                <circle cx="30" cy="30" r="16.6" fill="none" stroke="url(#iosSetMetal)" stroke-width="4.2"/>
+                <circle cx="30" cy="30" r="14.2" fill="none" stroke="#1b1d21" stroke-width="1"/>
+                <g stroke="url(#iosSetMetal)" stroke-width="3.6" stroke-linecap="round">
+                  <line x1="30" y1="30" x2="30" y2="15.2"/>
+                  <line x1="30" y1="30" x2="42.8" y2="37.4"/>
+                  <line x1="30" y1="30" x2="17.2" y2="37.4"/>
+                </g>
+                <circle cx="30" cy="30" r="6.4" fill="url(#iosSetMetal)" stroke="#1b1d21" stroke-width="0.9"/>
+                <circle cx="30" cy="30" r="2.7" fill="#23262b"/>
+                <path d="M14 1.5 H46 A12.5 12.5 0 0 1 58.5 14 V22 C44 27 16 27 1.5 22 V14 A12.5 12.5 0 0 1 14 1.5 Z" fill="url(#iosSetGlass)"/>
+              </svg>
             </button>
             <button id="mobileOptionsBtn" class="glass-btn active" title="Options" aria-label="Options" aria-expanded="false">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2" fill="currentColor"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2" fill="currentColor"/></svg>
@@ -2042,7 +2147,7 @@
           <div id="bookGrid" class="book-grid"></div>
 
           <div id="libScrollSentinel" class="hidden" aria-live="polite">
-            <div class="spinner" style="width:18px;height:18px;border-width:2.5px;"></div>
+            <div class="ios-activity sm" role="progressbar" aria-label="Loading"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(0 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(30 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(60 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(90 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(120 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(150 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(180 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(210 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(240 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(270 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(300 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(330 18 18)"/></svg></div>
             <span id="libSentinelText">Loading more books...</span>
           </div>
         </div>
@@ -2051,7 +2156,7 @@
       <!-- Continuous Hardware-Accelerated Vertical Scroll Stage -->
       <main id="mainScroll" class="reader-only">
         <div id="pdfLoader">
-          <div class="spinner"></div>
+          <div class="ios-activity" role="progressbar" aria-label="Loading"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(0 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(30 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(60 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(90 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(120 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(150 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(180 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(210 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(240 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(270 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(300 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(330 18 18)"/></svg></div>
           <div id="loaderText">Opening Learn Arabic...</div>
         </div>
         <div id="pagesContainer" class="hidden"></div>
@@ -3154,7 +3259,7 @@
         const isBn = resolved === 'bn';
         const localTzLang = detectUiLangFromTimezone();
         const altShort = resolved === 'en' ? (getUiPack(localTzLang !== 'en' ? localTzLang : 'bn').short) : 'EN';
-        langBtn.textContent = altShort;
+        if (langBtn) langBtn.textContent = altShort;
         mobLangBtn.textContent = altShort;
         mobileOptionsLabel.textContent = t.options;
         mobMenuHeading.textContent = t.options;
@@ -4094,7 +4199,7 @@
       mobZoomOutBtn.addEventListener('click', () => setZoom(state.zoom - 15, true));
       mobZoomInBtn.addEventListener('click', () => setZoom(state.zoom + 15, true));
       mobZoomResetBtn.addEventListener('click', () => setZoom(100, true));
-      langBtn.addEventListener('click', () => { const loc = detectUiLangFromTimezone(); applyLang(state.lang === 'en' ? (loc !== 'en' ? loc : 'bn') : 'en'); });
+      if (langBtn) langBtn.addEventListener('click', () => { const loc = detectUiLangFromTimezone(); applyLang(state.lang === 'en' ? (loc !== 'en' ? loc : 'bn') : 'en'); });
       mobLangBtn.addEventListener('click', () => { const loc = detectUiLangFromTimezone(); applyLang(state.lang === 'en' ? (loc !== 'en' ? loc : 'bn') : 'en'); closeMobileOptions(); });
       function cycleTheme() {
         const order = ['light', 'sepia', 'dark'];
@@ -4499,7 +4604,7 @@
 
         const overlay = document.createElement('div');
         overlay.className = 'iframe-loader-overlay';
-        overlay.innerHTML = `<div class="spinner"></div><div>${isBn ? 'পিডিএফ লোড হচ্ছে...' : 'Loading PDF...'}</div>`;
+        overlay.innerHTML = `<div class="ios-activity" role="progressbar" aria-label="Loading"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(0 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(30 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(60 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(90 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(120 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(150 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(180 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(210 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(240 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(270 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(300 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(330 18 18)"/></svg></div><div>${isBn ? 'পিডিএফ লোড হচ্ছে...' : 'Loading PDF...'}</div>`;
 
         const iframe = document.createElement('iframe');
         iframe.title = safeTitle;
