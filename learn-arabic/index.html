@@ -1572,10 +1572,13 @@
     .lib-tabs {
       display: flex;
       align-items: center;
+      justify-content: flex-start;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto 8px;
       gap: 6px;
       overflow-x: auto;
-      padding: 2px 2px 12px;
-      margin-bottom: 4px;
+      padding: 2px 4px 12px;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
     }
@@ -2815,6 +2818,12 @@
       }
 
       function detectLocalPrayerLangCode(ignoreSaved) {
+        if (!ignoreSaved) {
+          const _savedPrayer = readStore('la_prayer_lang', 'auto');
+          if (_savedPrayer && _savedPrayer !== 'auto' && PRAYER_REMINDERS[_savedPrayer]) return _savedPrayer;
+        }
+        const _netAutoLang = (typeof getNetworkDetectedLang === 'function') ? getNetworkDetectedLang() : '';
+        if (_netAutoLang && PRAYER_REMINDERS[_netAutoLang]) return _netAutoLang;
         // 0. Honor explicit user selection in Settings (unless requesting raw auto-detection)
         if (!ignoreSaved) {
           const saved = readStore('la_prayer_lang', 'auto');
@@ -3009,10 +3018,45 @@
       };
 
       function getLocalTimezoneName() {
+        if (window._netTimezone) return window._netTimezone;
         try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) { return ''; }
       }
 
+      const NETWORK_COUNTRY_LANG_MAP = {
+        BD: 'bn',
+        SA: 'ar', AE: 'ar', EG: 'ar', MA: 'ar', DZ: 'ar', TN: 'ar', LY: 'ar',
+        IQ: 'ar', JO: 'ar', SY: 'ar', LB: 'ar', PS: 'ar', KW: 'ar', QA: 'ar',
+        BH: 'ar', OM: 'ar', YE: 'ar', SD: 'ar', MR: 'ar', SO: 'ar', DJ: 'ar', KM: 'ar',
+        PK: 'ur',
+        ID: 'id',
+        MY: 'ms', BN: 'ms',
+        TR: 'tr', CY: 'tr',
+        IN: 'hi',
+        IR: 'fa', AF: 'fa', TJ: 'fa',
+        FR: 'fr', SN: 'fr', CI: 'fr', ML: 'fr', BF: 'fr', NE: 'fr', TD: 'fr',
+        CM: 'fr', GA: 'fr', CG: 'fr', CD: 'fr', MG: 'fr', BE: 'fr', CH: 'fr', LU: 'fr', MC: 'fr',
+        DE: 'de', AT: 'de', LI: 'de',
+        ES: 'es', MX: 'es', AR: 'es', CO: 'es', PE: 'es', VE: 'es', CL: 'es',
+        EC: 'es', GT: 'es', CU: 'es', BO: 'es', DO: 'es', HN: 'es', PY: 'es',
+        SV: 'es', NI: 'es', CR: 'es', PA: 'es', UY: 'es', PR: 'es',
+        RU: 'ru', BY: 'ru', KZ: 'ru', KG: 'ru', UA: 'ru',
+        PT: 'pt', BR: 'pt', AO: 'pt', MZ: 'pt',
+        IT: 'it', NL: 'nl', PL: 'pl',
+        CN: 'zh', TW: 'zh', HK: 'zh',
+        JP: 'ja', KR: 'ko', TH: 'th', VN: 'vi', PH: 'tl',
+        UZ: 'uz', BA: 'bs', AL: 'sq', XK: 'sq',
+        AZ: 'az', KE: 'sw', TZ: 'sw', NG: 'en', GH: 'en',
+        GB: 'en', US: 'en', CA: 'en', AU: 'en', NZ: 'en', IE: 'en', SG: 'en', ZA: 'en'
+      };
+
+      function getNetworkDetectedLang() {
+        const cc = (window._netCountryCode || readStore('la_last_net_country', '') || '').toUpperCase();
+        return NETWORK_COUNTRY_LANG_MAP[cc] || '';
+      }
+
       function detectUiLangFromTimezone() {
+        const netLang = getNetworkDetectedLang();
+        if (netLang) return UI_I18N[netLang] ? netLang : 'en';
         const tzLang = detectLocalPrayerLangCode(true);
         return UI_I18N[tzLang] ? tzLang : 'en';
       }
@@ -3480,7 +3524,8 @@
         writeStore('la_pdf_theme', valid);
       }
 
-      function applyLang(l) {
+      function applyLang(l, opts) {
+        const persist = !opts || opts.persist !== false;
         const resolved = (l === 'auto' || !l) ? detectUiLangFromTimezone() : (UI_I18N[l] ? l : 'en');
         state.lang = resolved;
         const t = getUiPack(resolved);
@@ -3528,7 +3573,7 @@
           : 'Everyone in the room can freely scroll, zoom, and add or discard PDFs.';
 
         if (libraryView) libraryView.setAttribute('dir', t.rtl ? 'rtl' : 'ltr');
-        writeStore('la_pdf_lang', l === 'auto' ? 'auto' : state.lang);
+        if (persist) writeStore('la_pdf_lang', l === 'auto' ? 'auto' : state.lang);
         updateBookMetaUI();
         buildChapterSidebar();
         updateActiveChapterUI();
@@ -5534,6 +5579,83 @@
         // Render Featured Learn Arabic thumbnail immediately (0ms) & fetch IslamHouse books in parallel
         renderBookGrid();
         fetchIslamHouseBooks(startLang, 1, false);
+
+        // Network IP Geolocation Auto-Language Sync (detects real country from network/VPN across 3 free HTTPS CORS providers)
+        (async function detectNetworkCountryAndSync() {
+          const providers = [
+            async () => {
+              const r = await fetch('https://api.country.is/', { cache: 'no-store' });
+              if (!r.ok) return null;
+              const d = await r.json();
+              return d && d.country ? { country: String(d.country).toUpperCase(), tz: '' } : null;
+            },
+            async () => {
+              const r = await fetch('https://ipwho.is/?fields=country_code,timezone', { cache: 'no-store' });
+              if (!r.ok) return null;
+              const d = await r.json();
+              return d && d.country_code ? { country: String(d.country_code).toUpperCase(), tz: (d.timezone && d.timezone.id) || '' } : null;
+            },
+            async () => {
+              const r = await fetch('https://get.geojs.io/v1/ip/country.json', { cache: 'no-store' });
+              if (!r.ok) return null;
+              const d = await r.json();
+              return d && d.country ? { country: String(d.country).toUpperCase(), tz: '' } : null;
+            }
+          ];
+
+          let geo = null;
+          for (const probe of providers) {
+            try {
+              const ctrl = new AbortController();
+              const res = await Promise.race([
+                probe(),
+                new Promise((resolve) => setTimeout(() => { ctrl.abort(); resolve(null); }, 3500))
+              ]);
+              if (res && res.country && res.country.length === 2) {
+                geo = res;
+                break;
+              }
+            } catch (_) {}
+          }
+          if (!geo) return;
+
+          const prevCountry = String(readStore('la_last_net_country', '') || '').toUpperCase();
+          const countryChanged = geo.country !== prevCountry;
+          window._netCountryCode = geo.country;
+          if (geo.tz) window._netTimezone = geo.tz;
+          writeStore('la_last_net_country', geo.country);
+
+          const rawLang = NETWORK_COUNTRY_LANG_MAP[geo.country] || 'en';
+          const uiLang = UI_I18N[rawLang] ? rawLang : 'en';
+          const ihLang = ISLAMHOUSE_LANGS.some((l) => l.code === rawLang) ? rawLang : 'en';
+
+          if (countryChanged) {
+            writeStore('la_pdf_lang', 'auto');
+            writeStore('la_ih_lang', null);
+            writeStore('la_prayer_lang', 'auto');
+          }
+
+          const savedUiPref = readStore('la_pdf_lang', 'auto');
+          if (countryChanged || !savedUiPref || savedUiPref === 'auto') {
+            if (state.lang !== uiLang) {
+              applyLang(uiLang, { persist: false });
+            }
+          }
+
+          const savedIhPref = readStore('la_ih_lang', null);
+          if (countryChanged || !savedIhPref) {
+            if (libLangSelect && libState.lang !== ihLang) {
+              libLangSelect.value = ihLang;
+              fetchIslamHouseBooks(ihLang, 1, false, libState.type);
+            }
+          }
+
+          // Refresh Salat reminder text & local clock to match detected network country
+          try {
+            if (typeof updateLocalTimePill === 'function') updateLocalTimePill();
+            if (typeof renderPrayerReminder === 'function') renderPrayerReminder(detectLocalPrayerLangCode());
+          } catch (_) {}
+        })();
       }
 
       // Ensure uploading a custom PDF from Library enters Reader View cleanly
@@ -5549,7 +5671,7 @@
       applyTheme(state.theme);
       zoomResetBtn.textContent = `${state.zoom}%`;
       mobZoomResetBtn.textContent = `${state.zoom}%`;
-      applyLang(state.lang);
+      applyLang(readStore('la_pdf_lang', 'auto') || 'auto', { persist: false });
       initLibraryUI();
 
       // Quietly prefetch Learn Arabic PDF in background for <50ms open when user clicks its thumbnail
