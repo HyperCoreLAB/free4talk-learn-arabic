@@ -4128,6 +4128,27 @@
         backToLibraryBtn.addEventListener('click', enterLibraryView);
 
 
+        // Auto-hide floating header bar when scrolling down in Library (reappears on scroll up or top)
+        let lastLibScrollY = 0;
+        let libScrollRaf = 0;
+        libraryView.addEventListener('scroll', () => {
+          if (libScrollRaf) return;
+          libScrollRaf = requestAnimationFrame(() => {
+            libScrollRaf = 0;
+            if (state.view !== 'library') return;
+            const curY = libraryView.scrollTop;
+            const delta = curY - lastLibScrollY;
+            if (curY <= 18) {
+              topBarWrap.classList.remove('bar-hidden');
+            } else if (delta > 8) {
+              topBarWrap.classList.add('bar-hidden');
+            } else if (delta < -8) {
+              topBarWrap.classList.remove('bar-hidden');
+            }
+            lastLibScrollY = curY;
+          });
+        }, { passive: true });
+
         // Seamless Infinite Scroll (auto-loads next batch 420px before reaching bottom)
         if ('IntersectionObserver' in window) {
           libObserver = new IntersectionObserver((entries) => {
