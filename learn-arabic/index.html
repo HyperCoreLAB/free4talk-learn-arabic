@@ -440,8 +440,8 @@
       min-height: 32px;
       pointer-events: auto;
       background: rgba(255, 255, 255, 0.68);
-      backdrop-filter: blur(22px) saturate(195%);
-      -webkit-backdrop-filter: blur(22px) saturate(195%);
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
       border: 1px solid rgba(255, 255, 255, 0.85);
       box-shadow:
         0 4px 18px rgba(15, 23, 42, 0.08),
@@ -1295,7 +1295,7 @@
       margin: 0 auto;
     }
 
-    /* Authentic iOS 27 Floating Bottom Footer Search Dock + Separate Language Pill */
+    /* Authentic iOS 27 Floating Bottom Footer Search Dock (GPU-only scale shrink, never hides) */
     #libraryView {
       padding-bottom: 92px !important;
     }
@@ -1305,126 +1305,77 @@
       bottom: 14px;
       left: 50%;
       width: calc(100% - 28px);
-      max-width: 720px;
+      max-width: 700px;
       z-index: 42;
       display: flex;
       flex-wrap: nowrap;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       padding: 0;
       margin: 0;
       background: transparent;
       border: none;
       box-shadow: none;
+      transform-origin: bottom center;
       transform: translate3d(-50%, 0, 0) scale(1);
       opacity: 1;
-      will-change: transform, opacity;
-      transition:
-        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.22s ease,
-        max-width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-        gap 0.26s ease;
+      will-change: transform;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     }
 
-    /* Compact iOS 27 mini-footer state when scrolling up */
+    /* Compact iOS 27 mini-dock on scroll down (stays visible & crisp, 100% GPU transform, zero lag) */
     .lib-toolbar.dock-compact {
-      max-width: 540px;
-      gap: 7px;
-      bottom: 12px;
-    }
-    .lib-toolbar.dock-compact .lib-search-wrap,
-    .lib-toolbar.dock-compact .lib-lang-wrap,
-    .lib-toolbar.dock-compact #libUploadBtn {
-      height: 36px !important;
-    }
-    .lib-toolbar.dock-compact .lib-search-input {
-      font-size: 13px;
-    }
-    .lib-toolbar.dock-compact .lib-select {
-      font-size: 12.5px;
-      padding: 0 26px 0 31px;
-    }
-    .lib-toolbar.dock-compact #libUploadBtn {
-      padding: 0 12px !important;
-      font-size: 12px !important;
-    }
-
-    /* Hidden state when scrolling down */
-    .lib-toolbar.dock-hidden {
-      transform: translate3d(-50%, 150%, 0) scale(0.86);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    @media (max-width: 640px) {
-      .lib-toolbar {
-        width: calc(100% - 18px);
-        gap: 6px;
-        bottom: 10px;
-      }
-      .lib-toolbar .lib-search-wrap { min-width: 0; }
-      .lib-toolbar .lib-select { max-width: 118px; padding: 0 24px 0 30px; font-size: 12px; }
-      .lib-toolbar #libUploadLabel { display: none; }
-      .lib-toolbar #libUploadBtn { width: 42px !important; padding: 0 !important; justify-content: center; }
-      .lib-toolbar.dock-compact #libUploadBtn { width: 36px !important; }
+      transform: translate3d(-50%, 4px, 0) scale(0.86);
+      opacity: 0.96;
     }
 
     .lib-search-wrap {
       flex: 1;
-      min-width: 200px;
+      min-width: 160px;
       display: flex;
       align-items: center;
       gap: 9px;
       height: 44px;
       padding: 0 10px 0 15px;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(20px) saturate(190%);
-      -webkit-backdrop-filter: blur(20px) saturate(190%);
-      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(14px) saturate(175%);
+      -webkit-backdrop-filter: blur(14px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
       box-shadow:
-        0 4px 18px rgba(15, 23, 42, 0.08),
-        0 1px 2px rgba(15, 23, 42, 0.05),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95),
-        inset 0 -0.5px 0 rgba(15, 23, 42, 0.06);
-      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        0 6px 22px rgba(15, 23, 42, 0.11),
+        0 1px 2px rgba(15, 23, 42, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
     [data-theme="dark"] .lib-search-wrap {
-      background: rgba(44, 44, 46, 0.68);
+      background: rgba(38, 38, 42, 0.84);
       border-color: rgba(255, 255, 255, 0.16);
       box-shadow:
-        0 6px 20px rgba(0, 0, 0, 0.34),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18),
-        inset 0 -0.5px 0 rgba(0, 0, 0, 0.36);
+        0 6px 22px rgba(0, 0, 0, 0.40),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
     .lib-search-wrap:focus-within {
-      background: rgba(255, 255, 255, 0.88);
-      border-color: rgba(0, 122, 255, 0.42);
+      background: rgba(255, 255, 255, 0.94);
+      border-color: rgba(0, 122, 255, 0.45);
       box-shadow:
-        0 6px 22px rgba(0, 122, 255, 0.12),
-        0 0 0 3.5px rgba(0, 122, 255, 0.14),
-        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+        0 6px 24px rgba(0, 122, 255, 0.14),
+        0 0 0 3px rgba(0, 122, 255, 0.15);
     }
     [data-theme="dark"] .lib-search-wrap:focus-within {
-      background: rgba(54, 54, 58, 0.82);
+      background: rgba(48, 48, 52, 0.92);
       border-color: rgba(10, 132, 255, 0.55);
       box-shadow:
-        0 6px 22px rgba(0, 0, 0, 0.42),
-        0 0 0 3.5px rgba(10, 132, 255, 0.22),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        0 6px 24px rgba(0, 0, 0, 0.46),
+        0 0 0 3px rgba(10, 132, 255, 0.22);
     }
 
     .lib-search-icon {
       color: #8e8e93;
       flex-shrink: 0;
-      transition: color 0.18s ease;
     }
-    .lib-search-wrap:focus-within .lib-search-icon {
-      color: #007aff;
-    }
-    [data-theme="dark"] .lib-search-wrap:focus-within .lib-search-icon {
-      color: #0a84ff;
-    }
+    .lib-search-wrap:focus-within .lib-search-icon { color: #007aff; }
+    [data-theme="dark"] .lib-search-wrap:focus-within .lib-search-icon { color: #0a84ff; }
 
     .lib-search-input {
       flex: 1;
@@ -1438,10 +1389,7 @@
       letter-spacing: -0.01em;
       outline: none;
     }
-    .lib-search-input::placeholder {
-      color: #8e8e93;
-      font-weight: 400;
-    }
+    .lib-search-input::placeholder { color: #8e8e93; }
     .lib-search-input::-webkit-search-cancel-button,
     .lib-search-input::-webkit-search-decoration {
       -webkit-appearance: none;
@@ -1458,105 +1406,184 @@
       padding: 0;
       border: none;
       border-radius: 50%;
-      background: rgba(142, 142, 147, 0.34);
+      background: rgba(142, 142, 147, 0.36);
       color: #ffffff;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background 0.15s ease, transform 0.14s ease;
     }
-    .lib-search-clear.visible {
-      display: inline-flex;
-    }
-    .lib-search-clear:hover {
-      background: rgba(142, 142, 147, 0.52);
-    }
-    .lib-search-clear:active {
-      transform: scale(0.9);
-    }
+    .lib-search-clear.visible { display: inline-flex; }
+    .lib-search-clear:hover { background: rgba(142, 142, 147, 0.56); }
 
-    /* Separate Floating iOS Liquid Glass Language Picker Capsule */
+    /* 100% Authentic iOS 27 Language Pill + Liquid Glass Popover Menu */
     .lib-lang-wrap {
       position: relative;
       display: inline-flex;
       align-items: center;
+      flex-shrink: 0;
+    }
+
+    .lib-lang-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       height: 44px;
+      padding: 0 13px;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(20px) saturate(190%);
-      -webkit-backdrop-filter: blur(20px) saturate(190%);
-      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(14px) saturate(175%);
+      -webkit-backdrop-filter: blur(14px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
       box-shadow:
-        0 4px 18px rgba(15, 23, 42, 0.08),
-        0 1px 2px rgba(15, 23, 42, 0.05),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95),
-        inset 0 -0.5px 0 rgba(15, 23, 42, 0.06);
-      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
-      flex-shrink: 0;
-    }
-    [data-theme="dark"] .lib-lang-wrap {
-      background: rgba(44, 44, 46, 0.68);
-      border-color: rgba(255, 255, 255, 0.16);
-      box-shadow:
-        0 6px 20px rgba(0, 0, 0, 0.34),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18),
-        inset 0 -0.5px 0 rgba(0, 0, 0, 0.36);
-    }
-    .lib-lang-wrap:hover {
-      background: rgba(255, 255, 255, 0.86);
-    }
-    [data-theme="dark"] .lib-lang-wrap:hover {
-      background: rgba(56, 56, 60, 0.78);
-    }
-    .lib-lang-wrap:active {
-      transform: scale(0.975);
-    }
-    .lib-lang-wrap:focus-within {
-      border-color: rgba(0, 122, 255, 0.45);
-      box-shadow:
-        0 6px 22px rgba(0, 122, 255, 0.12),
-        0 0 0 3.5px rgba(0, 122, 255, 0.14),
-        inset 0 1px 0 rgba(255, 255, 255, 0.98);
-    }
-
-    .lib-lang-globe {
-      position: absolute;
-      left: 13px;
-      pointer-events: none;
-      color: #007aff;
-      flex-shrink: 0;
-    }
-    [data-theme="dark"] .lib-lang-globe {
-      color: #0a84ff;
-    }
-
-    .lib-lang-chev {
-      position: absolute;
-      right: 12px;
-      pointer-events: none;
-      color: #8e8e93;
-      flex-shrink: 0;
-    }
-
-    .lib-select {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 100%;
-      padding: 0 30px 0 35px;
-      border-radius: 9999px;
-      border: none;
-      background: transparent;
+        0 6px 22px rgba(15, 23, 42, 0.11),
+        0 1px 2px rgba(15, 23, 42, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
       color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
       font-size: 13.5px;
       font-weight: 600;
       letter-spacing: -0.01em;
-      outline: none;
       cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease;
     }
-    .lib-select option {
-      background: var(--bg-base, #ffffff);
-      color: var(--text-primary, #111827);
+    [data-theme="dark"] .lib-lang-trigger {
+      background: rgba(38, 38, 42, 0.84);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 6px 22px rgba(0, 0, 0, 0.40),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
+    .lib-lang-trigger:hover { background: rgba(255, 255, 255, 0.94); }
+    [data-theme="dark"] .lib-lang-trigger:hover { background: rgba(52, 52, 56, 0.90); }
+    .lib-lang-trigger:active { transform: scale(0.96); }
+    .lib-lang-trigger[aria-expanded="true"] {
+      border-color: rgba(0, 122, 255, 0.45);
+      box-shadow: 0 6px 24px rgba(0, 122, 255, 0.16), 0 0 0 3px rgba(0, 122, 255, 0.14);
+    }
+
+    .lib-lang-globe { color: #007aff; flex-shrink: 0; }
+    [data-theme="dark"] .lib-lang-globe { color: #0a84ff; }
+    .lib-lang-chev { color: #8e8e93; flex-shrink: 0; }
+    .lib-lang-label {
+      max-width: 136px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* iOS 27 Liquid Glass Popover Menu (opens upward above language capsule) */
+    .ios-lang-popover {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      right: 0;
+      width: 248px;
+      max-height: min(360px, 58vh);
+      display: flex;
+      flex-direction: column;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(20px) saturate(190%);
+      -webkit-backdrop-filter: blur(20px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow:
+        0 20px 50px rgba(15, 23, 42, 0.22),
+        0 2px 10px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      overflow: hidden;
+      transform-origin: bottom right;
+      transform: translate3d(0, 8px, 0) scale(0.92);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+      z-index: 80;
+    }
+    [data-theme="dark"] .ios-lang-popover {
+      background: rgba(34, 34, 38, 0.94);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 22px 54px rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .ios-lang-popover.open {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .ios-lang-pop-head {
+      padding: 9px 10px 8px;
+      border-bottom: 0.5px solid rgba(60, 60, 67, 0.14);
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .ios-lang-pop-head {
+      border-bottom-color: rgba(255, 255, 255, 0.12);
+    }
+    .ios-lang-filter {
+      width: 100%;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      border: none;
+      background: rgba(118, 118, 128, 0.14);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      font-size: 13px;
+      outline: none;
+    }
+    [data-theme="dark"] .ios-lang-filter {
+      background: rgba(255, 255, 255, 0.10);
+    }
+    .ios-lang-filter::placeholder { color: #8e8e93; }
+
+    .ios-lang-list {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 4px 0;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(142, 142, 147, 0.35) transparent;
+    }
+    .ios-lang-list::-webkit-scrollbar { width: 4px; }
+    .ios-lang-list::-webkit-scrollbar-thumb { background: rgba(142, 142, 147, 0.35); border-radius: 99px; }
+
+    .ios-lang-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      border-bottom: 0.5px solid rgba(60, 60, 67, 0.08);
+      transition: background 0.12s ease;
+    }
+    [data-theme="dark"] .ios-lang-item {
+      border-bottom-color: rgba(255, 255, 255, 0.07);
+    }
+    .ios-lang-item:last-child { border-bottom: none; }
+    .ios-lang-item:hover { background: rgba(0, 122, 255, 0.10); }
+    .ios-lang-item.selected {
+      color: #007aff;
+      font-weight: 600;
+      background: rgba(0, 122, 255, 0.08);
+    }
+    [data-theme="dark"] .ios-lang-item.selected {
+      color: #0a84ff;
+      background: rgba(10, 132, 255, 0.14);
+    }
+    .ios-lang-check {
+      opacity: 0;
+      color: #007aff;
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .ios-lang-check { color: #0a84ff; }
+    .ios-lang-item.selected .ios-lang-check { opacity: 1; }
 
     #libUploadBtn {
       height: 44px !important;
@@ -1564,9 +1591,25 @@
       border-radius: 9999px !important;
       font-size: 13.5px !important;
       font-weight: 600 !important;
+      backdrop-filter: blur(14px) saturate(175%);
+      -webkit-backdrop-filter: blur(14px) saturate(175%);
       box-shadow:
-        0 4px 16px rgba(15, 23, 42, 0.08),
+        0 6px 20px rgba(15, 23, 42, 0.10),
         inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    @media (max-width: 640px) {
+      .lib-toolbar {
+        width: calc(100% - 16px);
+        gap: 6px;
+        bottom: 10px;
+      }
+      .lib-toolbar .lib-search-wrap { min-width: 0; }
+      .lib-lang-label { max-width: 90px; }
+      .lib-lang-trigger { padding: 0 10px; font-size: 12.5px; }
+      .lib-toolbar #libUploadLabel { display: none; }
+      .lib-toolbar #libUploadBtn { width: 44px !important; padding: 0 !important; justify-content: center; }
+      .ios-lang-popover { width: 228px; right: -36px; }
     }
 
     .lib-tabs {
@@ -1820,14 +1863,12 @@
       overflow: hidden;
       background: var(--glass-bg-strong);
       border: 1px solid var(--glass-border);
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+      transition: transform 0.16s ease, border-color 0.14s ease;
       cursor: pointer;
       contain: layout style paint;
       content-visibility: auto;
-      contain-intrinsic-size: auto 295px;
-      will-change: transform;
-      animation: cardFadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+      contain-intrinsic-size: 200px 290px;
     }
 
     @keyframes cardFadeIn {
@@ -2350,9 +2391,18 @@
               </button>
             </div>
             <div class="lib-lang-wrap">
-              <svg class="lib-lang-globe" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.8 12h18.4"/><path d="M12 2.5a14.5 14.5 0 0 1 3.8 9.5A14.5 14.5 0 0 1 12 21.5 14.5 14.5 0 0 1 8.2 12 14.5 14.5 0 0 1 12 2.5z"/></svg>
-              <select id="libLangSelect" class="lib-select" aria-label="IslamHouse Books Language"></select>
-              <svg class="lib-lang-chev" width="12" height="14" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 5.5 6 2.5 9 5.5"/><polyline points="3 10.5 6 13.5 9 10.5"/></svg>
+              <button id="libLangBtn" class="lib-lang-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="IslamHouse Books Language">
+                <svg class="lib-lang-globe" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.8 12h18.4"/><path d="M12 2.5a14.5 14.5 0 0 1 3.8 9.5A14.5 14.5 0 0 1 12 21.5 14.5 14.5 0 0 1 8.2 12 14.5 14.5 0 0 1 12 2.5z"/></svg>
+                <span id="libLangLabel" class="lib-lang-label">English</span>
+                <svg class="lib-lang-chev" width="11" height="14" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 5.5 6 2.5 9 5.5"/><polyline points="3 10.5 6 13.5 9 10.5"/></svg>
+              </button>
+              <div id="iosLangPopover" class="ios-lang-popover" role="listbox" aria-label="Choose Language">
+                <div class="ios-lang-pop-head">
+                  <input id="iosLangFilter" class="ios-lang-filter" type="search" placeholder="Search language..." autocomplete="off" />
+                </div>
+                <div id="iosLangList" class="ios-lang-list"></div>
+              </div>
+              <select id="libLangSelect" hidden aria-hidden="true"></select>
             </div>
             <button id="libUploadBtn" class="glass-btn accent-btn" type="button">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -5367,8 +5417,94 @@
         const startLang = getInitialLibraryLang();
         libLangSelect.value = startLang;
 
+        const libLangBtn = document.getElementById('libLangBtn');
+        const libLangLabel = document.getElementById('libLangLabel');
+        const iosLangPopover = document.getElementById('iosLangPopover');
+        const iosLangList = document.getElementById('iosLangList');
+        const iosLangFilter = document.getElementById('iosLangFilter');
+
+        function syncIosLangPickerUI(code) {
+          const matched = ISLAMHOUSE_LANGS.find((l) => l.code === code) || ISLAMHOUSE_LANGS[0];
+          if (libLangLabel && matched) libLangLabel.textContent = matched.label;
+          if (iosLangList) {
+            iosLangList.querySelectorAll('.ios-lang-item').forEach((btn) => {
+              btn.classList.toggle('selected', btn.dataset.code === code);
+            });
+          }
+        }
+        window.syncIosLangPickerUI = syncIosLangPickerUI;
+
+        function renderIosLangItems(query) {
+          if (!iosLangList) return;
+          const q = (query || '').trim().toLowerCase();
+          const listFrag = document.createDocumentFragment();
+          const cur = libLangSelect.value;
+          ISLAMHOUSE_LANGS.forEach((l) => {
+            if (q && !l.label.toLowerCase().includes(q) && !l.code.toLowerCase().includes(q)) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ios-lang-item' + (l.code === cur ? ' selected' : '');
+            btn.dataset.code = l.code;
+            btn.setAttribute('role', 'option');
+            btn.innerHTML = `<span>${l.label}</span><svg class="ios-lang-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+            btn.addEventListener('click', () => {
+              libLangSelect.value = l.code;
+              syncIosLangPickerUI(l.code);
+              closeIosLangPopover();
+              libLangSelect.dispatchEvent(new Event('change'));
+            });
+            listFrag.appendChild(btn);
+          });
+          iosLangList.innerHTML = '';
+          iosLangList.appendChild(listFrag);
+        }
+
+        function openIosLangPopover() {
+          if (!iosLangPopover || !libLangBtn) return;
+          if (iosLangFilter) iosLangFilter.value = '';
+          renderIosLangItems('');
+          iosLangPopover.classList.add('open');
+          libLangBtn.setAttribute('aria-expanded', 'true');
+          const dock = document.getElementById('libFloatingDock');
+          if (dock) dock.classList.remove('dock-compact');
+          requestAnimationFrame(() => {
+            const sel = iosLangList && iosLangList.querySelector('.ios-lang-item.selected');
+            if (sel) sel.scrollIntoView({ block: 'nearest' });
+          });
+        }
+
+        function closeIosLangPopover() {
+          if (!iosLangPopover || !libLangBtn) return;
+          iosLangPopover.classList.remove('open');
+          libLangBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        renderIosLangItems('');
+        syncIosLangPickerUI(startLang);
+
+        if (libLangBtn) {
+          libLangBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (iosLangPopover && iosLangPopover.classList.contains('open')) closeIosLangPopover();
+            else openIosLangPopover();
+          });
+        }
+        if (iosLangFilter) {
+          iosLangFilter.addEventListener('input', () => renderIosLangItems(iosLangFilter.value));
+          iosLangFilter.addEventListener('click', (e) => e.stopPropagation());
+        }
+        document.addEventListener('click', (e) => {
+          if (iosLangPopover && iosLangPopover.classList.contains('open') && !iosLangPopover.contains(e.target) && e.target !== libLangBtn) {
+            closeIosLangPopover();
+          }
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeIosLangPopover();
+        });
+
         libLangSelect.addEventListener('change', () => {
           const chosen = libLangSelect.value;
+          syncIosLangPickerUI(chosen);
           writeStore('la_ih_lang', chosen);
           libraryView.scrollTop = 0;
           fetchIslamHouseBooks(chosen, 1, false);
@@ -5526,20 +5662,18 @@
             const curY = libraryView.scrollTop;
             const delta = curY - lastLibScrollY;
             const searchFocused = document.activeElement === libSearchInput;
+            const langOpen = iosLangPopover && iosLangPopover.classList.contains('open');
             if (curY <= 22) {
               topBarWrap.classList.remove('bar-hidden');
-              if (libFloatingDock) libFloatingDock.classList.remove('dock-hidden', 'dock-compact');
+              if (libFloatingDock) libFloatingDock.classList.remove('dock-compact');
             } else if (delta > 6 && curY > 36) {
               topBarWrap.classList.add('bar-hidden');
-              if (libFloatingDock && !searchFocused) {
-                libFloatingDock.classList.add('dock-compact', 'dock-hidden');
+              if (libFloatingDock && !searchFocused && !langOpen) {
+                libFloatingDock.classList.add('dock-compact');
               }
             } else if (delta < -6) {
               topBarWrap.classList.remove('bar-hidden');
-              if (libFloatingDock) {
-                libFloatingDock.classList.remove('dock-hidden');
-                libFloatingDock.classList.add('dock-compact');
-              }
+              if (libFloatingDock) libFloatingDock.classList.remove('dock-compact');
             }
             lastLibScrollY = curY;
           });
@@ -5646,6 +5780,7 @@
           if (countryChanged || !savedIhPref) {
             if (libLangSelect && libState.lang !== ihLang) {
               libLangSelect.value = ihLang;
+              if (typeof window.syncIosLangPickerUI === 'function') window.syncIosLangPickerUI(ihLang);
               fetchIslamHouseBooks(ihLang, 1, false, libState.type);
             }
           }
