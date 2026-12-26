@@ -547,25 +547,29 @@
       background: currentColor;
     }
 
-    /* Continuous Hardware-Accelerated Vertical Scroll Stage */
+    /* Continuous Hardware-Accelerated Vertical Scroll Stage (tight iOS 27 spacing) */
     #mainScroll {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
       overflow-x: auto;
       position: relative;
-      padding: 48px 40px 24px 12px;
+      padding: 42px 8px 14px 8px;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
     }
     #mainScroll::-webkit-scrollbar { display: none; }
+    #mainScroll.native-pdf-mode {
+      padding: 40px 6px 6px 6px;
+      overflow: hidden;
+    }
 
     #pagesContainer {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 5px;
       width: 100%;
     }
 
@@ -1653,27 +1657,62 @@
       box-shadow: 0 4px 12px rgba(15, 118, 110, 0.24);
     }
 
-    /* Inline PDF Viewer Control Strip (Reload + Switch Engine - zero external links) */
+    /* iOS 27 Liquid Glass Compact PDF Control Capsule */
     .pdf-engine-bar {
       width: 100%;
-      max-width: 960px;
-      margin-bottom: 8px;
-      padding: 6px 10px;
-      border-radius: 14px;
+      max-width: 100%;
+      height: 34px;
+      margin: 0 0 5px 0;
+      padding: 3px 5px 3px 13px;
+      border-radius: 9999px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      font-size: 12px;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    [data-theme="dark"] .pdf-engine-bar {
+      background: rgba(38, 38, 42, 0.84);
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .pdf-engine-bar .glass-btn {
+      height: 26px;
+      padding: 0 10px;
       font-size: 11.5px;
-      color: var(--text-secondary);
+      border-radius: 9999px;
     }
 
     .pdf-engine-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .pdf-engine-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #007aff;
+      background: rgba(0, 122, 255, 0.10);
+      white-space: nowrap;
+    }
+    [data-theme="dark"] .pdf-engine-badge {
+      color: #0a84ff;
+      background: rgba(10, 132, 255, 0.18);
     }
 
     /* Universal Inline Content Stage (Articles, Fatwas, Audios, Videos, Posters) */
@@ -2160,13 +2199,30 @@
     .iframe-loader-wrap {
       position: relative;
       width: 100%;
-      max-width: 960px;
-      height: calc(100dvh - 64px);
-      border-radius: 14px;
+      max-width: 100%;
+      height: calc(100dvh - 86px);
+      border-radius: 16px;
       overflow: hidden;
-      background: var(--glass-bg-strong);
-      border: 1px solid var(--glass-border-subtle);
-      box-shadow: var(--page-shadow);
+      background: var(--bg-stage);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.10);
+    }
+    [data-theme="dark"] .iframe-loader-wrap {
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+    }
+
+    /* Cleanly masks Google Viewer's disabled external pop-out corner icon */
+    .iframe-popout-mask {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 52px;
+      height: 52px;
+      background: #2b2b2b;
+      z-index: 3;
+      pointer-events: auto;
+      border-bottom-left-radius: 12px;
     }
 
     .iframe-loader-overlay {
@@ -2177,12 +2233,18 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      background: var(--bg-stage);
+      background: rgba(242, 244, 248, 0.86);
+      backdrop-filter: blur(14px) saturate(175%);
+      -webkit-backdrop-filter: blur(14px) saturate(175%);
       color: var(--text-secondary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
       font-size: 13px;
       font-weight: 600;
-      z-index: 2;
-      transition: opacity 0.25s ease;
+      z-index: 4;
+      transition: opacity 0.22s ease;
+    }
+    [data-theme="dark"] .iframe-loader-overlay {
+      background: rgba(24, 26, 30, 0.86);
     }
 
     .iframe-loader-overlay.done {
@@ -4777,6 +4839,7 @@
 
       function enterLibraryView() {
         state.view = 'library';
+        if (mainScroll) mainScroll.classList.remove('native-pdf-mode');
         document.body.classList.remove('view-reader');
         document.body.classList.add('view-library');
         appShell.classList.add('sidebar-hidden');
@@ -4866,37 +4929,42 @@
 
         state.activeSyncItem = { bookType: 'islamhouse', title, pdfUrl };
 
-        // Dual-engine inline PDF viewer: tries fast PDF.js range stream (full zoom/dark/sync) if CORS allows,
-        // otherwise drops cleanly into instant multi-engine inline viewer (Google Viewer + Drive Viewer + Direct Embed)
-        try {
-          const pdfjsLib = await ensurePdfJs();
-          const loadingTask = pdfjsLib.getDocument({
-            url: pdfUrl,
-            disableAutoFetch: true,
-            disableStream: false,
-            rangeChunkSize: 65536
-          });
-          const streamedDoc = await Promise.race([
-            loadingTask.promise,
-            new Promise((_, rej) => setTimeout(() => rej(new Error('stream_timeout')), 1900))
-          ]);
-          if (streamedDoc && streamedDoc.numPages > 0) {
-            customPdfDoc = streamedDoc;
-            state.nativeEmbedMode = false;
-            state.totalPages = streamedDoc.numPages;
-            state.page = 1;
-            pdfLoader.classList.add('hidden');
-            pagesContainer.classList.remove('hidden');
-            iosScrollTrack.classList.remove('hidden');
-            updateBookMetaUI();
-            buildChapterSidebar();
-            populatePageSelect();
-            buildCustomPdfSlots(streamedDoc);
-            return;
-          }
-        } catch (_) {}
+        // Dual-engine inline PDF viewer: skips wasted CORS timeout on islamhouse.com for 0ms instant open,
+        // otherwise tries fast PDF.js range stream first
+        const skipCorsStream = /islamhouse\.com/i.test(pdfUrl);
+        if (!skipCorsStream) {
+          try {
+            const pdfjsLib = await ensurePdfJs();
+            const loadingTask = pdfjsLib.getDocument({
+              url: pdfUrl,
+              disableAutoFetch: true,
+              disableStream: false,
+              rangeChunkSize: 65536
+            });
+            const streamedDoc = await Promise.race([
+              loadingTask.promise,
+              new Promise((_, rej) => setTimeout(() => rej(new Error('stream_timeout')), 1100))
+            ]);
+            if (streamedDoc && streamedDoc.numPages > 0) {
+              customPdfDoc = streamedDoc;
+              state.nativeEmbedMode = false;
+              if (mainScroll) mainScroll.classList.remove('native-pdf-mode');
+              state.totalPages = streamedDoc.numPages;
+              state.page = 1;
+              pdfLoader.classList.add('hidden');
+              pagesContainer.classList.remove('hidden');
+              iosScrollTrack.classList.remove('hidden');
+              updateBookMetaUI();
+              buildChapterSidebar();
+              populatePageSelect();
+              buildCustomPdfSlots(streamedDoc);
+              return;
+            }
+          } catch (_) {}
+        }
 
         state.nativeEmbedMode = true;
+        if (mainScroll) mainScroll.classList.add('native-pdf-mode');
         state.totalPages = 1;
         state.page = 1;
         pdfLoader.classList.add('hidden');
@@ -4913,12 +4981,18 @@
         let engineIdx = 0;
 
         const bar = document.createElement('div');
-        bar.className = 'pdf-engine-bar liquid-glass';
+        bar.className = 'pdf-engine-bar';
         bar.innerHTML = `
-          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;max-width:52%;">${safeTitle}</span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;flex:1;min-width:0;">${safeTitle}</span>
           <div class="pdf-engine-actions">
-            <button type="button" class="glass-btn pdf-reload-btn">${isBn ? 'রিলোড PDF' : 'Reload PDF'}</button>
-            <button type="button" class="glass-btn accent-btn pdf-switch-btn">${isBn ? 'ভিউয়ার বদলান' : 'Switch Viewer'}</button>
+            <span class="pdf-engine-badge">${engines[0].name}</span>
+            <button type="button" class="glass-btn pdf-reload-btn" title="Reload PDF">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span>${isBn ? 'রিলোড' : 'Reload'}</span>
+            </button>
+            <button type="button" class="glass-btn accent-btn pdf-switch-btn" title="Switch Viewer">
+              <span>${isBn ? 'ভিউয়ার' : 'Switch'}</span>
+            </button>
           </div>`;
         pagesContainer.appendChild(bar);
 
@@ -4933,12 +5007,19 @@
         iframe.title = safeTitle;
         iframe.setAttribute('loading', 'eager');
 
+        const badgeEl = bar.querySelector('.pdf-engine-badge');
+        const popMask = document.createElement('div');
+        popMask.className = 'iframe-popout-mask';
+        popMask.title = safeTitle;
+
         function loadEngine(idx) {
           engineIdx = idx % engines.length;
           overlay.classList.remove('done');
           const eng = engines[engineIdx];
+          if (badgeEl) badgeEl.textContent = eng.name;
+          popMask.style.display = engineIdx === 2 ? 'none' : 'block';
           iframe.src = eng.build(pdfUrl);
-          setTimeout(() => overlay.classList.add('done'), 3200);
+          setTimeout(() => overlay.classList.add('done'), 2600);
         }
 
         iframe.addEventListener('load', () => overlay.classList.add('done'));
@@ -4954,6 +5035,7 @@
         });
 
         wrap.appendChild(overlay);
+        wrap.appendChild(popMask);
         wrap.appendChild(iframe);
         pagesContainer.appendChild(wrap);
         loadEngine(0);
