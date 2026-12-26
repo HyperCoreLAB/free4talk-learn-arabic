@@ -1328,6 +1328,29 @@
       opacity: 1;
     }
 
+    /* Live PDF Page 1 View Thumbnail (cropped cleanly inside 3:4 book cover) */
+    .pdf-thumb-frame {
+      position: absolute;
+      top: -36px;
+      left: -8%;
+      width: 116%;
+      height: calc(100% + 52px);
+      border: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: #ffffff;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+
+    .pdf-thumb-frame.loaded {
+      opacity: 1;
+    }
+
+    a.glass-btn, a.mob-menu-btn, a.book-dl-btn {
+      text-decoration: none;
+    }
+
     .book-card:hover .book-thumb img {
       transform: scale(1.03);
     }
@@ -1772,10 +1795,10 @@
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               <span id="uploadBtnLabel">Add PDF</span>
             </button>
-            <button id="downloadPdfBtn" class="glass-btn hide-mini mobile-collapse reader-only" title="Download PDF">
+            <a id="downloadPdfBtn" class="glass-btn hide-mini mobile-collapse reader-only" href="./learn-arabic.pdf" download="Learn-Arabic.pdf" title="Download PDF">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span id="downloadBtnLabel">PDF</span>
-            </button>
+            </a>
             <button id="discardPdfBtn" class="glass-btn danger-btn hide-mini mobile-collapse hidden" title="Discard uploaded PDF">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
               <span id="discardBtnLabel">Discard</span>
@@ -1944,10 +1967,10 @@
         </button>
       </div>
 
-      <button id="mobDownloadBtn" class="mob-menu-btn reader-only" type="button">
+      <a id="mobDownloadBtn" class="mob-menu-btn reader-only" href="./learn-arabic.pdf" download="Learn-Arabic.pdf">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span id="mobDownloadLabel">Download PDF</span>
-      </button>
+      </a>
 
       <button id="mobUploadBtn" class="mob-menu-btn accent" type="button">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -2606,6 +2629,7 @@
             : (isBn ? 'অধ্যায়সমূহ' : 'Chapters');
         }
 
+        if (typeof syncActiveDownloadLinks === 'function') syncActiveDownloadLinks();
         applyPermissionsUI();
       }
 
@@ -3974,6 +3998,55 @@
         showToast(state.lang === 'bn' ? `ডাউনলোড শুরু হয়েছে: ${safeName}` : `Downloading ${safeName}`);
       }
 
+      let activeDownloadBlobUrl = null;
+
+      function syncActiveDownloadLinks() {
+        const targets = [downloadPdfBtn, mobDownloadBtn].filter(Boolean);
+        if (!targets.length) return;
+
+        if (activeDownloadBlobUrl) {
+          try { URL.revokeObjectURL(activeDownloadBlobUrl); } catch (_) {}
+          activeDownloadBlobUrl = null;
+        }
+
+        let href = EXTERNAL_PDF_URL;
+        let filename = 'Learn-Arabic.pdf';
+        let isRemote = false;
+
+        if (state.activeBookType === 'default') {
+          if (state.pdfBytes && state.pdfBytes.byteLength > 0) {
+            activeDownloadBlobUrl = URL.createObjectURL(new Blob([state.pdfBytes], { type: 'application/pdf' }));
+            href = activeDownloadBlobUrl;
+          } else if (EMBEDDED_PDF_B64) {
+            try {
+              state.pdfBytes = base64ToBytes(EMBEDDED_PDF_B64);
+              activeDownloadBlobUrl = URL.createObjectURL(new Blob([state.pdfBytes], { type: 'application/pdf' }));
+              href = activeDownloadBlobUrl;
+            } catch (_) {}
+          }
+        } else if (state.customPdfBytes && state.customPdfBytes.byteLength > 0) {
+          activeDownloadBlobUrl = URL.createObjectURL(new Blob([state.customPdfBytes], { type: 'application/pdf' }));
+          href = activeDownloadBlobUrl;
+          filename = sanitizeDownloadName(state.customPdfName || 'document.pdf');
+        } else if (state.activeRemotePdfUrl) {
+          href = state.activeRemotePdfUrl;
+          filename = sanitizeDownloadName(state.activeRemoteTitle || 'Islamic-Book.pdf');
+          isRemote = true;
+        }
+
+        targets.forEach((el) => {
+          el.setAttribute('href', href);
+          el.setAttribute('download', filename);
+          if (isRemote) {
+            el.setAttribute('target', '_blank');
+            el.setAttribute('rel', 'noopener noreferrer');
+          } else {
+            el.removeAttribute('target');
+            el.setAttribute('rel', 'noopener');
+          }
+        });
+      }
+
       function triggerUrlDownloadSync(url, filename, sameOrigin) {
         const safeName = sanitizeDownloadName(filename);
         const a = document.createElement('a');
@@ -4023,29 +4096,154 @@
         triggerUrlDownloadSync(att.url, book.title || 'Islamic-Book', false);
       }
 
-      function downloadCurrentPdf() {
-        if (state.allowDownload === false) return;
-        if (state.activeBookType === 'default') {
-          downloadDefaultLearnArabic();
-          return;
-        }
-        if (state.customPdfBytes && state.customPdfBytes.byteLength > 0) {
-          triggerBlobDownload(state.customPdfBytes, state.customPdfName || 'document.pdf');
-          return;
-        }
-        if (state.activeRemotePdfUrl) {
-          triggerUrlDownloadSync(state.activeRemotePdfUrl, state.activeRemoteTitle || 'Islamic-Book', false);
-          return;
-        }
-        downloadDefaultLearnArabic();
-      }
-
       function normalizeImageUrl(raw) {
         if (!raw || typeof raw !== 'string') return '';
         const trimmed = raw.trim();
         if (/^https?:\/\//i.test(trimmed)) return trimmed;
         if (trimmed.startsWith('//')) return 'https:' + trimmed;
         return '';
+      }
+
+      // ================================================================
+      // REAL PDF PAGE-1 THUMBNAIL ENGINE (PDF.js Range + PDF View Fallback)
+      // ================================================================
+      const pdfThumbCache = new Map();
+      const corsBlockedHosts = new Set();
+      const pdfThumbQueue = [];
+      let activeThumbWorkers = 0;
+      const MAX_THUMB_WORKERS = 2;
+      let thumbObserver = null;
+
+      function mountThumbImage(thumbEl, dataUrl, altText) {
+        if (!thumbEl || !thumbEl.isConnected) return;
+        const imgEl = document.createElement('img');
+        imgEl.className = 'remote-cover-img';
+        imgEl.src = dataUrl;
+        imgEl.alt = altText || 'Book Cover';
+        imgEl.decoding = 'async';
+        imgEl.addEventListener('load', () => {
+          imgEl.classList.add('loaded');
+          const cornerPill = thumbEl.querySelector('.book-pill-corner');
+          if (cornerPill) cornerPill.classList.remove('hidden');
+        });
+        thumbEl.appendChild(imgEl);
+      }
+
+      function mountPdfViewThumb(thumbEl, pdfUrl, titleText) {
+        if (!thumbEl || !thumbEl.isConnected || thumbEl.querySelector('.pdf-thumb-frame')) return;
+        const iframe = document.createElement('iframe');
+        iframe.className = 'pdf-thumb-frame';
+        iframe.src = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(pdfUrl)}`;
+        iframe.title = titleText || 'PDF Preview';
+        iframe.setAttribute('loading', 'lazy');
+        iframe.setAttribute('tabindex', '-1');
+        iframe.setAttribute('aria-hidden', 'true');
+        iframe.addEventListener('load', () => {
+          iframe.classList.add('loaded');
+          const cornerPill = thumbEl.querySelector('.book-pill-corner');
+          if (cornerPill) cornerPill.classList.remove('hidden');
+        });
+        thumbEl.appendChild(iframe);
+      }
+
+      async function renderPdfPage1Thumb(job) {
+        const { thumbEl, pdfUrl, titleText } = job;
+        if (!thumbEl || !thumbEl.isConnected) return;
+
+        const cached = pdfThumbCache.get(pdfUrl);
+        if (cached) {
+          mountThumbImage(thumbEl, cached, titleText);
+          return;
+        }
+
+        let host = '';
+        try { host = new URL(pdfUrl).host; } catch (_) {}
+
+        if (host && !corsBlockedHosts.has(host)) {
+          try {
+            const pdfjsLib = await ensurePdfJs();
+            const loadingTask = pdfjsLib.getDocument({
+              url: pdfUrl,
+              disableAutoFetch: true,
+              disableStream: false,
+              rangeChunkSize: 65536,
+              stopAtErrors: true
+            });
+            const pdfDoc = await Promise.race([
+              loadingTask.promise,
+              new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3800))
+            ]);
+            const page = await pdfDoc.getPage(1);
+            const vp0 = page.getViewport({ scale: 1 });
+            const scale = Math.min(280 / Math.max(1, vp0.width), 1.2);
+            const vp = page.getViewport({ scale });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(vp.width));
+            canvas.height = Math.max(1, Math.round(vp.height));
+            const ctx = canvas.getContext('2d', { alpha: false });
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.80);
+            try { pdfDoc.destroy(); } catch (_) {}
+            pdfThumbCache.set(pdfUrl, dataUrl);
+            mountThumbImage(thumbEl, dataUrl, titleText);
+            return;
+          } catch (err) {
+            if (host) corsBlockedHosts.add(host);
+          }
+        }
+
+        // Seamless PDF View fallback when remote server blocks CORS
+        mountPdfViewThumb(thumbEl, pdfUrl, titleText);
+        await new Promise((r) => setTimeout(r, 260));
+      }
+
+      function pumpThumbQueue() {
+        while (activeThumbWorkers < MAX_THUMB_WORKERS && pdfThumbQueue.length > 0) {
+          const job = pdfThumbQueue.shift();
+          if (!job || !job.thumbEl || !job.thumbEl.isConnected) continue;
+          activeThumbWorkers++;
+          renderPdfPage1Thumb(job).finally(() => {
+            activeThumbWorkers--;
+            pumpThumbQueue();
+          });
+        }
+      }
+
+      function ensureThumbObserver() {
+        if (thumbObserver || !('IntersectionObserver' in window)) return;
+        thumbObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            thumbObserver.unobserve(el);
+            const pdfUrl = el.dataset.pdfThumbUrl;
+            const titleText = el.dataset.pdfThumbTitle || 'Book';
+            if (!pdfUrl || el.dataset.pdfThumbQueued) return;
+            el.dataset.pdfThumbQueued = '1';
+            pdfThumbQueue.push({ thumbEl: el, pdfUrl, titleText });
+            pumpThumbQueue();
+          });
+        }, { root: libraryView, rootMargin: '140px 0px' });
+      }
+
+      function schedulePdfThumb(thumbEl, pdfUrl, titleText) {
+        if (!thumbEl || !pdfUrl) return;
+        const cached = pdfThumbCache.get(pdfUrl);
+        if (cached) {
+          mountThumbImage(thumbEl, cached, titleText);
+          return;
+        }
+        thumbEl.dataset.pdfThumbUrl = pdfUrl;
+        thumbEl.dataset.pdfThumbTitle = titleText || 'Book';
+        ensureThumbObserver();
+        if (thumbObserver) {
+          thumbObserver.observe(thumbEl);
+        } else {
+          pdfThumbQueue.push({ thumbEl, pdfUrl, titleText });
+          pumpThumbQueue();
+        }
       }
 
       function createFeaturedBookCard() {
@@ -4062,9 +4260,9 @@
             <div class="book-meta">${isBn ? 'আরবী পড়া শিক্ষার গাইড' : 'Step-by-step Arabic Reader'}</div>
             <div class="book-actions">
               <button class="book-read-btn" type="button">${isBn ? 'পড়ুন' : 'Read Book'}</button>
-              <button class="book-dl-btn" type="button" title="${isBn ? 'পিডিএফ ডাউনলোড' : 'Download PDF'}" aria-label="Download Learn Arabic PDF">
+              <a class="book-dl-btn" href="${EXTERNAL_PDF_URL}" download="Learn-Arabic.pdf" title="${isBn ? 'পিডিএফ ডাউনলোড' : 'Download PDF'}" aria-label="Download Learn Arabic PDF">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              </button>
+              </a>
             </div>
           </div>`;
         card.addEventListener('click', () => openDefaultBookFromLibrary(false));
@@ -4072,7 +4270,12 @@
         if (dlBtn) {
           dlBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            downloadDefaultLearnArabic();
+            if (state.pdfBytes || EMBEDDED_PDF_B64) {
+              e.preventDefault();
+              downloadDefaultLearnArabic();
+            } else {
+              showToast(isBn ? 'ডাউনলোড শুরু হয়েছে: Learn-Arabic.pdf' : 'Downloading Learn-Arabic.pdf');
+            }
           });
         }
         return card;
@@ -4081,6 +4284,7 @@
       function createIslamHouseBookCard(book, idx) {
         const isBn = state.lang === 'bn';
         const att = pickPdfAttachment(book);
+        const pdfUrl = att && att.url ? String(att.url) : '';
         const author = (Array.isArray(book.prepared_by) && book.prepared_by[0] && book.prepared_by[0].title)
           ? book.prepared_by[0].title
           : 'IslamHouse';
@@ -4088,6 +4292,7 @@
         const grad = COVER_GRADIENTS[idx % COVER_GRADIENTS.length];
         const safeTitle = String(book.title || 'Book').replace(/</g, '&lt;');
         const safeAuthor = String(author).replace(/</g, '&lt;');
+        const safeFileName = sanitizeDownloadName(book.title || 'Islamic-Book');
         const imgUrl = normalizeImageUrl(book.image);
 
         const card = document.createElement('div');
@@ -4108,21 +4313,21 @@
                 <span>PDF</span>
               </div>
             </div>
-            ${(sizeOnly && imgUrl) ? `<span class="book-pill-corner hidden">${sizeOnly}</span>` : ''}
+            ${sizeOnly ? `<span class="book-pill-corner hidden">${sizeOnly}</span>` : ''}
           </div>
           <div class="book-body">
             <div class="book-title">${safeTitle}</div>
             <div class="book-meta">${safeAuthor}</div>
             <div class="book-actions">
               <button class="book-read-btn" type="button">${isBn ? 'পড়ুন' : 'Read Book'}</button>
-              <button class="book-dl-btn" type="button" title="${isBn ? 'পিডিএফ ডাউনলোড' : 'Download PDF'}" aria-label="Download PDF">
+              <a class="book-dl-btn" ${pdfUrl ? `href="${pdfUrl}" target="_blank" rel="noopener noreferrer" download="${safeFileName}"` : 'href="#"'} title="${isBn ? 'পিডিএফ ডাউনলোড' : 'Download PDF'}" aria-label="Download PDF">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              </button>
+              </a>
             </div>
           </div>`;
 
+        const thumbEl = card.querySelector('.book-thumb');
         if (imgUrl) {
-          const thumbEl = card.querySelector('.book-thumb');
           const imgEl = document.createElement('img');
           imgEl.className = 'remote-cover-img';
           imgEl.src = imgUrl;
@@ -4137,10 +4342,16 @@
               if (cornerPill) cornerPill.classList.remove('hidden');
             } else {
               imgEl.remove();
+              if (pdfUrl) schedulePdfThumb(thumbEl, pdfUrl, book.title);
             }
           });
-          imgEl.addEventListener('error', () => imgEl.remove());
+          imgEl.addEventListener('error', () => {
+            imgEl.remove();
+            if (pdfUrl) schedulePdfThumb(thumbEl, pdfUrl, book.title);
+          });
           thumbEl.appendChild(imgEl);
+        } else if (pdfUrl) {
+          schedulePdfThumb(thumbEl, pdfUrl, book.title);
         }
 
         card.addEventListener('click', () => handleIslamHouseBookClick(book));
@@ -4148,7 +4359,12 @@
         if (dlBtn) {
           dlBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            downloadIslamHouseBook(book);
+            if (!pdfUrl) {
+              e.preventDefault();
+              downloadIslamHouseBook(book);
+            } else {
+              showToast(isBn ? `ডাউনলোড খোলা হয়েছে: ${safeFileName}` : `Opening PDF download...`);
+            }
           });
         }
         return card;
@@ -4276,6 +4492,7 @@
         libLangSelect.addEventListener('change', () => {
           const chosen = libLangSelect.value;
           writeStore('la_ih_lang', chosen);
+          pdfThumbQueue.length = 0;
           libraryView.scrollTop = 0;
           fetchIslamHouseBooks(chosen, 1, false);
         });
@@ -4291,8 +4508,19 @@
 
         libUploadBtn.addEventListener('click', triggerUploadPicker);
         backToLibraryBtn.addEventListener('click', enterLibraryView);
-        if (downloadPdfBtn) downloadPdfBtn.addEventListener('click', downloadCurrentPdf);
-        if (mobDownloadBtn) mobDownloadBtn.addEventListener('click', () => { closeMobileOptions(); downloadCurrentPdf(); });
+        if (downloadPdfBtn) {
+          downloadPdfBtn.addEventListener('click', () => {
+            syncActiveDownloadLinks();
+            showToast(state.lang === 'bn' ? 'পিডিএফ ডাউনলোড শুরু হয়েছে' : 'Starting PDF download...');
+          });
+        }
+        if (mobDownloadBtn) {
+          mobDownloadBtn.addEventListener('click', () => {
+            syncActiveDownloadLinks();
+            closeMobileOptions();
+            showToast(state.lang === 'bn' ? 'পিডিএফ ডাউনলোড শুরু হয়েছে' : 'Starting PDF download...');
+          });
+        }
         if (allowDownloadToggle) {
           allowDownloadToggle.addEventListener('change', () => {
             if (!canManageAccess()) {
