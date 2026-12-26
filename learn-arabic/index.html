@@ -9,7 +9,7 @@
       --bg-app: #f3f5f8;
       --bg-stage: #e9edf3;
       --glass-bg: rgba(255, 255, 255, 0.86);
-      --glass-bg-strong: rgba(255, 255, 255, 0.95);
+      --glass-bg-strong: rgba(255, 255, 255, 0.96);
       --glass-border: rgba(255, 255, 255, 0.88);
       --glass-border-subtle: rgba(15, 23, 42, 0.09);
       --glass-shadow: 0 6px 22px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.92);
@@ -21,6 +21,8 @@
       --text-muted: #64748b;
       --accent: #0f766e;
       --accent-soft: rgba(15, 118, 110, 0.11);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.11);
       --page-shadow: 0 8px 26px rgba(15, 23, 42, 0.12), 0 1px 4px rgba(15, 23, 42, 0.06);
       --page-filter: none;
       --thumb-bg: rgba(255, 255, 255, 0.86);
@@ -44,6 +46,8 @@
       --text-muted: #7c6b56;
       --accent: #0f766e;
       --accent-soft: rgba(15, 118, 110, 0.12);
+      --danger: #b91c1c;
+      --danger-soft: rgba(185, 28, 28, 0.12);
       --page-shadow: 0 8px 26px rgba(68, 52, 32, 0.14), 0 1px 4px rgba(68, 52, 32, 0.08);
       --page-filter: sepia(0.18) contrast(1.03) brightness(0.98);
       --thumb-bg: rgba(250, 244, 232, 0.90);
@@ -55,7 +59,7 @@
       --bg-app: #0d1117;
       --bg-stage: #11161f;
       --glass-bg: rgba(24, 30, 41, 0.88);
-      --glass-bg-strong: rgba(28, 35, 48, 0.96);
+      --glass-bg-strong: rgba(28, 35, 48, 0.97);
       --glass-border: rgba(255, 255, 255, 0.13);
       --glass-border-subtle: rgba(255, 255, 255, 0.08);
       --glass-shadow: 0 8px 26px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.10);
@@ -67,6 +71,8 @@
       --text-muted: #94a3b8;
       --accent: #2dd4bf;
       --accent-soft: rgba(45, 212, 191, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
       --page-shadow: 0 12px 34px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.32);
       --page-filter: invert(0.91) hue-rotate(180deg) contrast(1.06);
       --thumb-bg: rgba(34, 42, 56, 0.88);
@@ -124,7 +130,7 @@
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.14s ease, transform 0.1s ease;
+      transition: background 0.14s ease, transform 0.1s ease, opacity 0.14s ease;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -135,6 +141,12 @@
     }
 
     .glass-btn:active { transform: scale(0.96); }
+
+    .glass-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
 
     .glass-btn.active {
       background: var(--pill-active-bg);
@@ -150,6 +162,17 @@
 
     .glass-btn.accent-btn:hover {
       background: var(--accent);
+      color: #ffffff;
+    }
+
+    .glass-btn.danger-btn {
+      background: var(--danger-soft);
+      border-color: transparent;
+      color: var(--danger);
+    }
+
+    .glass-btn.danger-btn:hover {
+      background: var(--danger);
       color: #ffffff;
     }
 
@@ -252,6 +275,17 @@
       border-radius: 10px;
       font-size: 12px;
       justify-content: center;
+    }
+
+    .sb-view-only-note {
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.35;
     }
 
     .sb-section {
@@ -359,7 +393,7 @@
 
     #topHeader {
       width: 100%;
-      max-width: 720px;
+      max-width: 780px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -385,7 +419,7 @@
     }
 
     #headerTitle {
-      max-width: 120px;
+      max-width: 112px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -395,12 +429,30 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 3px 8px;
+      height: 26px;
+      padding: 0 9px;
       border-radius: 9999px;
+      border: 1px solid transparent;
       font-size: 11px;
       font-weight: 600;
       background: var(--accent-soft);
       color: var(--accent);
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.1s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .room-badge:hover {
+      border-color: var(--accent);
+    }
+
+    .room-badge.readonly {
+      cursor: default;
+    }
+
+    .room-badge.readonly:hover {
+      border-color: transparent;
     }
 
     .room-dot {
@@ -485,6 +537,135 @@
       pointer-events: none;
     }
 
+    /* Room Access Control Popup Modal */
+    #accessModal {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    #accessModal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .access-card {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 20px;
+      padding: 20px;
+      transform: scale(0.96);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #accessModal.open .access-card {
+      transform: scale(1);
+    }
+
+    .access-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .access-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .access-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .access-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .access-opt {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--glass-border-subtle);
+      background: var(--pill-active-bg);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    .access-opt:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.14);
+    }
+
+    .access-opt:active {
+      transform: scale(0.985);
+    }
+
+    .access-opt.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .access-opt-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .access-opt-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .access-opt-desc {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .access-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      background: var(--accent);
+      color: #ffffff;
+    }
+
     /* Drag & Drop PDF Overlay */
     #dropOverlay {
       position: fixed;
@@ -501,9 +682,7 @@
       transition: opacity 0.16s ease;
     }
 
-    #dropOverlay.active {
-      opacity: 1;
-    }
+    #dropOverlay.active { opacity: 1; }
 
     .drop-card {
       padding: 28px 36px;
@@ -517,15 +696,8 @@
       text-align: center;
     }
 
-    .drop-title {
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .drop-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
+    .drop-title { font-size: 16px; font-weight: 700; }
+    .drop-sub { font-size: 12px; color: var(--text-muted); }
 
     /* Right-Edge Frosted-Blur iOS Scroll Handle */
     #iosScrollTrack {
@@ -608,6 +780,11 @@
       cursor: pointer;
     }
 
+    #pageSelect:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     #toast {
       position: fixed;
       bottom: 16px;
@@ -618,7 +795,7 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--text-primary);
-      z-index: 60;
+      z-index: 95;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.18s ease, transform 0.18s ease;
@@ -658,9 +835,10 @@
       #topHeader { padding: 3px 5px; gap: 3px; min-height: 34px; }
       .glass-btn { height: 26px; padding: 0 7px; font-size: 11px; }
       .icon-btn { width: 26px; }
+      .room-badge { height: 24px; padding: 0 7px; font-size: 10.5px; }
       #pageSelect { height: 26px; font-size: 11px; }
       #mainScroll { padding: 44px 34px 20px 6px; }
-      #headerTitle { max-width: 82px; }
+      #headerTitle { max-width: 74px; }
       .hide-sm { display: none !important; }
     }
   </style>
@@ -687,14 +865,19 @@
       </div>
 
       <div class="sb-actions">
-        <button id="sidebarUploadBtn" class="glass-btn accent-btn sb-action-btn" title="Upload your own PDF">
+        <button id="sidebarUploadBtn" class="glass-btn accent-btn sb-action-btn" title="Add your own PDF">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span id="sidebarUploadText">Upload PDF</span>
+          <span id="sidebarUploadText">Add PDF</span>
         </button>
-        <button id="resetDefaultBtn" class="glass-btn sb-action-btn hidden" title="Return to Learn Arabic">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-          <span id="resetDefaultText">Back to Learn Arabic</span>
+        <button id="resetDefaultBtn" class="glass-btn danger-btn sb-action-btn hidden" title="Discard uploaded PDF and return to Learn Arabic">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          <span id="resetDefaultText">Discard PDF</span>
         </button>
+        <button id="sidebarAccessBtn" class="glass-btn sb-action-btn" title="Room Access Control">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="sidebarAccessText">Access: Host Only</span>
+        </button>
+        <div id="sidebarViewOnlyNote" class="sb-view-only-note hidden">View Only • Controlled by Host</div>
       </div>
 
       <div class="sb-section">
@@ -720,10 +903,10 @@
               <span id="headerTitle">Learn Arabic</span>
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
             </button>
-            <span id="roomBadge" class="room-badge hidden hide-sm">
+            <button id="roomBadge" class="room-badge hide-mini" title="Room Control Mode">
               <span class="room-dot"></span>
-              <span id="roomBadgeText">Solo</span>
-            </span>
+              <span id="roomBadgeText">Host Only</span>
+            </button>
           </div>
 
           <div class="hdr-group">
@@ -742,9 +925,13 @@
             <button id="themeBtn" class="glass-btn icon-btn" title="Switch Theme" aria-label="Switch Theme">
               <span id="themeIcon">☀️</span>
             </button>
-            <button id="uploadPdfBtn" class="glass-btn accent-btn hide-mini" title="Upload PDF">
+            <button id="uploadPdfBtn" class="glass-btn accent-btn hide-mini" title="Add PDF">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span id="uploadBtnLabel" class="hide-sm">Upload</span>
+              <span id="uploadBtnLabel" class="hide-sm">Add PDF</span>
+            </button>
+            <button id="discardPdfBtn" class="glass-btn danger-btn hide-mini hidden" title="Discard uploaded PDF">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              <span id="discardBtnLabel" class="hide-sm">Discard</span>
             </button>
             <button id="downloadPdfBtn" class="glass-btn hide-sm hide-mini" title="Download PDF">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -775,6 +962,48 @@
     </div>
   </div>
 
+  <!-- Room Access Mode Popup (Only Host / Everyone) -->
+  <div id="accessModal" role="dialog" aria-modal="true" aria-labelledby="accessModalTitle">
+    <div class="access-card liquid-glass-strong">
+      <div class="access-head">
+        <div>
+          <div id="accessModalTitle" class="access-title">Room Control Mode</div>
+          <div id="accessModalSub" class="access-sub">Choose who can control pages and add or discard PDFs.</div>
+        </div>
+        <button id="closeAccessModalBtn" class="glass-btn icon-btn" title="Close" aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="access-options">
+        <button id="optHostOnly" class="access-opt selected" type="button">
+          <div class="access-opt-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <div class="access-opt-title">
+              <span id="optHostTitle">Only Host (View Only)</span>
+              <span id="optHostTag" class="access-tag">Synced</span>
+            </div>
+            <div id="optHostDesc" class="access-opt-desc">Only the Host can add/discard PDFs, scroll, and zoom. Everyone else watches in View-Only mode.</div>
+          </div>
+        </button>
+
+        <button id="optEveryone" class="access-opt" type="button">
+          <div class="access-opt-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div>
+            <div class="access-opt-title">
+              <span id="optEveryoneTitle">Everyone</span>
+            </div>
+            <div id="optEveryoneDesc" class="access-opt-desc">Everyone in the room can freely scroll, zoom, and add or discard PDFs.</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Drag & Drop PDF Overlay -->
   <div id="dropOverlay" aria-hidden="true">
     <div class="drop-card liquid-glass-strong">
@@ -794,6 +1023,7 @@
       const EXTERNAL_PDF_URL = 'learn-arabic.pdf';
       const DEFAULT_TOTAL_PAGES = 50;
       const DEFAULT_PAGE_ASPECT = 960 / 723;
+      const MAX_ROOM_SYNC_PDF_BYTES = 5 * 1024 * 1024; // 5 MB live TCP room share cap
 
       const CHAPTERS = [
         { page: 1,  end: 1,  en: '29 Arabic Letters & Du\'as',       bn: 'আরবী ২৯ হরফ ও দু\'আ' },
@@ -831,6 +1061,7 @@
         zoom: Math.max(60, Math.min(200, Number(readStore('la_pdf_zoom', 100)) || 100)),
         theme: readStore('la_pdf_theme', 'light'),
         lang: readStore('la_pdf_lang', 'en'),
+        accessMode: readStore('la_access_mode', 'host_only') === 'everyone' ? 'everyone' : 'host_only',
         pdfBytes: null,
         isCustomPdf: false,
         customPdfName: '',
@@ -849,6 +1080,7 @@
       let customObserver = null;
       let pdfjsLoadPromise = null;
       let activeLoadToken = 0;
+      let incomingPdfSync = null;
 
       const f4t = {
         parentOrigin: null,
@@ -856,6 +1088,7 @@
         participants: [],
         isHost: false,
         inRoom: false,
+        hostPrompted: false,
         lastScrollSent: 0,
         applyingRemoteScroll: false
       };
@@ -877,10 +1110,15 @@
       const themeIcon = document.getElementById('themeIcon');
       const uploadPdfBtn = document.getElementById('uploadPdfBtn');
       const uploadBtnLabel = document.getElementById('uploadBtnLabel');
+      const discardPdfBtn = document.getElementById('discardPdfBtn');
+      const discardBtnLabel = document.getElementById('discardBtnLabel');
       const sidebarUploadBtn = document.getElementById('sidebarUploadBtn');
       const sidebarUploadText = document.getElementById('sidebarUploadText');
       const resetDefaultBtn = document.getElementById('resetDefaultBtn');
       const resetDefaultText = document.getElementById('resetDefaultText');
+      const sidebarAccessBtn = document.getElementById('sidebarAccessBtn');
+      const sidebarAccessText = document.getElementById('sidebarAccessText');
+      const sidebarViewOnlyNote = document.getElementById('sidebarViewOnlyNote');
       const pdfFileInput = document.getElementById('pdfFileInput');
       const downloadPdfBtn = document.getElementById('downloadPdfBtn');
       const mainScroll = document.getElementById('mainScroll');
@@ -892,6 +1130,17 @@
       const iosScrollTrack = document.getElementById('iosScrollTrack');
       const iosScrollThumb = document.getElementById('iosScrollThumb');
       const iosScrollBadge = document.getElementById('iosScrollBadge');
+      const accessModal = document.getElementById('accessModal');
+      const accessModalTitle = document.getElementById('accessModalTitle');
+      const accessModalSub = document.getElementById('accessModalSub');
+      const closeAccessModalBtn = document.getElementById('closeAccessModalBtn');
+      const optHostOnly = document.getElementById('optHostOnly');
+      const optEveryone = document.getElementById('optEveryone');
+      const optHostTitle = document.getElementById('optHostTitle');
+      const optHostTag = document.getElementById('optHostTag');
+      const optHostDesc = document.getElementById('optHostDesc');
+      const optEveryoneTitle = document.getElementById('optEveryoneTitle');
+      const optEveryoneDesc = document.getElementById('optEveryoneDesc');
       const dropOverlay = document.getElementById('dropOverlay');
       const dropTitle = document.getElementById('dropTitle');
       const dropSub = document.getElementById('dropSub');
@@ -905,7 +1154,104 @@
         toast.textContent = msg;
         toast.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove('show'), 2100);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+
+      // Permission Helpers
+      function canManageAccess() {
+        return !f4t.inRoom || f4t.isHost;
+      }
+
+      function isViewerLocked() {
+        return f4t.inRoom && !f4t.isHost && state.accessMode === 'host_only';
+      }
+
+      function canControlApp() {
+        return !isViewerLocked();
+      }
+
+      function openAccessModal() {
+        if (!canManageAccess()) {
+          showToast(state.lang === 'bn' ? 'শুধু হোস্ট অ্যাক্সেস পরিবর্তন করতে পারবেন' : 'Only the Host can change room control');
+          return;
+        }
+        optHostOnly.classList.toggle('selected', state.accessMode === 'host_only');
+        optEveryone.classList.toggle('selected', state.accessMode === 'everyone');
+        accessModal.classList.add('open');
+      }
+
+      function closeAccessModal() {
+        accessModal.classList.remove('open');
+      }
+
+      function setAccessMode(mode, shouldBroadcast) {
+        const valid = mode === 'everyone' ? 'everyone' : 'host_only';
+        state.accessMode = valid;
+        writeStore('la_access_mode', valid);
+        optHostOnly.classList.toggle('selected', valid === 'host_only');
+        optEveryone.classList.toggle('selected', valid === 'everyone');
+        applyPermissionsUI();
+
+        if (shouldBroadcast && f4t.inRoom && f4t.isHost) {
+          const recipients = getViewerIds();
+          if (recipients.length) {
+            postToParent({
+              cmd: 'MESSAGE',
+              protocol: 'TCP',
+              to: recipients.join('|'),
+              data: { type: 'ACCESS_MODE', mode: valid }
+            });
+          }
+          if (valid === 'host_only') broadcastState();
+        }
+      }
+
+      function applyPermissionsUI() {
+        const isBn = state.lang === 'bn';
+        const locked = isViewerLocked();
+        const isHostOrSolo = canManageAccess();
+
+        // Upload & Discard visibility
+        uploadPdfBtn.classList.toggle('hidden', locked);
+        sidebarUploadBtn.classList.toggle('hidden', locked);
+        discardPdfBtn.classList.toggle('hidden', locked || !state.isCustomPdf);
+        resetDefaultBtn.classList.toggle('hidden', locked || !state.isCustomPdf);
+
+        // Navigation & Zoom controls
+        pageSelect.disabled = locked;
+        zoomOutBtn.disabled = locked;
+        zoomInBtn.disabled = locked;
+        zoomResetBtn.disabled = locked;
+
+        // Sidebar Access Controls
+        sidebarAccessBtn.classList.toggle('hidden', !isHostOrSolo);
+        sidebarViewOnlyNote.classList.toggle('hidden', !locked);
+        sidebarViewOnlyNote.textContent = isBn
+          ? 'শুধু দেখার মোড • হোস্ট নিয়ন্ত্রণ করছেন'
+          : 'View Only • Controlled by Host';
+
+        sidebarAccessText.textContent = state.accessMode === 'host_only'
+          ? (isBn ? 'নিয়ন্ত্রণ: শুধু হোস্ট' : 'Access: Only Host')
+          : (isBn ? 'নিয়ন্ত্রণ: সবাই' : 'Access: Everyone');
+
+        updateRoomBadge();
+      }
+
+      function updateRoomBadge() {
+        const isBn = state.lang === 'bn';
+        roomBadge.classList.remove('hidden');
+
+        if (!f4t.inRoom || f4t.isHost) {
+          roomBadge.classList.remove('readonly');
+          roomBadgeText.textContent = state.accessMode === 'host_only'
+            ? (isBn ? 'শুধু হোস্ট' : 'Host Only')
+            : (isBn ? 'সবাই' : 'Everyone');
+        } else {
+          roomBadge.classList.add('readonly');
+          roomBadgeText.textContent = state.accessMode === 'host_only'
+            ? (isBn ? 'ভিউ অনলি' : 'View Only')
+            : (isBn ? 'সবাই' : 'Everyone');
+        }
       }
 
       function cleanupActiveDocument() {
@@ -943,7 +1289,6 @@
 
         headerTitle.textContent = displayName;
         sidebarTitle.textContent = displayName;
-        resetDefaultBtn.classList.toggle('hidden', !state.isCustomPdf);
 
         if (state.nativeEmbedMode) {
           pageCountPill.textContent = 'PDF';
@@ -958,6 +1303,8 @@
             ? (isBn ? 'পৃষ্ঠা তালিকা' : 'Pages')
             : (isBn ? 'অধ্যায়সমূহ' : 'Chapters');
         }
+
+        applyPermissionsUI();
       }
 
       function applyTheme(t) {
@@ -972,16 +1319,29 @@
         state.lang = l === 'bn' ? 'bn' : 'en';
         const isBn = state.lang === 'bn';
         langBtn.textContent = isBn ? 'EN' : 'বাংলা';
-        uploadBtnLabel.textContent = isBn ? 'আপলোড' : 'Upload';
-        sidebarUploadText.textContent = isBn ? 'পিডিএফ আপলোড করুন' : 'Upload PDF';
-        resetDefaultText.textContent = isBn ? 'মূল বইয়ে ফিরুন' : 'Back to Learn Arabic';
+        uploadBtnLabel.textContent = isBn ? 'যোগ করুন' : 'Add PDF';
+        discardBtnLabel.textContent = isBn ? 'বাদ দিন' : 'Discard';
+        sidebarUploadText.textContent = isBn ? 'পিডিএফ যোগ করুন' : 'Add PDF';
+        resetDefaultText.textContent = isBn ? 'পিডিএফ বাদ দিন' : 'Discard PDF';
         dropTitle.textContent = isBn ? 'খুলতে পিডিএফ এখানে ছাড়ুন' : 'Drop PDF to open';
         dropSub.textContent = isBn ? 'যেকোনো পিডিএফ ফাইল সমর্থিত' : 'Any PDF file supported';
+        accessModalTitle.textContent = isBn ? 'রুম কন্ট্রোল মোড' : 'Room Control Mode';
+        accessModalSub.textContent = isBn
+          ? 'কে পৃষ্ঠা নিয়ন্ত্রণ এবং পিডিএফ যোগ বা বাদ দিতে পারবে তা বেছে নিন।'
+          : 'Choose who can control pages and add or discard PDFs.';
+        optHostTitle.textContent = isBn ? 'শুধু হোস্ট (ভিউ অনলি)' : 'Only Host (View Only)';
+        optHostTag.textContent = isBn ? 'সিঙ্কড' : 'Synced';
+        optHostDesc.textContent = isBn
+          ? 'শুধু হোস্ট পিডিএফ যোগ/বাদ, স্ক্রল ও জুম করতে পারবেন। বাকিরা শুধু দেখতে পারবেন।'
+          : 'Only the Host can add/discard PDFs, scroll, and zoom. Everyone else watches in View-Only mode.';
+        optEveryoneTitle.textContent = isBn ? 'সবাই (Everyone)' : 'Everyone';
+        optEveryoneDesc.textContent = isBn
+          ? 'রুমের সবাই স্বাধীনভাবে স্ক্রল, জুম এবং পিডিএফ যোগ বা বাদ দিতে পারবেন।'
+          : 'Everyone in the room can freely scroll, zoom, and add or discard PDFs.';
         writeStore('la_pdf_lang', state.lang);
         updateBookMetaUI();
         buildChapterSidebar();
         updateActiveChapterUI();
-        updateRoomBadge();
       }
 
       function populatePageSelect() {
@@ -1030,6 +1390,10 @@
               <span class="sb-pill" style="flex-shrink:0;">${range}</span>
             `;
             btn.addEventListener('click', () => {
+              if (!canControlApp()) {
+                showToast(isBn ? 'শুধু হোস্ট পৃষ্ঠা পরিবর্তন করতে পারবেন' : 'View Only — Host controls pages');
+                return;
+              }
               scrollToPage(ch.page, true);
               if (window.innerWidth <= 860) appShell.classList.add('sidebar-hidden');
             });
@@ -1038,7 +1402,6 @@
           return;
         }
 
-        // Custom PDF: build clean page jump list (grouped if > 30 pages)
         const total = state.totalPages;
         const step = total > 60 ? 10 : total > 30 ? 5 : 1;
         for (let start = 1; start <= total; start += step) {
@@ -1056,6 +1419,10 @@
             <span class="sb-pill" style="flex-shrink:0;">${pill}</span>
           `;
           btn.addEventListener('click', () => {
+            if (!canControlApp()) {
+              showToast(isBn ? 'শুধু হোস্ট পৃষ্ঠা পরিবর্তন করতে পারবেন' : 'View Only — Host controls pages');
+              return;
+            }
             scrollToPage(start, true);
             if (window.innerWidth <= 860) appShell.classList.add('sidebar-hidden');
           });
@@ -1134,7 +1501,6 @@
         }
       }
 
-      // Streaming incremental PDF /DCTDecode parser: displays Page 1 after first ~160 KB
       function createStreamingPdfParser(onPage) {
         let pending = new Uint8Array(0);
         let pageIdx = 0;
@@ -1210,6 +1576,15 @@
         return out;
       }
 
+      function bytesToBase64(bytes) {
+        let bin = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
       function loadScript(src) {
         return new Promise((resolve, reject) => {
           const s = document.createElement('script');
@@ -1276,19 +1651,52 @@
         }
       }
 
-      async function openUploadedPdf(file) {
-        if (!file) return;
-        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
-        if (!isPdf) {
-          showToast(state.lang === 'bn' ? 'দয়া করে একটি পিডিএফ (.pdf) ফাইল বেছে নিন' : 'Please select a valid PDF file');
+      async function broadcastCustomPdfToRoom(name, bytes) {
+        if (!f4t.inRoom || !f4t.isHost || state.accessMode !== 'host_only') return;
+        const recipients = getViewerIds();
+        if (!recipients.length) return;
+        if (bytes.length > MAX_ROOM_SYNC_PDF_BYTES) {
+          showToast(state.lang === 'bn'
+            ? '৫ এমবি-র বেশি পিডিএফ শুধু আপনার স্ক্রিনে খোলা থাকবে'
+            : 'PDF > 5 MB opened locally (room sync supports up to 5 MB)');
           return;
         }
+        const b64 = bytesToBase64(bytes);
+        const CHUNK_SIZE = 48000;
+        const totalChunks = Math.ceil(b64.length / CHUNK_SIZE);
+        const to = recipients.join('|');
+        const syncId = Date.now().toString(36);
 
+        postToParent({
+          cmd: 'MESSAGE',
+          protocol: 'TCP',
+          to,
+          data: { type: 'PDF_SYNC_START', syncId, name, totalChunks }
+        });
+
+        for (let i = 0; i < totalChunks; i++) {
+          postToParent({
+            cmd: 'MESSAGE',
+            protocol: 'TCP',
+            to,
+            data: {
+              type: 'PDF_SYNC_CHUNK',
+              syncId,
+              idx: i,
+              chunk: b64.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE)
+            }
+          });
+          if (i % 8 === 7) await new Promise((r) => setTimeout(r, 12));
+        }
+      }
+
+      async function openPdfBytes(name, bytes, fromRemote) {
         const loadToken = ++activeLoadToken;
         cleanupActiveDocument();
 
         state.isCustomPdf = true;
-        state.customPdfName = file.name || 'document.pdf';
+        state.customPdfName = name || 'document.pdf';
+        state.customPdfBytes = bytes;
         state.page = 1;
 
         pagesContainer.classList.add('hidden');
@@ -1298,12 +1706,6 @@
           : `Opening ${state.customPdfName}...`;
 
         try {
-          const buf = await file.arrayBuffer();
-          if (loadToken !== activeLoadToken) return;
-          const bytes = new Uint8Array(buf);
-          state.customPdfBytes = bytes;
-
-          // Engine 1: Universal PDF.js renderer (text + vector + scanned PDFs)
           try {
             const pdfjsLib = await ensurePdfJs();
             if (loadToken !== activeLoadToken) return;
@@ -1323,7 +1725,6 @@
             customPdfDoc = doc;
             state.totalPages = doc.numPages;
 
-            // Measure first page aspect ratio for accurate initial slot sizing
             let initialAspect = DEFAULT_PAGE_ASPECT;
             try {
               const p1 = await doc.getPage(1);
@@ -1362,13 +1763,11 @@
             mainScroll.scrollTop = 0;
             updateThumbFromScroll();
 
-            // Render first 3 pages immediately for instant view
             const eagerCount = Math.min(3, slots.length);
             for (let i = 0; i < eagerCount; i++) {
               renderCustomPdfPage(slots[i], loadToken);
             }
 
-            // Lazy-render remaining pages as user scrolls
             customObserver = new IntersectionObserver((entries) => {
               for (const entry of entries) {
                 if (entry.isIntersecting) {
@@ -1387,12 +1786,13 @@
               ? `${state.customPdfName} (${state.totalPages} পৃষ্ঠা) খোলা হয়েছে`
               : `Opened ${state.customPdfName} (${state.totalPages} pages)`);
             if (window.innerWidth <= 860) appShell.classList.add('sidebar-hidden');
+            if (!fromRemote) broadcastCustomPdfToRoom(state.customPdfName, bytes);
             return;
           } catch (pdfjsErr) {
             console.warn('PDF.js fallback triggered:', pdfjsErr);
           }
 
-          // Engine 2: Zero-network fallback for scanned JPEG-stream PDFs
+          // Engine 2: Native JPEG stream extractor
           const jpegs = extractAllJpegsFromPdfBytes(bytes);
           if (jpegs.length > 0) {
             state.totalPages = jpegs.length;
@@ -1444,10 +1844,11 @@
               ? `${state.customPdfName} (${state.totalPages} পৃষ্ঠা) খোলা হয়েছে`
               : `Opened ${state.customPdfName} (${state.totalPages} pages)`);
             if (window.innerWidth <= 860) appShell.classList.add('sidebar-hidden');
+            if (!fromRemote) broadcastCustomPdfToRoom(state.customPdfName, bytes);
             return;
           }
 
-          // Engine 3: Native browser PDF viewer fallback (offline vector PDF)
+          // Engine 3: Native browser PDF viewer fallback
           state.nativeEmbedMode = true;
           state.totalPages = 1;
           const pdfBlobUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
@@ -1466,8 +1867,47 @@
           firstPageShown = true;
           showToast(state.lang === 'bn' ? `${state.customPdfName} খোলা হয়েছে` : `Opened ${state.customPdfName}`);
           if (window.innerWidth <= 860) appShell.classList.add('sidebar-hidden');
+          if (!fromRemote) broadcastCustomPdfToRoom(state.customPdfName, bytes);
         } catch (err) {
           loaderText.textContent = (state.lang === 'bn' ? 'পিডিএফ খুলতে সমস্যা হয়েছে: ' : 'Could not open PDF: ') + (err && err.message ? err.message : 'Error');
+        }
+      }
+
+      async function openUploadedPdf(file) {
+        if (!file) return;
+        if (!canControlApp()) {
+          showToast(state.lang === 'bn' ? 'শুধু হোস্ট পিডিএফ যোগ করতে পারবেন' : 'View Only — only the Host can add PDFs');
+          return;
+        }
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+        if (!isPdf) {
+          showToast(state.lang === 'bn' ? 'দয়া করে একটি পিডিএফ (.pdf) ফাইল বেছে নিন' : 'Please select a valid PDF file');
+          return;
+        }
+        const buf = await file.arrayBuffer();
+        await openPdfBytes(file.name || 'document.pdf', new Uint8Array(buf), false);
+      }
+
+      function discardCustomPdf(fromRemote) {
+        if (!state.isCustomPdf) return;
+        if (!fromRemote && !canControlApp()) {
+          showToast(state.lang === 'bn' ? 'শুধু হোস্ট পিডিএফ বাদ দিতে পারবেন' : 'View Only — only the Host can discard PDFs');
+          return;
+        }
+        bootDefaultPdf();
+        showToast(state.lang === 'bn' ? 'পিডিএফ বাদ দেওয়া হয়েছে • Learn Arabic খোলা হচ্ছে' : 'PDF discarded • Back to Learn Arabic');
+        if (window.innerWidth <= 860) appShell.classList.add('sidebar-hidden');
+
+        if (!fromRemote && f4t.inRoom && f4t.isHost && state.accessMode === 'host_only') {
+          const recipients = getViewerIds();
+          if (recipients.length) {
+            postToParent({
+              cmd: 'MESSAGE',
+              protocol: 'TCP',
+              to: recipients.join('|'),
+              data: { type: 'PDF_DISCARD' }
+            });
+          }
         }
       }
 
@@ -1510,7 +1950,6 @@
         const viewMid = mainScroll.scrollTop + mainScroll.clientHeight * 0.35;
         let foundPage = state.page;
 
-        // Fast binary search on slot offsetTop (works for variable page heights too)
         let lo = 0, hi = slots.length - 1;
         while (lo <= hi) {
           const mid = (lo + hi) >> 1;
@@ -1596,6 +2035,10 @@
       }
 
       iosScrollThumb.addEventListener('pointerdown', (e) => {
+        if (!canControlApp()) {
+          showToast(state.lang === 'bn' ? 'ভিউ অনলি মোড • হোস্ট স্ক্রল করছেন' : 'View Only — Host controls scroll');
+          return;
+        }
         draggingThumb = true;
         iosScrollThumb.classList.add('dragging');
         iosScrollBadge.classList.add('visible');
@@ -1628,7 +2071,7 @@
             if (!draggingThumb) updateThumbFromScroll();
           });
         }
-        if (f4t.inRoom && f4t.isHost && !f4t.applyingRemoteScroll) {
+        if (f4t.inRoom && f4t.isHost && state.accessMode === 'host_only' && !f4t.applyingRemoteScroll) {
           const now = Date.now();
           if (now - f4t.lastScrollSent >= 33) {
             f4t.lastScrollSent = now;
@@ -1647,6 +2090,7 @@
       }, { passive: true });
 
       function setZoom(newZoom, broadcast) {
+        if (!canControlApp()) return;
         const clamped = Math.max(60, Math.min(200, Math.round(newZoom)));
         if (clamped === state.zoom) return;
         state.zoom = clamped;
@@ -1704,19 +2148,41 @@
         }
       }
 
-      // Upload & Drag-and-Drop Triggers
+      // Access Control Modal Events
+      roomBadge.addEventListener('click', openAccessModal);
+      sidebarAccessBtn.addEventListener('click', () => {
+        if (window.innerWidth <= 860) appShell.classList.add('sidebar-hidden');
+        openAccessModal();
+      });
+      closeAccessModalBtn.addEventListener('click', closeAccessModal);
+      accessModal.addEventListener('click', (e) => {
+        if (e.target === accessModal) closeAccessModal();
+      });
+      optHostOnly.addEventListener('click', () => {
+        setAccessMode('host_only', true);
+        closeAccessModal();
+        showToast(state.lang === 'bn' ? 'শুধু হোস্ট (ভিউ অনলি) চালু হয়েছে' : 'Only Host (View Only) mode active');
+      });
+      optEveryone.addEventListener('click', () => {
+        setAccessMode('everyone', true);
+        closeAccessModal();
+        showToast(state.lang === 'bn' ? 'সবাই (Everyone) মোড চালু হয়েছে' : 'Everyone mode active');
+      });
+
+      // Upload, Discard & Drag-and-Drop Triggers
       function triggerUploadPicker() {
+        if (!canControlApp()) {
+          showToast(state.lang === 'bn' ? 'শুধু হোস্ট পিডিএফ যোগ করতে পারবেন' : 'View Only — only the Host can add PDFs');
+          return;
+        }
         pdfFileInput.value = '';
         pdfFileInput.click();
       }
 
       uploadPdfBtn.addEventListener('click', triggerUploadPicker);
       sidebarUploadBtn.addEventListener('click', triggerUploadPicker);
-      resetDefaultBtn.addEventListener('click', () => {
-        bootDefaultPdf();
-        showToast(state.lang === 'bn' ? 'Learn Arabic বইয়ে ফিরে যাওয়া হয়েছে' : 'Returned to Learn Arabic');
-        if (window.innerWidth <= 860) appShell.classList.add('sidebar-hidden');
-      });
+      discardPdfBtn.addEventListener('click', () => discardCustomPdf(false));
+      resetDefaultBtn.addEventListener('click', () => discardCustomPdf(false));
 
       pdfFileInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
@@ -1725,6 +2191,7 @@
 
       let dragCounter = 0;
       window.addEventListener('dragenter', (e) => {
+        if (!canControlApp()) return;
         if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
           e.preventDefault();
           dragCounter++;
@@ -1732,6 +2199,7 @@
         }
       });
       window.addEventListener('dragover', (e) => {
+        if (!canControlApp()) return;
         if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
           e.preventDefault();
         }
@@ -1744,6 +2212,10 @@
         e.preventDefault();
         dragCounter = 0;
         dropOverlay.classList.remove('active');
+        if (!canControlApp()) {
+          showToast(state.lang === 'bn' ? 'শুধু হোস্ট পিডিএফ যোগ করতে পারবেন' : 'View Only — only the Host can add PDFs');
+          return;
+        }
         const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
         if (file) openUploadedPdf(file);
       });
@@ -1751,7 +2223,10 @@
       logoToggleBtn.addEventListener('click', () => appShell.classList.toggle('sidebar-hidden'));
       closeSidebarBtn.addEventListener('click', () => appShell.classList.add('sidebar-hidden'));
       sidebarBackdrop.addEventListener('click', () => appShell.classList.add('sidebar-hidden'));
-      pageSelect.addEventListener('change', () => scrollToPage(Number(pageSelect.value), true));
+      pageSelect.addEventListener('change', () => {
+        if (!canControlApp()) return;
+        scrollToPage(Number(pageSelect.value), true);
+      });
       zoomOutBtn.addEventListener('click', () => setZoom(state.zoom - 15, true));
       zoomInBtn.addEventListener('click', () => setZoom(state.zoom + 15, true));
       zoomResetBtn.addEventListener('click', () => setZoom(100, true));
@@ -1796,7 +2271,12 @@
       });
 
       window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && accessModal.classList.contains('open')) {
+          closeAccessModal();
+          return;
+        }
         if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        if (!canControlApp()) return;
         if (e.key === '+' || e.key === '=') { e.preventDefault(); setZoom(state.zoom + 15, true); }
         else if (e.key === '-') { e.preventDefault(); setZoom(state.zoom - 15, true); }
         else if (e.key === '0') { e.preventDefault(); setZoom(100, true); }
@@ -1823,14 +2303,6 @@
         );
       }
 
-      function updateRoomBadge() {
-        if (!f4t.inRoom) { roomBadge.classList.add('hidden'); return; }
-        roomBadge.classList.remove('hidden');
-        roomBadgeText.textContent = f4t.isHost
-          ? (state.lang === 'bn' ? 'হোস্ট • লাইভ' : 'Host • Live')
-          : (state.lang === 'bn' ? 'ভিউয়ার • সিঙ্কড' : 'Viewer • Synced');
-      }
-
       function postToParent(payload) {
         if (!f4t.parentOrigin || window.parent === window) return;
         try { window.parent.postMessage(payload, f4t.parentOrigin); } catch (_) {}
@@ -1850,7 +2322,13 @@
           cmd: 'MESSAGE',
           protocol: 'TCP',
           to: recipients.join('|'),
-          data: { type: 'SYNC_STATE', page: state.page, zoom: state.zoom, ratio: mainScroll.scrollTop / maxScroll }
+          data: {
+            type: 'SYNC_STATE',
+            accessMode: state.accessMode,
+            page: state.page,
+            zoom: state.zoom,
+            ratio: mainScroll.scrollTop / maxScroll
+          }
         });
       }
 
@@ -1865,11 +2343,20 @@
           case 'ME':
             f4t.me = msg.data || msg.me || msg;
             f4t.isHost = Boolean(f4t.me && f4t.me.role === 'OWNER');
-            updateRoomBadge();
+            applyPermissionsUI();
+            if (f4t.isHost && !f4t.hostPrompted) {
+              f4t.hostPrompted = true;
+              openAccessModal();
+            }
             break;
           case 'PARTICIPANT_LIST':
             f4t.participants = Array.isArray(msg.data) ? msg.data : (Array.isArray(msg.participants) ? msg.participants : []);
-            if (f4t.isHost) broadcastState();
+            if (f4t.isHost) {
+              broadcastState();
+              if (state.isCustomPdf && state.customPdfBytes && state.accessMode === 'host_only') {
+                broadcastCustomPdfToRoom(state.customPdfName, state.customPdfBytes);
+              }
+            }
             break;
           case 'DISPLAY_MODE':
             document.body.classList.toggle('f4t-minimized', (msg.data || msg.mode) === 'MINIMIZED');
@@ -1881,7 +2368,54 @@
           case 'MESSAGE': {
             const data = msg.data;
             if (!data || typeof data !== 'object' || f4t.isHost) break;
+
+            if (data.type === 'ACCESS_MODE') {
+              setAccessMode(data.mode, false);
+              showToast(data.mode === 'everyone'
+                ? (state.lang === 'bn' ? 'হোস্ট সবার জন্য কন্ট্রোল চালু করেছেন' : 'Host enabled Everyone mode')
+                : (state.lang === 'bn' ? 'হোস্ট ভিউ-অনলি মোড চালু করেছেন' : 'Host enabled View-Only mode'));
+              break;
+            }
+
+            if (data.type === 'PDF_SYNC_START' && state.accessMode === 'host_only') {
+              incomingPdfSync = {
+                syncId: data.syncId,
+                name: data.name || 'shared.pdf',
+                totalChunks: Number(data.totalChunks) || 0,
+                chunks: new Array(Number(data.totalChunks) || 0),
+                received: 0
+              };
+              break;
+            }
+
+            if (data.type === 'PDF_SYNC_CHUNK' && incomingPdfSync && data.syncId === incomingPdfSync.syncId) {
+              if (incomingPdfSync.chunks[data.idx] === undefined) {
+                incomingPdfSync.chunks[data.idx] = data.chunk;
+                incomingPdfSync.received++;
+              }
+              if (incomingPdfSync.received >= incomingPdfSync.totalChunks) {
+                const fullB64 = incomingPdfSync.chunks.join('');
+                const syncedName = incomingPdfSync.name;
+                incomingPdfSync = null;
+                try {
+                  openPdfBytes(syncedName, base64ToBytes(fullB64), true);
+                } catch (err) {
+                  console.warn('Synced PDF decode error:', err);
+                }
+              }
+              break;
+            }
+
+            if (data.type === 'PDF_DISCARD' && state.accessMode === 'host_only') {
+              discardCustomPdf(true);
+              break;
+            }
+
             if (data.type === 'SYNC_STATE') {
+              if (data.accessMode === 'host_only' || data.accessMode === 'everyone') {
+                setAccessMode(data.accessMode, false);
+              }
+              if (state.accessMode !== 'host_only') break;
               if (typeof data.zoom === 'number' && data.zoom !== state.zoom) {
                 state.zoom = Math.max(60, Math.min(200, data.zoom));
                 resizeSlotsPreserveScroll();
@@ -1895,6 +2429,7 @@
                 scrollToPage(data.page, false);
               }
             } else if (data.type === 'SCROLL_SYNC' && typeof data.ratio === 'number') {
+              if (state.accessMode !== 'host_only') break;
               f4t.applyingRemoteScroll = true;
               const maxScroll = Math.max(0, mainScroll.scrollHeight - mainScroll.clientHeight);
               mainScroll.scrollTop = Math.round(Math.max(0, Math.min(1, data.ratio)) * maxScroll);
@@ -1921,6 +2456,11 @@
       zoomResetBtn.textContent = `${state.zoom}%`;
       applyLang(state.lang);
       bootDefaultPdf();
+
+      // In standalone/preview mode (outside Free4Talk), show the Room Control popup once on launch
+      setTimeout(() => {
+        if (!f4t.inRoom) openAccessModal();
+      }, 380);
     })();
   </script>
 </body>
