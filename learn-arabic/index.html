@@ -10,6 +10,8 @@
   <link rel="dns-prefetch" href="https://d1.islamhouse.com" />
   <link rel="preconnect" href="https://docs.google.com" crossorigin />
   <link rel="dns-prefetch" href="https://docs.google.com" />
+  <link rel="preconnect" href="https://wsrv.nl" crossorigin />
+  <link rel="dns-prefetch" href="https://wsrv.nl" />
   <style>
     :root {
       --bg-app: #f3f5f8;
@@ -3911,9 +3913,57 @@
         return card;
       }
 
+      function buildPdfCoverImageUrl(pdfUrl) {
+        if (!pdfUrl || !/^https?:\/\//i.test(pdfUrl)) return '';
+        return `https://wsrv.nl/?url=${encodeURIComponent(pdfUrl)}&page=0&w=340&output=webp&q=78`;
+      }
+
+      function attachCoverImage(thumbEl, primaryUrl, fallbackPdfUrl, altText, eagerLoad) {
+        const sources = [];
+        if (primaryUrl) sources.push(primaryUrl);
+        if (fallbackPdfUrl) {
+          const pdfThumb = buildPdfCoverImageUrl(fallbackPdfUrl);
+          if (pdfThumb) sources.push(pdfThumb);
+        }
+        if (!sources.length) return;
+
+        let srcIdx = 0;
+        const imgEl = document.createElement('img');
+        imgEl.className = 'remote-cover-img';
+        imgEl.alt = altText;
+        imgEl.loading = eagerLoad ? 'eager' : 'lazy';
+        imgEl.decoding = 'async';
+        imgEl.referrerPolicy = 'no-referrer';
+        if (eagerLoad) imgEl.setAttribute('fetchpriority', 'high');
+
+        const tryNext = () => {
+          srcIdx++;
+          if (srcIdx < sources.length) {
+            imgEl.src = sources[srcIdx];
+          } else {
+            imgEl.remove();
+          }
+        };
+
+        imgEl.addEventListener('load', () => {
+          if (imgEl.naturalWidth >= 60 && imgEl.naturalHeight >= 60) {
+            imgEl.classList.add('loaded');
+            const cornerPill = thumbEl.querySelector('.book-pill-corner');
+            if (cornerPill) cornerPill.classList.remove('hidden');
+          } else {
+            tryNext();
+          }
+        });
+        imgEl.addEventListener('error', tryNext);
+
+        imgEl.src = sources[0];
+        thumbEl.appendChild(imgEl);
+      }
+
       function createIslamHouseBookCard(book, idx) {
         const isBn = state.lang === 'bn';
         const att = pickPdfAttachment(book);
+        const pdfUrl = att && att.url ? String(att.url) : '';
         const author = (Array.isArray(book.prepared_by) && book.prepared_by[0] && book.prepared_by[0].title)
           ? book.prepared_by[0].title
           : 'IslamHouse';
@@ -3941,7 +3991,7 @@
                 <span>PDF</span>
               </div>
             </div>
-            ${(sizeOnly && imgUrl) ? `<span class="book-pill-corner hidden">${sizeOnly}</span>` : ''}
+            ${sizeOnly ? `<span class="book-pill-corner hidden">${sizeOnly}</span>` : ''}
           </div>
           <div class="book-body">
             <div class="book-title">${safeTitle}</div>
@@ -3951,27 +4001,8 @@
             </div>
           </div>`;
 
-        if (imgUrl) {
-          const thumbEl = card.querySelector('.book-thumb');
-          const imgEl = document.createElement('img');
-          imgEl.className = 'remote-cover-img';
-          imgEl.src = imgUrl;
-          imgEl.alt = safeTitle;
-          imgEl.loading = 'lazy';
-          imgEl.decoding = 'async';
-          imgEl.referrerPolicy = 'no-referrer';
-          imgEl.addEventListener('load', () => {
-            if (imgEl.naturalWidth >= 80 && imgEl.naturalHeight >= 80) {
-              imgEl.classList.add('loaded');
-              const cornerPill = thumbEl.querySelector('.book-pill-corner');
-              if (cornerPill) cornerPill.classList.remove('hidden');
-            } else {
-              imgEl.remove();
-            }
-          }, { once: true });
-          imgEl.addEventListener('error', () => imgEl.remove(), { once: true });
-          thumbEl.appendChild(imgEl);
-        }
+        const thumbEl = card.querySelector('.book-thumb');
+        attachCoverImage(thumbEl, imgUrl, pdfUrl, safeTitle, idx < 6);
 
         card.addEventListener('click', () => handleIslamHouseBookClick(book));
         return card;
