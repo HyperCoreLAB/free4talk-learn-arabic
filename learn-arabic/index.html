@@ -10,12 +10,12 @@
       --bg-stage: #e9edf3;
       --glass-bg: rgba(255, 255, 255, 0.72);
       --glass-bg-strong: rgba(255, 255, 255, 0.80);
-      --ios-modal-bg: rgba(255, 255, 255, 0.56);
-      --ios-modal-tile: rgba(255, 255, 255, 0.44);
-      --ios-modal-tile-hover: rgba(255, 255, 255, 0.68);
-      --ios-modal-border: rgba(255, 255, 255, 0.62);
-      --ios-modal-rim: inset 0 1px 1.5px rgba(255, 255, 255, 0.92), inset 0 -1px 1px rgba(15, 23, 42, 0.06);
-      --ios-modal-shadow: 0 28px 64px rgba(15, 23, 42, 0.22), 0 4px 16px rgba(15, 23, 42, 0.08);
+      --ios-modal-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.88) 0%, rgba(246, 250, 255, 0.78) 100%);
+      --ios-modal-tile: rgba(255, 255, 255, 0.68);
+      --ios-modal-tile-hover: rgba(255, 255, 255, 0.92);
+      --ios-modal-border: rgba(255, 255, 255, 0.90);
+      --ios-modal-rim: inset 0 1.5px 2px rgba(255, 255, 255, 0.98), inset 0 -1px 1.5px rgba(15, 23, 42, 0.08);
+      --ios-modal-shadow: 0 30px 72px rgba(15, 23, 42, 0.28), 0 6px 22px rgba(15, 23, 42, 0.12);
       --glass-border: rgba(255, 255, 255, 0.82);
       --glass-border-subtle: rgba(15, 23, 42, 0.09);
       --glass-shadow: 0 8px 28px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.92);
@@ -41,12 +41,12 @@
       --bg-stage: #ebe3d2;
       --glass-bg: rgba(250, 245, 235, 0.74);
       --glass-bg-strong: rgba(252, 248, 239, 0.82);
-      --ios-modal-bg: rgba(251, 246, 236, 0.60);
-      --ios-modal-tile: rgba(255, 252, 245, 0.46);
-      --ios-modal-tile-hover: rgba(255, 252, 245, 0.72);
-      --ios-modal-border: rgba(255, 252, 245, 0.68);
-      --ios-modal-rim: inset 0 1px 1.5px rgba(255, 253, 248, 0.90), inset 0 -1px 1px rgba(74, 58, 38, 0.08);
-      --ios-modal-shadow: 0 28px 64px rgba(68, 52, 32, 0.22), 0 4px 16px rgba(68, 52, 32, 0.09);
+      --ios-modal-bg: linear-gradient(155deg, rgba(253, 249, 240, 0.90) 0%, rgba(247, 240, 226, 0.80) 100%);
+      --ios-modal-tile: rgba(255, 252, 245, 0.70);
+      --ios-modal-tile-hover: rgba(255, 252, 245, 0.94);
+      --ios-modal-border: rgba(255, 252, 245, 0.90);
+      --ios-modal-rim: inset 0 1.5px 2px rgba(255, 253, 248, 0.96), inset 0 -1px 1.5px rgba(74, 58, 38, 0.10);
+      --ios-modal-shadow: 0 30px 72px rgba(68, 52, 32, 0.28), 0 6px 22px rgba(68, 52, 32, 0.12);
       --glass-border: rgba(255, 252, 245, 0.84);
       --glass-border-subtle: rgba(74, 58, 38, 0.12);
       --glass-shadow: 0 8px 28px rgba(68, 52, 32, 0.11), inset 0 1px 0 rgba(255, 253, 248, 0.88);
@@ -72,12 +72,12 @@
       --bg-stage: #11161f;
       --glass-bg: rgba(24, 30, 41, 0.68);
       --glass-bg-strong: rgba(28, 35, 48, 0.78);
-      --ios-modal-bg: rgba(24, 31, 44, 0.58);
-      --ios-modal-tile: rgba(255, 255, 255, 0.07);
-      --ios-modal-tile-hover: rgba(255, 255, 255, 0.13);
-      --ios-modal-border: rgba(255, 255, 255, 0.20);
-      --ios-modal-rim: inset 0 1px 1px rgba(255, 255, 255, 0.24), inset 0 -1px 1px rgba(0, 0, 0, 0.35);
-      --ios-modal-shadow: 0 32px 72px rgba(0, 0, 0, 0.56), 0 6px 20px rgba(0, 0, 0, 0.34);
+      --ios-modal-bg: linear-gradient(155deg, rgba(28, 36, 52, 0.86) 0%, rgba(16, 22, 34, 0.78) 100%);
+      --ios-modal-tile: rgba(255, 255, 255, 0.10);
+      --ios-modal-tile-hover: rgba(255, 255, 255, 0.18);
+      --ios-modal-border: rgba(255, 255, 255, 0.24);
+      --ios-modal-rim: inset 0 1px 1.5px rgba(255, 255, 255, 0.28), inset 0 -1px 1.5px rgba(0, 0, 0, 0.40);
+      --ios-modal-shadow: 0 34px 76px rgba(0, 0, 0, 0.62), 0 6px 22px rgba(0, 0, 0, 0.38);
       --glass-border: rgba(255, 255, 255, 0.16);
       --glass-border-subtle: rgba(255, 255, 255, 0.10);
       --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.14);
@@ -137,8 +137,8 @@
     /* 100% iOS 27.3 Liquid Glass Blur Surface */
     .ios-liquid-glass {
       background: var(--ios-modal-bg);
-      backdrop-filter: blur(46px) saturate(220%) brightness(1.04);
-      -webkit-backdrop-filter: blur(46px) saturate(220%) brightness(1.04);
+      backdrop-filter: blur(54px) saturate(230%) brightness(1.06);
+      -webkit-backdrop-filter: blur(54px) saturate(230%) brightness(1.06);
       border: 1px solid var(--ios-modal-border);
       box-shadow: var(--ios-modal-shadow), var(--ios-modal-rim);
     }
@@ -580,9 +580,9 @@
       align-items: center;
       justify-content: center;
       padding: 18px;
-      background: rgba(15, 23, 42, 0.28);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      background: rgba(8, 13, 24, 0.42);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.24s cubic-bezier(0.32, 0.72, 0, 1);
@@ -596,12 +596,14 @@
     .ios-sheet-card {
       width: 100%;
       max-width: 410px;
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
       border-radius: 30px;
-      padding: 22px 20px 20px;
+      padding: 20px 18px 18px;
       transform: scale(0.92) translateY(10px);
       transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
       position: relative;
-      overflow: hidden;
     }
 
     .ios-sheet-card::before {
@@ -768,37 +770,186 @@
     }
 
     .prayer-title {
-      font-size: 19px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.022em;
       color: var(--text-primary);
-      line-height: 1.3;
+      line-height: 1.32;
     }
 
     .prayer-sub {
-      font-size: 13px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      opacity: 0.86;
+      margin-top: 9px;
+      line-height: 1.58;
+    }
+
+    .prayer-lang-wrap {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .prayer-lang-select {
+      height: 28px;
+      max-width: 210px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      border: 1px solid var(--ios-modal-border);
+      background: var(--ios-modal-tile);
       color: var(--text-secondary);
-      margin-top: 8px;
-      line-height: 1.52;
+      font-size: 11.5px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
     }
 
     .prayer-btn {
-      margin-top: 18px;
+      margin-top: 16px;
       width: 100%;
-      height: 40px;
+      height: 42px;
       border-radius: 9999px;
-      border: 1px solid rgba(255, 255, 255, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.36);
       background: var(--accent);
       color: #ffffff;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(15, 118, 110, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+      box-shadow: 0 10px 26px rgba(15, 118, 110, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
       transition: transform 0.12s ease, filter 0.14s ease;
     }
 
     .prayer-btn:hover { filter: brightness(1.06); }
     .prayer-btn:active { transform: scale(0.97); }
+
+    /* Mobile Options Button & iOS 27.3 Liquid Glass Popover Menu */
+    #mobileOptionsBtn {
+      display: none;
+    }
+
+    #mobileOptionsBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 84;
+      background: rgba(8, 13, 24, 0.24);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    #mobileOptionsBackdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #mobileOptionsMenu {
+      position: fixed;
+      top: 48px;
+      right: 8px;
+      width: min(296px, calc(100vw - 16px));
+      max-height: calc(100dvh - 58px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      z-index: 86;
+      border-radius: 26px;
+      padding: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px) scale(0.94);
+      transform-origin: top right;
+      transition: opacity 0.22s cubic-bezier(0.32, 0.72, 0, 1), transform 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    #mobileOptionsMenu::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.14) 100%);
+      pointer-events: none;
+    }
+
+    html[data-theme="dark"] #mobileOptionsMenu::before {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.01) 50%, rgba(255, 255, 255, 0.05) 100%);
+    }
+
+    #mobileOptionsMenu.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .mob-menu-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .mob-menu-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px 4px;
+    }
+
+    .mob-menu-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .mob-menu-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 16px;
+      border: 1px solid var(--ios-modal-border);
+      background: var(--ios-modal-tile);
+    }
+
+    .mob-menu-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .mob-menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mob-menu-btn {
+      width: 100%;
+      height: 36px;
+      border-radius: 14px;
+      border: 1px solid var(--ios-modal-border);
+      background: var(--ios-modal-tile);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.1s ease;
+    }
+
+    .mob-menu-btn:hover { background: var(--ios-modal-tile-hover); }
+    .mob-menu-btn:active { transform: scale(0.96); }
+    .mob-menu-btn:disabled { opacity: 0.42; pointer-events: none; }
+    .mob-menu-btn.accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(15, 118, 110, 0.25); }
+    .mob-menu-btn.danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(220, 38, 38, 0.25); }
 
     /* Drag & Drop PDF Overlay */
     #dropOverlay {
@@ -964,16 +1115,18 @@
 
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    @media (max-width: 640px) {
-      #topBarWrap { padding: 5px 6px 0; }
-      #topHeader { padding: 3px 5px; gap: 3px; min-height: 34px; }
-      .glass-btn { height: 26px; padding: 0 7px; font-size: 11px; }
-      .icon-btn { width: 26px; }
-      .room-badge { height: 24px; padding: 0 7px; font-size: 10.5px; }
-      #pageSelect { height: 26px; font-size: 11px; }
-      #mainScroll { padding: 44px 34px 20px 6px; }
-      #headerTitle { max-width: 74px; }
-      .hide-sm { display: none !important; }
+    @media (max-width: 768px) {
+      #topBarWrap { padding: 5px 8px 0; }
+      #topHeader { padding: 4px 6px; gap: 6px; min-height: 36px; }
+      .mobile-collapse { display: none !important; }
+      #mobileOptionsBtn { display: inline-flex !important; }
+      #pageSelect { height: 28px; font-size: 11.5px; }
+      #mainScroll { padding: 46px 34px 20px 6px; }
+      #headerTitle { max-width: 110px; }
+    }
+
+    @media (max-width: 420px) {
+      #headerTitle { max-width: 82px; }
     }
   </style>
 </head>
@@ -1037,7 +1190,7 @@
               <span id="headerTitle">Learn Arabic</span>
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
             </button>
-            <button id="roomBadge" class="room-badge hide-mini" title="Room Control Mode (Click to change)">
+            <button id="roomBadge" class="room-badge hide-mini mobile-collapse" title="Room Control Mode (Click to change)">
               <span class="room-dot"></span>
               <span id="roomBadgeText">Host Only</span>
             </button>
@@ -1048,28 +1201,32 @@
           </div>
 
           <div class="hdr-group">
-            <button id="zoomOutBtn" class="glass-btn icon-btn hide-mini" title="Zoom Out (-)" aria-label="Zoom Out">
+            <button id="zoomOutBtn" class="glass-btn icon-btn hide-mini mobile-collapse" title="Zoom Out (-)" aria-label="Zoom Out">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>
             </button>
-            <button id="zoomResetBtn" class="glass-btn hide-sm hide-mini" title="Fit Width (0)" style="min-width: 42px; padding: 0 6px;">100%</button>
-            <button id="zoomInBtn" class="glass-btn icon-btn hide-mini" title="Zoom In (+)" aria-label="Zoom In">
+            <button id="zoomResetBtn" class="glass-btn hide-mini mobile-collapse" title="Fit Width (0)" style="min-width: 42px; padding: 0 6px;">100%</button>
+            <button id="zoomInBtn" class="glass-btn icon-btn hide-mini mobile-collapse" title="Zoom In (+)" aria-label="Zoom In">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
             </button>
-            <button id="langBtn" class="glass-btn hide-mini" title="Switch Language">বাংলা</button>
-            <button id="themeBtn" class="glass-btn icon-btn" title="Switch Theme" aria-label="Switch Theme">
+            <button id="langBtn" class="glass-btn hide-mini mobile-collapse" title="Switch Language">বাংলা</button>
+            <button id="themeBtn" class="glass-btn icon-btn mobile-collapse" title="Switch Theme" aria-label="Switch Theme">
               <span id="themeIcon">☀️</span>
             </button>
-            <button id="uploadPdfBtn" class="glass-btn accent-btn hide-mini" title="Add PDF">
+            <button id="uploadPdfBtn" class="glass-btn accent-btn hide-mini mobile-collapse" title="Add PDF">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span id="uploadBtnLabel" class="hide-sm">Add PDF</span>
+              <span id="uploadBtnLabel">Add PDF</span>
             </button>
-            <button id="discardPdfBtn" class="glass-btn danger-btn hide-mini hidden" title="Discard uploaded PDF">
+            <button id="discardPdfBtn" class="glass-btn danger-btn hide-mini mobile-collapse hidden" title="Discard uploaded PDF">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-              <span id="discardBtnLabel" class="hide-sm">Discard</span>
+              <span id="discardBtnLabel">Discard</span>
             </button>
-            <button id="downloadPdfBtn" class="glass-btn hide-sm hide-mini" title="Download PDF">
+            <button id="downloadPdfBtn" class="glass-btn hide-mini mobile-collapse" title="Download PDF">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>PDF</span>
+            </button>
+            <button id="mobileOptionsBtn" class="glass-btn active" title="Options" aria-label="Options" aria-expanded="false">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2" fill="currentColor"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2" fill="currentColor"/></svg>
+              <span id="mobileOptionsLabel">Options</span>
             </button>
           </div>
         </div>
@@ -1149,8 +1306,66 @@
         </div>
         <div id="prayerTitle" class="prayer-title">Don't forget to pray</div>
         <div id="prayerSub" class="prayer-sub">Take a moment to remember Allah and offer your Salah on time.</div>
+        <div class="prayer-lang-wrap">
+          <select id="prayerLangSelect" class="prayer-lang-select" aria-label="Reminder Language"></select>
+        </div>
         <button id="prayerOkBtn" class="prayer-btn" type="button">InshaAllah</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Mobile Options iOS 27.3 Liquid Glass Menu -->
+  <div id="mobileOptionsBackdrop" aria-hidden="true"></div>
+  <div id="mobileOptionsMenu" class="ios-liquid-glass" role="menu" aria-label="Options">
+    <div class="mob-menu-inner">
+      <div class="mob-menu-head">
+        <span id="mobMenuHeading" class="mob-menu-title">Options</span>
+        <button id="closeMobileOptionsBtn" class="ios-close-btn" style="width:26px;height:26px;" aria-label="Close Options">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <button id="mobAccessBtn" class="mob-menu-btn accent" type="button">
+        <span class="room-dot"></span>
+        <span id="mobAccessText">Host Only</span>
+      </button>
+
+      <div class="mob-menu-row">
+        <span id="mobZoomLabel" class="mob-menu-label">Zoom</span>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <button id="mobZoomOutBtn" class="glass-btn icon-btn" type="button" aria-label="Zoom Out">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M5 12h14"/></svg>
+          </button>
+          <button id="mobZoomResetBtn" class="glass-btn" type="button" style="min-width:44px;padding:0 6px;">100%</button>
+          <button id="mobZoomInBtn" class="glass-btn icon-btn" type="button" aria-label="Zoom In">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="mob-menu-grid">
+        <button id="mobLangBtn" class="mob-menu-btn" type="button">বাংলা</button>
+        <button id="mobThemeBtn" class="mob-menu-btn" type="button">
+          <span id="mobThemeIcon">☀️</span>
+          <span id="mobThemeLabel">Light</span>
+        </button>
+      </div>
+
+      <div class="mob-menu-grid">
+        <button id="mobUploadBtn" class="mob-menu-btn accent" type="button">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span id="mobUploadLabel">Add PDF</span>
+        </button>
+        <button id="mobDownloadBtn" class="mob-menu-btn" type="button">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span id="mobDownloadLabel">Download</span>
+        </button>
+      </div>
+
+      <button id="mobDiscardBtn" class="mob-menu-btn danger hidden" type="button">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <span id="mobDiscardLabel">Discard PDF</span>
+      </button>
     </div>
   </div>
 
@@ -1193,75 +1408,198 @@
         { page: 48, end: 50, en: '11 Essential Surahs',              bn: 'দ্বাদশ পাঠ: ১১টি সূরা' }
       ];
 
-      // Global Localized Prayer Reminders (50+ World Languages)
+      // Global Localized Prayer Reminders (105+ World Languages)
       const PRAYER_I18N = {
-        en: { title: "Don't forget to pray", sub: "Take a moment to remember Allah and offer your Salah on time.", btn: "InshaAllah" },
-        bn: { title: "নামাজ পড়তে ভুলবেন না", sub: "সময়মতো নামাজ আদায় করুন এবং আল্লাহকে স্মরণ করুন।", btn: "ইনশাআল্লাহ" },
-        ar: { title: "لا تنسَ الصلاة", sub: "حافظ على صلاتك في وقتها واذكر الله.", btn: "إن شاء الله", rtl: true },
-        ur: { title: "نماز پڑھنا نہ بھولیں", sub: "وقت پر نماز ادا کریں اور اللہ کو یاد رکھیں۔", btn: "ان شاء اللہ", rtl: true },
-        id: { title: "Jangan lupa sholat", sub: "Luangkan waktu untuk mengingat Allah dan tunaikan sholat tepat waktu.", btn: "InsyaAllah" },
-        ms: { title: "Jangan lupa solat", sub: "Luangkan masa untuk mengingati Allah dan tunaikan solat tepat pada waktunya.", btn: "InsyaAllah" },
-        tr: { title: "Namaz kılmayı unutma", sub: "Allah'ı anmayı ve namazını vaktinde kılmayı unutma.", btn: "İnşallah" },
-        hi: { title: "नमाज़ पढ़ना न भूलें", sub: "समय पर नमाज़ अदा करें और अल्लाह को याद रखें।", btn: "इंशाअल्लाह" },
-        fa: { title: "نماز را فراموش نکنید", sub: "نماز خود را به موقع بخوانید و به یاد خدا باشید.", btn: "ان شاء الله", rtl: true },
-        ps: { title: "لمونځ مه هېروئ", sub: "خپل لمونځ په خپل وخت ادا کړئ او الله یاد وساتئ.", btn: "ان شاء الله", rtl: true },
-        fr: { title: "N'oubliez pas de prier", sub: "Prenez un moment pour vous souvenir d'Allah et accomplir votre prière à l'heure.", btn: "Inch'Allah" },
-        es: { title: "No olvides rezar", sub: "Tómate un momento para recordar a Allah y cumplir con tu oración a tiempo.", btn: "InshaAllah" },
-        de: { title: "Vergiss nicht zu beten", sub: "Nimm dir einen Moment, um Allahs zu gedenken und dein Gebet pünktlich zu verrichten.", btn: "InshaAllah" },
-        ru: { title: "Не забудьте помолиться", sub: "Уделите время поминанию Аллаха и совершите намаз вовремя.", btn: "Ин ша Аллах" },
-        zh: { title: "别忘了祈祷", sub: "请记得按时礼拜，常念真主。", btn: "好的" },
-        ja: { title: "お祈りを忘れないでください", sub: "時間通りに礼拝を行うことを忘れないでください。", btn: "わかりました" },
-        ko: { title: "기도하는 것을 잊지 마세요", sub: "제시간에 예배드리는 것을 잊지 마세요.", btn: "알겠습니다" },
-        pt: { title: "Não se esqueça de orar", sub: "Reserve um momento para lembrar de Allah e fazer sua oração no horário.", btn: "InshaAllah" },
-        it: { title: "Non dimenticare di pregare", sub: "Prenditi un momento per ricordare Allah e compiere la tua preghiera in orario.", btn: "InshaAllah" },
-        nl: { title: "Vergeet niet te bidden", sub: "Neem een moment om Allah te gedenken en op tijd te bidden.", btn: "InshaAllah" },
-        pl: { title: "Nie zapomnij się pomodlić", sub: "Pamiętaj o modlitwie na czas.", btn: "Dobrze" },
-        uk: { title: "Не забудьте помолитися", sub: "Приділіть час молитві вчасно.", btn: "Добре" },
-        uz: { title: "Namoz o'qishni unutmang", sub: "Allohni zikr qiling va namozingizni o'z vaqtida ado eting.", btn: "Inshaalloh" },
-        kk: { title: "Намаз оқуды ұмытпаңыз", sub: "Намазыңызды уақытында оқып, Алланы еске алыңыз.", btn: "Иншалла" },
-        az: { title: "Namaz qılmağı unutmayın", sub: "Allahı zikr edin və namazınızı vaxtında qılın.", btn: "İnşallah" },
-        bs: { title: "Ne zaboravite klanjati namaz", sub: "Sjetite se Allaha i obavite svoj namaz na vrijeme.", btn: "Inšallah" },
-        sq: { title: "Mos harroni të falni namazin", sub: "Kujtoni Allahun dhe falni namazin në kohë.", btn: "Inshallah" },
-        sw: { title: "Usisahau kuswali", sub: "Tenga muda wa kumkumbuka Allah na kuswali kwa wakati.", btn: "InshaAllah" },
-        so: { title: "Ha iloobin salaadda", sub: "Xusuuso Alle oo salaaddaada waqtigeeda ku tuko.", btn: "InshaAllah" },
-        ha: { title: "Kada ku manta da sallah", sub: "Ku tuna da Allah kuma ku yi sallarku akan lokaci.", btn: "InshaAllah" },
-        ta: { title: "தொழுகையை மறக்காதீர்கள்", sub: "அல்லாஹ்வை நினைவுகூர்ந்து நேரத்திற்கு தொழுகையை நிறைவேற்றுங்கள்.", btn: "இன்ஷாஅல்லாஹ்" },
-        ml: { title: "നമസ്കാരം മറക്കരുത്", sub: "അല്ലാഹുവിനെ ഓർക്കുകയും കൃത്യസമയത്ത് നമസ്കാരം നിർവഹിക്കുകയും ചെയ്യുക.", btn: "ഇൻഷാഅല്ലാഹ്" },
-        te: { title: "నమాజ్ చేయడం మర్చిపోవద్దు", sub: "సమయానికి నమాజ్ చేసి అల్లాహ్‌ను స్మరించుకోండి.", btn: "ఇన్షాఅల్లాహ్" },
-        gu: { title: "નમાઝ પઢવાનું ભૂલશો નહીં", sub: "સમયસર નમાઝ અદા કરો અને અલ્લાહને યાદ કરો.", btn: "ઇન્શાઅલ્લાહ" },
-        pa: { title: "ਨਮਾਜ਼ ਪੜ੍ਹਨਾ ਨਾ ਭੁੱਲੋ", sub: "ਸਮੇਂ ਸਿਰ ਨਮਾਜ਼ ਅਦਾ ਕਰੋ ਅਤੇ ਅੱਲਾਹ ਨੂੰ ਯਾਦ ਰੱਖੋ।", btn: "ਇੰਸ਼ਾਅੱਲਾਹ" },
-        th: { title: "อย่าลืมละหมาด", sub: "รำลึกถึงอัลลอฮ์และปฏิบัติละหมาดให้ตรงเวลา", btn: "อินชาอัลลอฮ์" },
-        vi: { title: "Đừng quên cầu nguyện", sub: "Hãy dành thời gian cầu nguyện đúng giờ.", btn: "Đồng ý" },
-        tl: { title: "Huwag kalimutang magdasal", sub: "Alalahanin si Allah at magdasal sa tamang oras.", btn: "InshaAllah" },
-        fil: { title: "Huwag kalimutang magdasal", sub: "Alalahanin si Allah at magdasal sa tamang oras.", btn: "InshaAllah" },
-        ku: { title: "Nimêjê ji bîr meke", sub: "Xwedê bi bîr bîne û nimêja xwe di dema xwe de bike.", btn: "Înşaallah" },
-        am: { title: "መጸለይን አይርሱ", sub: "አላህን ያስታውሱ እና ሶላትዎን በሰዓቱ ይስገዱ።", btn: "ኢንሻአላህ" },
-        ne: { title: "नमाज पढ्न नबिर्सनुहोस्", sub: "समयमै नमाज अदा गर्नुहोस् र अल्लाहलाई सम्झनुहोस्।", btn: "इन्शाअल्लाह" },
-        si: { title: "යාඥා කිරීමට අමතක නොකරන්න", sub: "වෙලාවට යාඥා කිරීමට මතක තබා ගන්න.", btn: "හරි" },
-        my: { title: "ဝတ်ပြုဆုတောင်းရန် မမေ့ပါနှင့်", sub: "အချိန်မှန် ဝတ်ပြုဆုတောင်းပါ။", btn: "ကောင်းပါပြီ" },
-        sv: { title: "Glöm inte att be", sub: "Kom ihåg att be din bön i tid.", btn: "InshaAllah" },
-        no: { title: "Ikke glem å be", sub: "Husk å be bønnen din i tide.", btn: "InshaAllah" },
-        nb: { title: "Ikke glem å be", sub: "Husk å be bønnen din i tide.", btn: "InshaAllah" },
-        da: { title: "Glem ikke at bede", sub: "Husk at bede din bøn til tiden.", btn: "InshaAllah" },
-        fi: { title: "Älä unohda rukoilla", sub: "Muista rukoilla ajallaan.", btn: "InshaAllah" },
-        el: { title: "Μην ξεχάσετε να προσευχηθείτε", sub: "Αφιερώστε λίγο χρόνο για την προσευχή σας στην ώρα της.", btn: "Εντάξει" },
-        ro: { title: "Nu uita să te rogi", sub: "Amintește-ți să te rogi la timp.", btn: "InshaAllah" },
-        cs: { title: "Nezapomeňte se pomodlit", sub: "Nezapomeňte se pomodlit včas.", btn: "Dobře" },
-        hu: { title: "Ne felejts el imádkozni", sub: "Ne felejts el időben imádkozni.", btn: "Rendben" }
+        en: { name: "English", title: "Don't forget to pray", sub: "Take a moment to remember Allah and offer your Salah on time.", btn: "InshaAllah" },
+        bn: { name: "বাংলা (Bengali)", title: "নামাজ পড়তে ভুলবেন না", sub: "সময়মতো নামাজ আদায় করুন এবং আল্লাহকে স্মরণ করুন।", btn: "ইনশাআল্লাহ" },
+        ar: { name: "العربية (Arabic)", title: "لا تنسَ الصلاة", sub: "حافظ على صلاتك في وقتها واذكر الله.", btn: "إن شاء الله", rtl: true },
+        ur: { name: "اردو (Urdu)", title: "نماز پڑھنا نہ بھولیں", sub: "وقت پر نماز ادا کریں اور اللہ کو یاد رکھیں۔", btn: "ان شاء اللہ", rtl: true },
+        id: { name: "Bahasa Indonesia", title: "Jangan lupa sholat", sub: "Luangkan waktu untuk mengingat Allah dan tunaikan sholat tepat waktu.", btn: "InsyaAllah" },
+        ms: { name: "Bahasa Melayu", title: "Jangan lupa solat", sub: "Luangkan masa untuk mengingati Allah dan tunaikan solat tepat pada waktunya.", btn: "InsyaAllah" },
+        tr: { name: "Türkçe (Turkish)", title: "Namaz kılmayı unutma", sub: "Allah'ı anmayı ve namazını vaktinde kılmayı unutma.", btn: "İnşallah" },
+        hi: { name: "हिन्दी (Hindi)", title: "नमाज़ पढ़ना न भूलें", sub: "समय पर नमाज़ अदा करें और अल्लाह को याद रखें।", btn: "इंशाअल्लाह" },
+        fa: { name: "فارسی (Persian)", title: "نماز را فراموش نکنید", sub: "نماز خود را به موقع بخوانید و به یاد خدا باشید.", btn: "ان شاء الله", rtl: true },
+        ps: { name: "پښتو (Pashto)", title: "لمونځ مه هېروئ", sub: "خپل لمونځ په خپل وخت ادا کړئ او الله یاد وساتئ.", btn: "ان شاء الله", rtl: true },
+        fr: { name: "Français (French)", title: "N'oubliez pas de prier", sub: "Prenez un moment pour vous souvenir d'Allah et accomplir votre prière à l'heure.", btn: "Inch'Allah" },
+        es: { name: "Español (Spanish)", title: "No olvides rezar", sub: "Tómate un momento para recordar a Allah y cumplir con tu oración a tiempo.", btn: "InshaAllah" },
+        de: { name: "Deutsch (German)", title: "Vergiss nicht zu beten", sub: "Nimm dir einen Moment, um Allahs zu gedenken und dein Gebet pünktlich zu verrichten.", btn: "InshaAllah" },
+        ru: { name: "Русский (Russian)", title: "Не забудьте помолиться", sub: "Уделите время поминанию Аллаха и совершите намаз вовремя.", btn: "Ин ша Аллах" },
+        zh: { name: "简体中文 (Chinese)", title: "别忘了祈祷", sub: "请记得按时礼拜，常念真主。", btn: "好的" },
+        "zh-hant": { name: "繁體中文 (Chinese Trad.)", title: "別忘了祈禱", sub: "請記得按時禮拜，常念真主。", btn: "好的" },
+        ja: { name: "日本語 (Japanese)", title: "お祈りを忘れないでください", sub: "時間通りに礼拝を行うことを忘れないでください。", btn: "わかりました" },
+        ko: { name: "한국어 (Korean)", title: "기도하는 것을 잊지 마세요", sub: "제시간에 예배드리는 것을 잊지 마세요.", btn: "알겠습니다" },
+        pt: { name: "Português (Portuguese)", title: "Não se esqueça de orar", sub: "Reserve um momento para lembrar de Allah e fazer sua oração no horário.", btn: "InshaAllah" },
+        it: { name: "Italiano (Italian)", title: "Non dimenticare di pregare", sub: "Prenditi un momento per ricordare Allah e compiere la tua preghiera in orario.", btn: "InshaAllah" },
+        nl: { name: "Nederlands (Dutch)", title: "Vergeet niet te bidden", sub: "Neem een moment om Allah te gedenken en op tijd te bidden.", btn: "InshaAllah" },
+        pl: { name: "Polski (Polish)", title: "Nie zapomnij się pomodlić", sub: "Pamiętaj o modlitwie na czas.", btn: "Dobrze" },
+        uk: { name: "Українська (Ukrainian)", title: "Не забудьте помолитися", sub: "Приділіть час молитві вчасно.", btn: "Добре" },
+        uz: { name: "O'zbekcha (Uzbek)", title: "Namoz o'qishni unutmang", sub: "Allohni zikr qiling va namozingizni o'z vaqtida ado eting.", btn: "Inshaalloh" },
+        kk: { name: "Қазақша (Kazakh)", title: "Намаз оқуды ұмытпаңыз", sub: "Намазыңызды уақытында оқып, Алланы еске алыңыз.", btn: "Иншалла" },
+        ky: { name: "Кыргызча (Kyrgyz)", title: "Намаз окууну унутпаңыз", sub: "Алланы эстеп, намазыңызды өз убагында окуңуз.", btn: "Иншааллах" },
+        tg: { name: "Тоҷикӣ (Tajik)", title: "Намоз хонданро фаромӯш накунед", sub: "Аллоҳро ёд кунед ва намозатонро дар вақташ адо намоед.", btn: "Иншоаллоҳ" },
+        tk: { name: "Türkmençe (Turkmen)", title: "Namaz okamagy unutmaň", sub: "Allany ýatlaň we namazyňyzy wagtynda okaň.", btn: "Inşalla" },
+        az: { name: "Azərbaycan (Azerbaijani)", title: "Namaz qılmağı unutmayın", sub: "Allahı zikr edin və namazınızı vaxtında qılın.", btn: "İnşallah" },
+        ug: { name: "ئۇيغۇرچە (Uyghur)", title: "ناماز ئوقۇشنى ئۇنتۇماڭ", sub: "ئاللاھنى ئەسلەڭ ۋە نامىزىڭىزنى ۋاقتىدا ئوقۇڭ.", btn: "ئىنشائاللاھ", rtl: true },
+        tt: { name: "Татарча (Tatar)", title: "Намаз укырга онытмагыз", sub: "Аллаһны искә алыгыз һәм намазыгызны вакытында укыгыз.", btn: "Иншаллаһ" },
+        bs: { name: "Bosanski (Bosnian)", title: "Ne zaboravite klanjati namaz", sub: "Sjetite se Allaha i obavite svoj namaz na vrijeme.", btn: "Inšallah" },
+        sq: { name: "Shqip (Albanian)", title: "Mos harroni të falni namazin", sub: "Kujtoni Allahun dhe falni namazin në kohë.", btn: "Inshallah" },
+        sw: { name: "Kiswahili (Swahili)", title: "Usisahau kuswali", sub: "Tenga muda wa kumkumbuka Allah na kuswali kwa wakati.", btn: "InshaAllah" },
+        so: { name: "Soomaali (Somali)", title: "Ha iloobin salaadda", sub: "Xusuuso Alle oo salaaddaada waqtigeeda ku tuko.", btn: "InshaAllah" },
+        ha: { name: "Hausa", title: "Kada ku manta da sallah", sub: "Ku tuna da Allah kuma ku yi sallarku akan lokaci.", btn: "InshaAllah" },
+        yo: { name: "Yorùbá (Yoruba)", title: "Ma ṣe gbagbe lati gbadura", sub: "Ranti Ọlọhun ki o si gbadura rẹ ni akoko.", btn: "InshaAllah" },
+        ig: { name: "Igbo", title: "Echefula ikpe ekpere", sub: "Cheta Chineke ma kpee ekpere gị n'oge.", btn: "Ọ dị mma" },
+        zu: { name: "isiZulu (Zulu)", title: "Ungakhohlwa ukuthandaza", sub: "Khumbula uNkulunkulu futhi uthandaze ngesikhathi.", btn: "Kulungile" },
+        xh: { name: "isiXhosa (Xhosa)", title: "Ungalibali ukuthandaza", sub: "Thatha ixesha lokuthandaza ngexesha elifanelekileyo.", btn: "Kulungile" },
+        af: { name: "Afrikaans", title: "Moenie vergeet om te bid nie", sub: "Neem 'n oomblik om betyds te bid.", btn: "Regso" },
+        om: { name: "Afaan Oromoo (Oromo)", title: "Salaata hin dagatin", sub: "Rabbiin yaadadhuu salaata kee yeroon salaati.", btn: "InshaAllah" },
+        am: { name: "አማርኛ (Amharic)", title: "መጸለይን አይርሱ", sub: "አላህን ያስታውሱ እና ሶላትዎን በሰዓቱ ይስገዱ።", btn: "ኢንሻአላህ" },
+        ti: { name: "ትግርኛ (Tigrinya)", title: "ምጽላይ ኣይትረስዑ", sub: "ኣብ ግዜኡ ንምጽላይ ኣይትረስዑ።", btn: "ሕራይ" },
+        wo: { name: "Wolof", title: "Bul fatte julli", sub: "Fàttalikul Yàlla te julli ci waxtu wi.", btn: "InshaAllah" },
+        mg: { name: "Malagasy", title: "Aza adino ny mivavaka", sub: "Mahatsiarova mivavaka ara-potoana.", btn: "Eny" },
+        rw: { name: "Kinyarwanda", title: "Ntukibagirwe gusenga", sub: "Ibuka gusenga ku gihe.", btn: "Yego" },
+        sn: { name: "chiShona (Shona)", title: "Usakanganwa kunamata", sub: "Yeuka kunamata nenguva.", btn: "Zvakanaka" },
+        ny: { name: "Chichewa", title: "Musaiwale kupemphera", sub: "Kumbukirani kupemphera pa nthawi yake.", btn: "Chabwino" },
+        ta: { name: "தமிழ் (Tamil)", title: "தொழுகையை மறக்காதீர்கள்", sub: "அல்லாஹ்வை நினைவுகூர்ந்து நேரத்திற்கு தொழுகையை நிறைவேற்றுங்கள்.", btn: "இன்ஷாஅல்லாஹ்" },
+        ml: { name: "മലയാളം (Malayalam)", title: "നമസ്കാരം മറക്കരുത്", sub: "അല്ലാഹുവിനെ ഓർക്കുകയും കൃത്യസമയത്ത് നമസ്കാരം നിർവഹിക്കുകയും ചെയ്യുക.", btn: "ഇൻഷാഅല്ലാഹ്" },
+        te: { name: "తెలుగు (Telugu)", title: "నమాజ్ చేయడం మర్చిపోవద్దు", sub: "సమయానికి నమాజ్ చేసి అల్లాహ్‌ను స్మరించుకోండి.", btn: "ఇన్షాఅల్లాహ్" },
+        gu: { name: "ગુજરાતી (Gujarati)", title: "નમાઝ પઢવાનું ભૂલશો નહીં", sub: "સમયસર નમાઝ અદા કરો અને અલ્લાહને યાદ કરો.", btn: "ઇન્શાઅલ્લાહ" },
+        pa: { name: "ਪੰਜਾਬੀ (Punjabi)", title: "ਨਮਾਜ਼ ਪੜ੍ਹਨਾ ਨਾ ਭੁੱਲੋ", sub: "ਸਮੇਂ ਸਿਰ ਨਮਾਜ਼ ਅਦਾ ਕਰੋ ਅਤੇ ਅੱਲਾਹ ਨੂੰ ਯਾਦ ਰੱਖੋ।", btn: "ਇੰਸ਼ਾਅੱਲਾਹ" },
+        mr: { name: "मराठी (Marathi)", title: "नमाज पठण विसरू नका", sub: "वेळेवर नमाज अदा करा आणि अल्लाहचे स्मरण करा.", btn: "इंशाअल्लाह" },
+        kn: { name: "ಕನ್ನಡ (Kannada)", title: "ನಮಾಜ್ ಮಾಡುವುದನ್ನು ಮರೆಯಬೇಡಿ", sub: "ಸಮಯಕ್ಕೆ ಸರಿಯಾಗಿ ನಮಾಜ್ ಮಾಡಿ ಅಲ್ಲಾಹನನ್ನು ಸ್ಮರಿಸಿ.", btn: "ಇನ್ಶಾಅಲ್ಲಾಹ್" },
+        or: { name: "ଓଡ଼ିଆ (Odia)", title: "ନମାଜ ପଢ଼ିବାକୁ ଭୁଲନ୍ତୁ ନାହିଁ", sub: "ସମୟ ଅନୁଯାୟୀ ନମାଜ ଅଦା କରନ୍ତୁ।", btn: "ଇନଶାଆଲ୍ଲାହ" },
+        as: { name: "অসমীয়া (Assamese)", title: "নামাজ পঢ়িবলৈ নাপাহৰিব", sub: "সময়মতে নামাজ আদায় কৰক আৰু আল্লাহক স্মৰণ কৰক।", btn: "ইনশ্বাআল্লাহ" },
+        sd: { name: "سنڌي (Sindhi)", title: "نماز پڙهڻ نه وساريو", sub: "وقت تي نماز ادا ڪريو ۽ الله کي ياد رکو.", btn: "ان شاء الله", rtl: true },
+        dv: { name: "ދިވެހި (Dhivehi)", title: "ނަމާދު ކުރަން ހަނދާން ނައްތާނުލާ", sub: "ވަގުތުން ނަމާދު އަދާކޮށް ﷲ ހަނދުމަކުރޭ.", btn: "އިންޝާﷲ", rtl: true },
+        ne: { name: "नेपाली (Nepali)", title: "नमाज पढ्न नबिर्सनुहोस्", sub: "समयमै नमाज अदा गर्नुहोस् र अल्लाहलाई सम्झनुहोस्।", btn: "इन्शाअल्लाह" },
+        si: { name: "සිංහල (Sinhala)", title: "යාඥා කිරීමට අමතක නොකරන්න", sub: "වෙලාවට යාඥා කිරීමට මතක තබා ගන්න.", btn: "හරි" },
+        my: { name: "မြန်မာ (Burmese)", title: "ဝတ်ပြုဆုတောင်းရန် မမေ့ပါနှင့်", sub: "အချိန်မှန် ဝတ်ပြုဆုတောင်းပါ။", btn: "ကောင်းပါပြီ" },
+        th: { name: "ไทย (Thai)", title: "อย่าลืมละหมาด", sub: "รำลึกถึงอัลลอฮ์และปฏิบัติละหมาดให้ตรงเวลา", btn: "อินชาอัลลอฮ์" },
+        vi: { name: "Tiếng Việt (Vietnamese)", title: "Đừng quên cầu nguyện", sub: "Hãy dành thời gian cầu nguyện đúng giờ.", btn: "Đồng ý" },
+        km: { name: "ខ្មែរ (Khmer)", title: "កុំភ្លេចបន់ស្រន់", sub: "សូមចងចាំការបន់ស្រន់ឱ្យទាន់ពេលវេលា។", btn: "យល់ព្រម" },
+        lo: { name: "ລາວ (Lao)", title: "ຢ່າລືມອະທິຖານ", sub: "ກະລຸນາຈື່ການອະທິຖານໃຫ້ຖືກເວລາ.", btn: "ຕົກລົງ" },
+        tl: { name: "Tagalog (Filipino)", title: "Huwag kalimutang magdasal", sub: "Alalahanin si Allah at magdasal sa tamang oras.", btn: "InshaAllah" },
+        fil: { name: "Filipino", title: "Huwag kalimutang magdasal", sub: "Alalahanin si Allah at magdasal sa tamang oras.", btn: "InshaAllah" },
+        jv: { name: "Basa Jawa (Javanese)", title: "Aja lali sholat", sub: "Eling marang Gusti Allah lan lakoni sholat tepat wektu.", btn: "InsyaAllah" },
+        su: { name: "Basa Sunda (Sundanese)", title: "Ulah hilap sholat", sub: "Émut ka Allah sareng laksanakeun sholat tepat waktos.", btn: "InsyaAllah" },
+        ku: { name: "Kurdî (Kurdish)", title: "Nimêjê ji bîr meke", sub: "Xwedê bi bîr bîne û nimêja xwe di dema xwe de bike.", btn: "Înşaallah" },
+        ckb: { name: "کوردیی ناوەندی (Sorani)", title: "نوێژکردن لەبیر مەکە", sub: "یادی خوا بکە و نوێژەکەت لە کاتی خۆیدا ئەنجام بدە.", btn: "إن شاء الله", rtl: true },
+        sv: { name: "Svenska (Swedish)", title: "Glöm inte att be", sub: "Kom ihåg att be din bön i tid.", btn: "InshaAllah" },
+        no: { name: "Norsk (Norwegian)", title: "Ikke glem å be", sub: "Husk å be bønnen din i tide.", btn: "InshaAllah" },
+        nb: { name: "Norsk Bokmål", title: "Ikke glem å be", sub: "Husk å be bønnen din i tide.", btn: "InshaAllah" },
+        da: { name: "Dansk (Danish)", title: "Glem ikke at bede", sub: "Husk at bede din bøn til tiden.", btn: "InshaAllah" },
+        fi: { name: "Suomi (Finnish)", title: "Älä unohda rukoilla", sub: "Muista rukoilla ajallaan.", btn: "InshaAllah" },
+        is: { name: "Íslenska (Icelandic)", title: "Ekki gleyma að biðja", sub: "Mundu að biðja á réttum tíma.", btn: "Allt í lagi" },
+        el: { name: "Ελληνικά (Greek)", title: "Μην ξεχάσετε να προσευχηθείτε", sub: "Αφιερώστε λίγο χρόνο για την προσευχή σας στην ώρα της.", btn: "Εντάξει" },
+        ro: { name: "Română (Romanian)", title: "Nu uita să te rogi", sub: "Amintește-ți să te rogi la timp.", btn: "InshaAllah" },
+        cs: { name: "Čeština (Czech)", title: "Nezapomeňte se pomodlit", sub: "Nezapomeňte se pomodlit včas.", btn: "Dobře" },
+        sk: { name: "Slovenčina (Slovak)", title: "Nezabudnite sa pomodliť", sub: "Nezabudnite sa pomodliť včas.", btn: "Dobre" },
+        hu: { name: "Magyar (Hungarian)", title: "Ne felejts el imádkozni", sub: "Ne felejts el időben imádkozni.", btn: "Rendben" },
+        bg: { name: "Български (Bulgarian)", title: "Не забравяйте да се помолите", sub: "Не забравяйте да се помолите навреме.", btn: "Добре" },
+        hr: { name: "Hrvatski (Croatian)", title: "Ne zaboravite se pomoliti", sub: "Sjetite se obaviti molitvu na vrijeme.", btn: "U redu" },
+        sr: { name: "Српски (Serbian)", title: "Не заборавите да се помолите", sub: "Сетите се да се помолите на време.", btn: "У реду" },
+        sl: { name: "Slovenščina (Slovenian)", title: "Ne pozabite moliti", sub: "Spomnite se moliti pravočasno.", btn: "V redu" },
+        mk: { name: "Македонски (Macedonian)", title: "Не заборавајте да се помолите", sub: "Сетете се да се помолите навреме.", btn: "Добро" },
+        be: { name: "Беларуская (Belarusian)", title: "Не забудзьцеся памаліцца", sub: "Памятайце пра малітву своечасова.", btn: "Добра" },
+        lt: { name: "Lietuvių (Lithuanian)", title: "Nepamirškite pasimelsti", sub: "Prisiminkite pasimelsti laiku.", btn: "Gerai" },
+        lv: { name: "Latviešu (Latvian)", title: "Neaizmirstiet lūgties", sub: "Atcerieties lūgties laikus.", btn: "Labi" },
+        et: { name: "Eesti (Estonian)", title: "Ära unusta palvetada", sub: "Pea meeles õigel ajal palvetada.", btn: "Olgu" },
+        ka: { name: "ქართული (Georgian)", title: "არ დაგავიწყდეთ ლოცვა", sub: "გახსოვდეთ დროულად ლოცვა.", btn: "კარგი" },
+        hy: { name: "Հայերեն (Armenian)", title: "Մի մոռացեք աղոթել", sub: "Հիշեք ժամանակին աղոթել։", btn: "Լավ" },
+        he: { name: "עברית (Hebrew)", title: "אל תשכח להתפלל", sub: "זכור להתפלל בזמן.", btn: "בסדר", rtl: true },
+        mn: { name: "Монгол (Mongolian)", title: "Залбирахаа бүү мартаарай", sub: "Цагтаа залбирахаа санаарай.", btn: "За" },
+        mt: { name: "Malti (Maltese)", title: "Tinsiex titlob", sub: "Ftakar li titlob fil-ħin.", btn: "Tajjeb" },
+        ga: { name: "Gaeilge (Irish)", title: "Ná déan dearmad guí", sub: "Cuimhnigh guí in am.", btn: "Ceart go leor" },
+        cy: { name: "Cymraeg (Welsh)", title: "Peidiwch ag anghofio gweddïo", sub: "Cofiwch weddïo ar amser.", btn: "Iawn" },
+        ca: { name: "Català (Catalan)", title: "No t'oblidis de pregar", sub: "Recorda fer la teva pregària a temps.", btn: "D'acord" },
+        eu: { name: "Euskara (Basque)", title: "Ez ahaztu otoitz egitea", sub: "Gogoratu garaiz otoitz egiteaz.", btn: "Ados" },
+        gl: { name: "Galego (Galician)", title: "Non esquezas rezar", sub: "Lembra facer a túa oración a tempo.", btn: "De acordo" }
       };
 
-      function getLocalPrayerReminder() {
+      // Timezone -> Local Primary Language mapping (for users whose browser UI is set to en-US)
+      const TZ_TO_LANG = {
+        "Asia/Dhaka": "bn", "Asia/Dacca": "bn",
+        "Asia/Karachi": "ur",
+        "Asia/Riyadh": "ar", "Asia/Dubai": "ar", "Asia/Qatar": "ar", "Asia/Kuwait": "ar",
+        "Asia/Bahrain": "ar", "Asia/Muscat": "ar", "Asia/Aden": "ar", "Asia/Baghdad": "ar",
+        "Asia/Amman": "ar", "Asia/Damascus": "ar", "Asia/Beirut": "ar", "Asia/Gaza": "ar",
+        "Asia/Hebron": "ar", "Africa/Cairo": "ar", "Africa/Casablanca": "ar", "Africa/Algiers": "ar",
+        "Africa/Tunis": "ar", "Africa/Tripoli": "ar", "Africa/Khartoum": "ar", "Africa/Nouakchott": "ar",
+        "Africa/Djibouti": "ar", "Indian/Comoro": "ar",
+        "Asia/Jakarta": "id", "Asia/Makassar": "id", "Asia/Jayapura": "id", "Asia/Pontianak": "id",
+        "Asia/Kuala_Lumpur": "ms", "Asia/Kuching": "ms", "Asia/Brunei": "ms",
+        "Europe/Istanbul": "tr", "Asia/Istanbul": "tr",
+        "Asia/Tehran": "fa", "Asia/Kabul": "ps",
+        "Asia/Kolkata": "hi", "Asia/Calcutta": "hi",
+        "Asia/Kathmandu": "ne", "Asia/Katmandu": "ne",
+        "Asia/Colombo": "si", "Indian/Maldives": "dv", "Asia/Yangon": "my", "Asia/Rangoon": "my",
+        "Asia/Bangkok": "th", "Asia/Ho_Chi_Minh": "vi", "Asia/Saigon": "vi",
+        "Asia/Phnom_Penh": "km", "Asia/Vientiane": "lo", "Asia/Manila": "tl",
+        "Asia/Tokyo": "ja", "Asia/Seoul": "ko",
+        "Asia/Shanghai": "zh", "Asia/Chongqing": "zh", "Asia/Urumqi": "ug",
+        "Asia/Taipei": "zh-hant", "Asia/Hong_Kong": "zh-hant", "Asia/Macau": "zh-hant",
+        "Asia/Tashkent": "uz", "Asia/Samarkand": "uz",
+        "Asia/Almaty": "kk", "Asia/Qyzylorda": "kk", "Asia/Aqtobe": "kk", "Asia/Aqtau": "kk",
+        "Asia/Bishkek": "ky", "Asia/Dushanbe": "tg", "Asia/Ashgabat": "tk", "Asia/Baku": "az",
+        "Asia/Tbilisi": "ka", "Asia/Yerevan": "hy", "Asia/Jerusalem": "he", "Asia/Ulaanbaatar": "mn",
+        "Europe/Sarajevo": "bs", "Europe/Tirane": "sq", "Europe/Pristina": "sq",
+        "Europe/Paris": "fr", "Europe/Brussels": "fr", "Africa/Dakar": "wo",
+        "Europe/Berlin": "de", "Europe/Vienna": "de", "Europe/Zurich": "de",
+        "Europe/Madrid": "es", "America/Mexico_City": "es", "America/Bogota": "es",
+        "America/Lima": "es", "America/Buenos_Aires": "es", "America/Argentina/Buenos_Aires": "es",
+        "America/Santiago": "es", "America/Caracas": "es",
+        "Europe/Lisbon": "pt", "America/Sao_Paulo": "pt", "America/Fortaleza": "pt", "America/Recife": "pt",
+        "Europe/Rome": "it", "Europe/Amsterdam": "nl", "Europe/Warsaw": "pl",
+        "Europe/Kyiv": "uk", "Europe/Kiev": "uk", "Europe/Moscow": "ru", "Asia/Yekaterinburg": "ru",
+        "Europe/Stockholm": "sv", "Europe/Oslo": "no", "Europe/Copenhagen": "da", "Europe/Helsinki": "fi",
+        "Europe/Athens": "el", "Europe/Bucharest": "ro", "Europe/Prague": "cs", "Europe/Bratislava": "sk",
+        "Europe/Budapest": "hu", "Europe/Sofia": "bg", "Europe/Zagreb": "hr", "Europe/Belgrade": "sr",
+        "Europe/Ljubljana": "sl", "Europe/Skopje": "mk", "Europe/Minsk": "be",
+        "Europe/Vilnius": "lt", "Europe/Riga": "lv", "Europe/Tallinn": "et", "Atlantic/Reykjavik": "is",
+        "Europe/Malta": "mt",
+        "Africa/Nairobi": "sw", "Africa/Dar_es_Salaam": "sw", "Africa/Mogadishu": "so",
+        "Africa/Lagos": "ha", "Africa/Addis_Ababa": "am", "Africa/Asmara": "ti",
+        "Indian/Antananarivo": "mg", "Africa/Kigali": "rw", "Africa/Harare": "sn",
+        "Africa/Blantyre": "ny", "Africa/Johannesburg": "zu"
+      };
+
+      function resolvePrayerCode(raw) {
+        if (!raw) return null;
+        const lower = String(raw).toLowerCase().trim();
+        if (lower === 'zh-tw' || lower === 'zh-hk' || lower === 'zh-mo' || lower.includes('hant')) return 'zh-hant';
+        if (PRAYER_I18N[lower]) return lower;
+        const base = lower.split(/[-_]/)[0];
+        if (PRAYER_I18N[base]) return base;
+        return null;
+      }
+
+      function detectLocalPrayerLangCode() {
+        const saved = readStore('la_prayer_lang', null);
+        if (saved && PRAYER_I18N[saved]) return saved;
+
         const langs = [];
         if (Array.isArray(navigator.languages)) langs.push(...navigator.languages);
         if (navigator.language) langs.push(navigator.language);
+
+        // 1. Prefer any non-English language listed in browser preferences
         for (const raw of langs) {
-          if (!raw) continue;
-          const lower = String(raw).toLowerCase().trim();
-          if (PRAYER_I18N[lower]) return PRAYER_I18N[lower];
-          const base = lower.split(/[-_]/)[0];
-          if (PRAYER_I18N[base]) return PRAYER_I18N[base];
+          const code = resolvePrayerCode(raw);
+          if (code && code !== 'en') return code;
         }
-        return PRAYER_I18N.en;
+
+        // 2. Check user's local timezone (catches users in BD/PK/AR/ID/TR/IN etc. using en-US Chrome)
+        try {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          if (tz && TZ_TO_LANG[tz] && PRAYER_I18N[TZ_TO_LANG[tz]]) {
+            return TZ_TO_LANG[tz];
+          }
+        } catch (_) {}
+
+        // 3. Fallback to browser primary language or English
+        for (const raw of langs) {
+          const code = resolvePrayerCode(raw);
+          if (code) return code;
+        }
+        return 'en';
       }
 
       function readStore(key, fallback) {
@@ -1365,7 +1703,30 @@
       const prayerCard = document.getElementById('prayerCard');
       const prayerTitle = document.getElementById('prayerTitle');
       const prayerSub = document.getElementById('prayerSub');
+      const prayerLangSelect = document.getElementById('prayerLangSelect');
       const prayerOkBtn = document.getElementById('prayerOkBtn');
+      const mobileOptionsBtn = document.getElementById('mobileOptionsBtn');
+      const mobileOptionsLabel = document.getElementById('mobileOptionsLabel');
+      const mobileOptionsBackdrop = document.getElementById('mobileOptionsBackdrop');
+      const mobileOptionsMenu = document.getElementById('mobileOptionsMenu');
+      const closeMobileOptionsBtn = document.getElementById('closeMobileOptionsBtn');
+      const mobMenuHeading = document.getElementById('mobMenuHeading');
+      const mobAccessBtn = document.getElementById('mobAccessBtn');
+      const mobAccessText = document.getElementById('mobAccessText');
+      const mobZoomLabel = document.getElementById('mobZoomLabel');
+      const mobZoomOutBtn = document.getElementById('mobZoomOutBtn');
+      const mobZoomResetBtn = document.getElementById('mobZoomResetBtn');
+      const mobZoomInBtn = document.getElementById('mobZoomInBtn');
+      const mobLangBtn = document.getElementById('mobLangBtn');
+      const mobThemeBtn = document.getElementById('mobThemeBtn');
+      const mobThemeIcon = document.getElementById('mobThemeIcon');
+      const mobThemeLabel = document.getElementById('mobThemeLabel');
+      const mobUploadBtn = document.getElementById('mobUploadBtn');
+      const mobUploadLabel = document.getElementById('mobUploadLabel');
+      const mobDownloadBtn = document.getElementById('mobDownloadBtn');
+      const mobDownloadLabel = document.getElementById('mobDownloadLabel');
+      const mobDiscardBtn = document.getElementById('mobDiscardBtn');
+      const mobDiscardLabel = document.getElementById('mobDiscardLabel');
       const dropOverlay = document.getElementById('dropOverlay');
       const dropTitle = document.getElementById('dropTitle');
       const dropSub = document.getElementById('dropSub');
@@ -1382,16 +1743,37 @@
         toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
       }
 
-      // First-Open Localized Prayer Reminder
-      function showPrayerReminderIfFirstTime() {
-        let alreadySeen = false;
-        try { alreadySeen = sessionStorage.getItem('la_prayer_shown') === '1'; } catch (_) {}
-        if (alreadySeen) return;
-        const msg = getLocalPrayerReminder();
+      // First-Open Localized Prayer Reminder (105+ World Languages)
+      function populatePrayerLangSelect(activeCode) {
+        if (!prayerLangSelect.options.length) {
+          const frag = document.createDocumentFragment();
+          Object.keys(PRAYER_I18N).forEach((code) => {
+            const opt = document.createElement('option');
+            opt.value = code;
+            opt.textContent = PRAYER_I18N[code].name || code;
+            frag.appendChild(opt);
+          });
+          prayerLangSelect.appendChild(frag);
+        }
+        prayerLangSelect.value = PRAYER_I18N[activeCode] ? activeCode : 'en';
+      }
+
+      function renderPrayerReminder(code) {
+        const safeCode = PRAYER_I18N[code] ? code : 'en';
+        const msg = PRAYER_I18N[safeCode];
         prayerTitle.textContent = msg.title;
         prayerSub.textContent = msg.sub;
         prayerOkBtn.textContent = msg.btn;
         prayerCard.setAttribute('dir', msg.rtl ? 'rtl' : 'ltr');
+        populatePrayerLangSelect(safeCode);
+      }
+
+      function showPrayerReminderIfFirstTime() {
+        let alreadySeen = false;
+        try { alreadySeen = sessionStorage.getItem('la_prayer_shown') === '1'; } catch (_) {}
+        if (alreadySeen) return;
+        const code = detectLocalPrayerLangCode();
+        renderPrayerReminder(code);
         prayerModal.classList.add('open');
       }
 
@@ -1400,10 +1782,36 @@
         try { sessionStorage.setItem('la_prayer_shown', '1'); } catch (_) {}
       }
 
+      prayerLangSelect.addEventListener('change', () => {
+        const chosen = prayerLangSelect.value;
+        writeStore('la_prayer_lang', chosen);
+        renderPrayerReminder(chosen);
+      });
       prayerOkBtn.addEventListener('click', dismissPrayerReminder);
       prayerModal.addEventListener('click', (e) => {
         if (e.target === prayerModal) dismissPrayerReminder();
       });
+
+      // Mobile Options Popover Controls
+      function openMobileOptions() {
+        mobileOptionsMenu.classList.add('open');
+        mobileOptionsBackdrop.classList.add('open');
+        mobileOptionsBtn.setAttribute('aria-expanded', 'true');
+      }
+
+      function closeMobileOptions() {
+        mobileOptionsMenu.classList.remove('open');
+        mobileOptionsBackdrop.classList.remove('open');
+        mobileOptionsBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      mobileOptionsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (mobileOptionsMenu.classList.contains('open')) closeMobileOptions();
+        else openMobileOptions();
+      });
+      closeMobileOptionsBtn.addEventListener('click', closeMobileOptions);
+      mobileOptionsBackdrop.addEventListener('click', closeMobileOptions);
 
       // Permission Helpers
       function canManageAccess() {
@@ -1461,13 +1869,18 @@
 
         uploadPdfBtn.classList.toggle('hidden', locked);
         sidebarUploadBtn.classList.toggle('hidden', locked);
+        mobUploadBtn.classList.toggle('hidden', locked);
         discardPdfBtn.classList.toggle('hidden', locked || !state.isCustomPdf);
         resetDefaultBtn.classList.toggle('hidden', locked || !state.isCustomPdf);
+        mobDiscardBtn.classList.toggle('hidden', locked || !state.isCustomPdf);
 
         pageSelect.disabled = locked;
         zoomOutBtn.disabled = locked;
         zoomInBtn.disabled = locked;
         zoomResetBtn.disabled = locked;
+        mobZoomOutBtn.disabled = locked;
+        mobZoomInBtn.disabled = locked;
+        mobZoomResetBtn.disabled = locked;
 
         sidebarAccessBtn.classList.toggle('hidden', !isHostOrSolo);
         sidebarViewOnlyNote.classList.toggle('hidden', !locked);
@@ -1497,6 +1910,8 @@
             ? (isBn ? 'ভিউ অনলি' : 'View Only')
             : (isBn ? 'সবাই' : 'Everyone');
         }
+        mobAccessText.textContent = roomBadgeText.textContent;
+        mobAccessBtn.disabled = !canManageAccess();
       }
 
       function cleanupActiveDocument() {
@@ -1556,7 +1971,14 @@
         const valid = ['light', 'sepia', 'dark'].includes(t) ? t : 'light';
         state.theme = valid;
         document.documentElement.setAttribute('data-theme', valid);
-        themeIcon.textContent = valid === 'light' ? '☀️' : valid === 'sepia' ? '📜' : '🌙';
+        const tIcon = valid === 'light' ? '☀️' : valid === 'sepia' ? '📜' : '🌙';
+        themeIcon.textContent = tIcon;
+        mobThemeIcon.textContent = tIcon;
+        mobThemeLabel.textContent = valid === 'light'
+          ? (state.lang === 'bn' ? 'লাইট' : 'Light')
+          : valid === 'sepia'
+            ? (state.lang === 'bn' ? 'সেপিয়া' : 'Sepia')
+            : (state.lang === 'bn' ? 'ডার্ক' : 'Dark');
         writeStore('la_pdf_theme', valid);
       }
 
@@ -1564,10 +1986,22 @@
         state.lang = l === 'bn' ? 'bn' : 'en';
         const isBn = state.lang === 'bn';
         langBtn.textContent = isBn ? 'EN' : 'বাংলা';
+        mobLangBtn.textContent = isBn ? 'EN' : 'বাংলা';
+        mobileOptionsLabel.textContent = isBn ? 'অপশন' : 'Options';
+        mobMenuHeading.textContent = isBn ? 'অপশনসমূহ' : 'Options';
+        mobZoomLabel.textContent = isBn ? 'জুম' : 'Zoom';
         uploadBtnLabel.textContent = isBn ? 'যোগ করুন' : 'Add PDF';
+        mobUploadLabel.textContent = isBn ? 'যোগ করুন' : 'Add PDF';
         discardBtnLabel.textContent = isBn ? 'বাদ দিন' : 'Discard';
+        mobDiscardLabel.textContent = isBn ? 'পিডিএফ বাদ দিন' : 'Discard PDF';
+        mobDownloadLabel.textContent = isBn ? 'ডাউনলোড' : 'Download';
         sidebarUploadText.textContent = isBn ? 'পিডিএফ যোগ করুন' : 'Add PDF';
         resetDefaultText.textContent = isBn ? 'পিডিএফ বাদ দিন' : 'Discard PDF';
+        mobThemeLabel.textContent = state.theme === 'light'
+          ? (isBn ? 'লাইট' : 'Light')
+          : state.theme === 'sepia'
+            ? (isBn ? 'সেপিয়া' : 'Sepia')
+            : (isBn ? 'ডার্ক' : 'Dark');
         dropTitle.textContent = isBn ? 'খুলতে পিডিএফ এখানে ছাড়ুন' : 'Drop PDF to open';
         dropSub.textContent = isBn ? 'যেকোনো পিডিএফ ফাইল সমর্থিত' : 'Any PDF file supported';
         accessModalTitle.textContent = isBn ? 'রুম কন্ট্রোল মোড' : 'Room Control Mode';
@@ -2167,6 +2601,7 @@
         const newMax = Math.max(0, mainScroll.scrollHeight - mainScroll.clientHeight);
         mainScroll.scrollTop = Math.round(ratio * newMax);
         zoomResetBtn.textContent = `${state.zoom}%`;
+        mobZoomResetBtn.textContent = `${state.zoom}%`;
       }
 
       function scrollToPage(pageNum, broadcast) {
@@ -2473,11 +2908,21 @@
       zoomOutBtn.addEventListener('click', () => setZoom(state.zoom - 15, true));
       zoomInBtn.addEventListener('click', () => setZoom(state.zoom + 15, true));
       zoomResetBtn.addEventListener('click', () => setZoom(100, true));
+      mobZoomOutBtn.addEventListener('click', () => setZoom(state.zoom - 15, true));
+      mobZoomInBtn.addEventListener('click', () => setZoom(state.zoom + 15, true));
+      mobZoomResetBtn.addEventListener('click', () => setZoom(100, true));
       langBtn.addEventListener('click', () => applyLang(state.lang === 'en' ? 'bn' : 'en'));
-      themeBtn.addEventListener('click', () => {
+      mobLangBtn.addEventListener('click', () => applyLang(state.lang === 'en' ? 'bn' : 'en'));
+      function cycleTheme() {
         const order = ['light', 'sepia', 'dark'];
         applyTheme(order[(order.indexOf(state.theme) + 1) % order.length]);
-      });
+      }
+      themeBtn.addEventListener('click', cycleTheme);
+      mobThemeBtn.addEventListener('click', cycleTheme);
+      mobAccessBtn.addEventListener('click', () => { closeMobileOptions(); openAccessModal(); });
+      mobUploadBtn.addEventListener('click', () => { closeMobileOptions(); triggerUploadPicker(); });
+      mobDiscardBtn.addEventListener('click', () => { closeMobileOptions(); discardCustomPdf(false); });
+      mobDownloadBtn.addEventListener('click', () => { closeMobileOptions(); downloadPdfBtn.click(); });
 
       downloadPdfBtn.addEventListener('click', () => {
         if (state.isCustomPdf && state.customPdfBytes) {
@@ -2517,6 +2962,7 @@
         if (e.key === 'Escape') {
           if (prayerModal.classList.contains('open')) { dismissPrayerReminder(); return; }
           if (accessModal.classList.contains('open')) { closeAccessModal(); return; }
+          if (mobileOptionsMenu.classList.contains('open')) { closeMobileOptions(); return; }
         }
         if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
         if (!canControlApp()) return;
@@ -2693,6 +3139,7 @@
 
       applyTheme(state.theme);
       zoomResetBtn.textContent = `${state.zoom}%`;
+        mobZoomResetBtn.textContent = `${state.zoom}%`;
       applyLang(state.lang);
       bootDefaultPdf();
 
