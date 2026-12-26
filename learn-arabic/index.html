@@ -430,15 +430,58 @@
 
     #topHeader {
       width: 100%;
-      max-width: 780px;
+      max-width: 680px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 5px;
-      padding: 4px 6px;
+      gap: 4px;
+      padding: 3px 6px;
       border-radius: 9999px;
-      min-height: 36px;
+      min-height: 32px;
       pointer-events: auto;
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(22px) saturate(195%);
+      -webkit-backdrop-filter: blur(22px) saturate(195%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 4px 18px rgba(15, 23, 42, 0.08),
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+    [data-theme="dark"] #topHeader {
+      background: rgba(38, 38, 42, 0.68);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    #topHeader .glass-btn {
+      height: 26px;
+      font-size: 11.5px;
+    }
+    #topHeader .icon-btn {
+      width: 26px;
+      height: 26px;
+    }
+    #localTimePill {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 9999px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      color: var(--text-secondary);
+      background: rgba(120, 120, 128, 0.12);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] #localTimePill {
+      background: rgba(255, 255, 255, 0.10);
+      color: rgba(235, 235, 245, 0.82);
     }
 
     .hdr-group {
@@ -1190,29 +1233,31 @@
       100% { opacity: 0.16; }
     }
 
-    /* Authentic iOS 27.3 Liquid Glass Settings App Icon button */
+    /* Custom iOS 27 Emerald Liquid Glass Settings Icon button */
     #settingsBtn {
-      width: 30px;
-      height: 30px;
-      padding: 0;
-      border-radius: 9px;
-      background: transparent;
-      border: none;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      width: 26px !important;
+      height: 26px !important;
+      padding: 0 !important;
+      border-radius: 7px;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: 0 2px 6px rgba(15, 76, 65, 0.22);
       overflow: hidden;
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
     }
     #settingsBtn:hover {
-      transform: scale(1.06);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
+      transform: scale(1.08);
+      box-shadow: 0 3px 10px rgba(15, 76, 65, 0.32);
     }
     #settingsBtn:active {
-      transform: scale(0.94);
+      transform: scale(0.92);
     }
-    #settingsBtn svg {
+    #settingsBtn .settings-icon-img {
       display: block;
-      width: 30px;
-      height: 30px;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      object-fit: cover;
     }
 
     @media (max-width: 768px) {
@@ -1250,17 +1295,78 @@
       margin: 0 auto;
     }
 
-    /* Authentic iOS Liquid Glass floating Search Bar + Separate Language Pill */
+    /* Authentic iOS 27 Floating Bottom Footer Search Dock + Separate Language Pill */
+    #libraryView {
+      padding-bottom: 92px !important;
+    }
+
     .lib-toolbar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      width: calc(100% - 28px);
+      max-width: 720px;
+      z-index: 42;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       gap: 10px;
-      padding: 2px 0;
-      margin-bottom: 16px;
+      padding: 0;
+      margin: 0;
       background: transparent;
       border: none;
       box-shadow: none;
+      transform: translate3d(-50%, 0, 0) scale(1);
+      opacity: 1;
+      will-change: transform, opacity;
+      transition:
+        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.22s ease,
+        max-width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        gap 0.26s ease;
+    }
+
+    /* Compact iOS 27 mini-footer state when scrolling up */
+    .lib-toolbar.dock-compact {
+      max-width: 540px;
+      gap: 7px;
+      bottom: 12px;
+    }
+    .lib-toolbar.dock-compact .lib-search-wrap,
+    .lib-toolbar.dock-compact .lib-lang-wrap,
+    .lib-toolbar.dock-compact #libUploadBtn {
+      height: 36px !important;
+    }
+    .lib-toolbar.dock-compact .lib-search-input {
+      font-size: 13px;
+    }
+    .lib-toolbar.dock-compact .lib-select {
+      font-size: 12.5px;
+      padding: 0 26px 0 31px;
+    }
+    .lib-toolbar.dock-compact #libUploadBtn {
+      padding: 0 12px !important;
+      font-size: 12px !important;
+    }
+
+    /* Hidden state when scrolling down */
+    .lib-toolbar.dock-hidden {
+      transform: translate3d(-50%, 150%, 0) scale(0.86);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 640px) {
+      .lib-toolbar {
+        width: calc(100% - 18px);
+        gap: 6px;
+        bottom: 10px;
+      }
+      .lib-toolbar .lib-search-wrap { min-width: 0; }
+      .lib-toolbar .lib-select { max-width: 118px; padding: 0 24px 0 30px; font-size: 12px; }
+      .lib-toolbar #libUploadLabel { display: none; }
+      .lib-toolbar #libUploadBtn { width: 42px !important; padding: 0 !important; justify-content: center; }
+      .lib-toolbar.dock-compact #libUploadBtn { width: 36px !important; }
     }
 
     .lib-search-wrap {
@@ -1273,8 +1379,8 @@
       padding: 0 10px 0 15px;
       border-radius: 9999px;
       background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(28px) saturate(195%);
-      -webkit-backdrop-filter: blur(28px) saturate(195%);
+      backdrop-filter: blur(20px) saturate(190%);
+      -webkit-backdrop-filter: blur(20px) saturate(190%);
       border: 1px solid rgba(255, 255, 255, 0.88);
       box-shadow:
         0 4px 18px rgba(15, 23, 42, 0.08),
@@ -1376,8 +1482,8 @@
       height: 44px;
       border-radius: 9999px;
       background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(28px) saturate(195%);
-      -webkit-backdrop-filter: blur(28px) saturate(195%);
+      backdrop-filter: blur(20px) saturate(190%);
+      -webkit-backdrop-filter: blur(20px) saturate(190%);
       border: 1px solid rgba(255, 255, 255, 0.88);
       box-shadow:
         0 4px 18px rgba(15, 23, 42, 0.08),
@@ -2194,8 +2300,9 @@
           <div class="hdr-group reader-only">
             <select id="pageSelect" aria-label="Jump to page"></select>
           </div>
-          <div class="hdr-group library-only">
-            <span id="libraryPillTitle" style="font-size:12px;font-weight:700;color:var(--text-secondary);padding:0 6px;">Library</span>
+          <div class="hdr-group library-only" style="gap:6px;">
+            <span id="libraryPillTitle" style="font-size:11.5px;font-weight:700;color:var(--text-secondary);padding:0 4px;">Library</span>
+            <span id="localTimePill" title="Local Time">--:--</span>
           </div>
 
           <div class="hdr-group">
@@ -2218,57 +2325,7 @@
               <span id="discardBtnLabel">Discard</span>
             </button>
             <button id="settingsBtn" class="glass-btn icon-btn" title="Settings" aria-label="Settings">
-              <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <defs>
-                  <linearGradient id="iosSetBg" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#f2f4f7"/>
-                    <stop offset="52%" stop-color="#c6cbd3"/>
-                    <stop offset="100%" stop-color="#8b929d"/>
-                  </linearGradient>
-                  <radialGradient id="iosSetWell" cx="50%" cy="46%" r="54%">
-                    <stop offset="0%" stop-color="#3c4046"/>
-                    <stop offset="70%" stop-color="#222529"/>
-                    <stop offset="100%" stop-color="#141619"/>
-                  </radialGradient>
-                  <linearGradient id="iosSetMetal" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#ffffff"/>
-                    <stop offset="45%" stop-color="#cfd4dc"/>
-                    <stop offset="100%" stop-color="#7c838e"/>
-                  </linearGradient>
-                  <linearGradient id="iosSetGlass" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/>
-                    <stop offset="45%" stop-color="#ffffff" stop-opacity="0.06"/>
-                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-                  </linearGradient>
-                </defs>
-                <rect x="0.5" y="0.5" width="59" height="59" rx="14" fill="url(#iosSetBg)" stroke="rgba(255,255,255,0.68)" stroke-width="1"/>
-                <circle cx="30" cy="30" r="23.2" fill="url(#iosSetWell)" stroke="rgba(255,255,255,0.35)" stroke-width="0.9"/>
-                <circle cx="30" cy="30" r="21.5" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.8" stroke-dasharray="1.3 2.08"/>
-                <g fill="url(#iosSetMetal)">
-                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(0 30 30)"/>
-                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(30 30 30)"/>
-                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(60 30 30)"/>
-                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(90 30 30)"/>
-                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(120 30 30)"/>
-                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(150 30 30)"/>
-                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(180 30 30)"/>
-                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(210 30 30)"/>
-                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(240 30 30)"/>
-                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(270 30 30)"/>
-                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(300 30 30)"/>
-                  <rect x="27.6" y="7.8" width="4.8" height="6.2" rx="1.4" transform="rotate(330 30 30)"/>
-                </g>
-                <circle cx="30" cy="30" r="16.6" fill="none" stroke="url(#iosSetMetal)" stroke-width="4.2"/>
-                <circle cx="30" cy="30" r="14.2" fill="none" stroke="#1b1d21" stroke-width="1"/>
-                <g stroke="url(#iosSetMetal)" stroke-width="3.6" stroke-linecap="round">
-                  <line x1="30" y1="30" x2="30" y2="15.2"/>
-                  <line x1="30" y1="30" x2="42.8" y2="37.4"/>
-                  <line x1="30" y1="30" x2="17.2" y2="37.4"/>
-                </g>
-                <circle cx="30" cy="30" r="6.4" fill="url(#iosSetMetal)" stroke="#1b1d21" stroke-width="0.9"/>
-                <circle cx="30" cy="30" r="2.7" fill="#23262b"/>
-                <path d="M14 1.5 H46 A12.5 12.5 0 0 1 58.5 14 V22 C44 27 16 27 1.5 22 V14 A12.5 12.5 0 0 1 14 1.5 Z" fill="url(#iosSetGlass)"/>
-              </svg>
+              <img src="data:image/webp;base64,UklGRuQUAABXRUJQVlA4WAoAAAAQAAAAfwAAfwAAQUxQSHIAAAABcNw2kiMp/6TrNw6t3t2zETEBtDXlnpWyT0npJ6T8XVHcEskN0VwV1SWRXRDddkR4IspDkW5EtNsQ8SZE/RGI/N9/f/99B8ONRwAzmoAXbcCKRuDEuBGzPrQDG1a6sNiD9RbsdGBzfRxYG4fWxdH10FZWUDggTBQAABBHAJ0BKoAAgAA+MRaIQyIhIRQMfjwgAwSxAFJZgAVySLyL2e/GIWTxfofz8f8T1aeYN+pv60+tV6uv7N6Bv5//qPWB9E/9v9Qv+p/6f/////tMfQQ/bf06fZT/tn/K9J///5pz+AHtI8Z/0n1VetP459Q/oP7n+5vLa648z/5l+Cv4n959F/Bn5BahH5R/SP9P+YfoR7p6z//C9RT28+wf8b/CfjN6TWqb329gP9Z/+h5WXheedfrh8Af9I/vH/c/y3sK/83+q9E/51/kP+97h38w/sP/N/vf+O9772lftd7R37Rm9il6YUfv82tbu9s9uP84j6JRWjlzLyLS/WJNA+ZYx42TamTnUmNjuHnKDW9W+yuLtkFhbOlMN+pUS7ig+LEHY4a+DPJNdKd9BPMT/GsaSGqOIW/p+Gp47YIcrWjSf4XCj9/29vSoxHSQB3uHBcY6cyGgnE8/G9nztCbU7fi/bVI8caE/g/l+oRN8K/R55pmU3vWy0Yhwh+xJi3RyUH+Fk8VfD1sRAlbOkXxa8Gx9CwoWNgMwBZrPfNzmaC7JrNta/ZJtlB9WWbEAZSB4mDeJHtSM7q89xVwOHXNOSFhPLBexJ96GvrL+qMLZSJK7fRPbOnO0KWVzLBhWfMYn1vL5AgRcyGA+kwjin6YCukmSn3qLsvd69o0NXpJMcCxuHyQfCp3Up/SPVhJcVLy5NuziZQWD8ooH1b7kRebL7mXl1XCheWy2pcuSTdkHO/wuucvvd3Js23w3+QlR0jwAA/v+Yg9pLDbu39Qa344L7vgR/xvjvJkIdn3cxprGjpjFpgJLjQIPrbZW8cuODyBaAvlYEu+S534Deb7UEN54Mj5K7WEAv0iR6QQ5gZiZ2fD5QzoPRN6G/Xsec4KVp9RzMKaboQ+uPv1+FtLtPhy4n7G6gVwx2p5edclz5gdftB36CeMZuEc5bz1f/lD4hignyJlhj6+0vniCYinxfohtuiwChPAHmI7EbgEjJ6zwibAmQTHjPQ9NX3YqJ2zF4O+AMtCw7erSosnkgbYjfWQrbj3oAGs/P1nbYJoVoN1V6hou75U7Tf/izR4IieHspowDc2P4y/rI7a/6TUuQIAPNbRXmonbGiwzZY+J0/D4airbQWALQvGa5N+0W4RPs8BZXCImiWaeTQenLc2ccmYk4z2i+8SxizkyUOXE376jL8Ggj6MPyg86AoC4uJwDry9HTkRrCCwJcYS3FhkdrBg5cnO46qmH9Gv2E27Wqi9f7lV72D0MTatWl/z+XirAfS/66byFnQh7hUNFNIco12UfFvqt9qhm202g4gbOFAAkUorPlK4lcCyBgoVWezDpc/+jaizg6H+4A+7yzsz9fpogMmT4a0f54mCeh6K9/fj0Sm0ryn9IL7bsLybFIh6c8buTOUDZ5typvfudqEskYqIOV3I4v3m9cvLts9u2X/I0RYfLwbA+SrXQN1uE7NGxnvSXjpeaen1575IUTeJS5sgC5POSJxoK3yFuzv6g26ikJ4vr/0Fly2SVd1mKAWV/dVWe3vvPZtkwkSDg8HfpFSnlbeJdaTc6NsO/Vvi5mt62GdJO9Z5v/Kp+LYtL8NIqkoeqlLR/jI7iuNJM5E04Lv4iOacXD+kjG84vwdwcaspAwBiXguXAgvQ4Rp5t+GWuFF/SYa8wz2xy/YpryCCZGjw762hhMaGKWcy/nea/YcACXkrGeB1GKr4Kly+Ed9QB8ERF0vEbRE0o4EdDDWLkHPBWNkK7jPvJ+QNwIfTdm0V4qrW+GjNeBfMrJng9ORDksn1HQGdElX/PaU+UzJ3/DibNsJ47RhPDGxqlaDULuZhlISHPQa/lkH1MNWsPtbMg0qrUcG6buWKVEHtsD+xeHbUaqlzl48732sDCL3+VvyA7xhI6s8M0bw0c1aiVaaqq2cnj1pghI6/w+U2Z/oqhmr+gHHewl9kRB874R0hG57o5nb7EZGsyVYyZBT2UWgCvCiF1IvedLfJ8jt6Hn1+jyqhbEKNN14eJ0KhWaGaGGBAGLOTw6mT7dPbzjsY8QlfEZYTxE+i4aqhueQTgDGV5jtluWHjB5VAZ7h25LMbbtnQUrXTKLR03Zkfuh1uaqjciYvmu+YHYu1/T2rspNjCuwQBq840nU11s24RKC+uCMze14GiKVGOVy0jOSp9691sZWESnyUidBndWppv3YPqhYw1AYlesf8/f8q22p1Sbr7jcrK6MW91N+ZMVNfDK24ZQ20FfhVwevvItY56ew/86Aq7KbEor3VO8/3DbSxVroHZzQwIui6X2K3ki6HlpweHoJQ9t/EYzczAloxFM4wGfMr1w7sg+UeSj4+iGvrCjuD9aKIsTJk11LWpZTQvOlE3sWJFzLfWx4DQUvr2EZTQh1ZWoaWTrg1xX6sm8mV9XDEDeZdJDKN0ZauWrettCKbJ1ZmtyBT/Jbi37DQigawNFl4Vt/x0FfLQe4kkCFluy1uM1Z6tPuMbjaFBob71Zc4Cei38TA8E41l/OiEUabDJiayV2Uo/3zYuDfhnFLrMYhiPQHSxIITm0llwy2JiRk69jcWSWjNUROVjgadzEGgsuBzJxNF9bSYLrsIBgTHm6H2VE2KgWmHf/6qrN3C+lXe/KfgTlCGY+w9GUsyA4MLUvyWWBVtaY1kwKOks27pSARF3ye5zsYWj/rX934HVmYXvAyE0uT4csoIiPCD7ZKfUCP1o05yFe2Hk6uiGxr6cEHoWuvOQmT1ucsEjSphI4oA/XJnivSB3N097JbV7gOPO66MplTrYGKnH5ZhMkZQm77UnIdPSHOfFiAE6ktzKSEXCGyJ2+qMi924s0yKiLXcsUa4lduefVL6+OdKwT0jyK+gpvDXZHo5sri8GBkGbXcKTFjk9rt/ikRTzTtLIU1kxf1oC1jvldsWHnaI3P+60cbaPEu3Vewd8NgIdJYsXFk4EaBPx6ILZ3NH/WnyG8kuKCCDP0qD1O4Mrp6IxOby84+OVnk3Wal2hi0dMHed2nfSTmRxcEmBXx8O0jdC1/O5wm8y+VJDJGKPIOsAJJ8PtvVkRX0NP8pX/fCw+zHaNYd66HKylVvem4Wzi1+La0z5pyRBD8UGKYl5OUYVaDhJNcMM7Ro9XBBBYYo5D/rKUL4WxuVC/qDfqNHXS4XjTLu81FtpTLXqDztwr+ysXHbuoesna20sWfS7NEJG2wOM3PW4O85ewsY59CpZla5j0bUeYd7b4AOIVmSp7khZERKd7yw0MIA+ZXDO+20GgzHNr7MZqh10eB6IjT+e44LG1Vmsd8MoZapxeu2Vn3e9NqH07yDUpuMlazMi0Gl8e1UxqcKtGyecfoqbQRW+mDZF62m4TmvSKmrHbba83TvBUDKPpd+q4qFFYBgn4DfoyjNb3K06fvdUff42zzbSHg+/D0OlrBDdjPZIwGIPoSQFjp4x0RbUPUhkiDq92TCVAbKfsYXa6W14DAyxtsWUY9F22toQs/yuRgMGFFs3qNTticExk3Z6S8S7uOnX57/+8zPUiJTrrrLmINOZ+psXXSZEhocykEfcsDPNgxUwud+N5XVOobTdIQ3ouf0XPJRjU7LQobBVF+W1dwqk/DRSIl6U6JxCVvP81XLufdOTFOEDuSquZaWuVtDsqzZsw3nBxMBAckF927GOKJdsl+8Faomsr62RcpUf+j9Jn8HqiT3+nMcR35AxC5HsRl8xwuDUV+UR4BBI7D3b1DayEXxO//kmg2SkB+gMWDVh665zOmaWzPR5mblaqpm6cAxR6fDUv8P3rHkORaFjp+NyAyUdochVoLLRidldOocMlXQOwPEUdZTEfCiBWTSRBp0PqMmy3sHgSoVk8Fb7Hvw5/lLvbrOYUL+EWkf/zVngSAbaxS6K5kyBObtpX8GSO4vuci2PsC8wvso+YQY5yfKThuHKiyhXWErd6PiH0G2Mjn25TU9x+EToG1Vo0osKa/Tyqg+fJZvRKHaLlSiW43Lk5Hyx9zlzS58PkZ+qBDVS/gOH0u+jPkiFukz64lyO56QT8B9DWPpaOIV30lo02nCQCWj6UrvFBkBJk2UasEEw4O6yN1Br+Oo1UmP1ZlnMh+moFOF1/l5eOuB3kiC8H5wlodYRYzYMJaeameUoaKboXwU2XV1fmEa8F6ZQo7bnPpkbTqLw9Wzcq6NQqZloU+QvV+3tbVkeOdrskz/8ixc7qGP9Hev9djWtaqNnsi8VB2fVdgfmQwf8F41LRc0y9Cj1utvUNs/bhdEBBaC6Ca3K4d6UM9tsj7s6oafZ9XoWszQmSbjRAJFbvoTGnav00ISswSvDG+sSZNlJaltRGtzUmgvsH0NL+CwEQGojxSJQfqwsqoaBAriz/VqWCwhfcWt+gl4g7704Mo3EfQ8NCOVvIRggcyIm4r6liGkO6J7fcfeRoQAe+zJ2ZpQS2lv5RCyF4fusD8mAtcTccelXV81ft15TpXKL8Dlf761bFDl/WssXBkLEPuC1ObfEfmlX1M2ftsoYD6VrXHbrRUVTdukhrTIF23jd3QHKt9QWpcC5qmodQPnUicG9HlIkmVST7YIgNhw5/3lPKVmW983zzkBLOBZOrXaEZlO3LthvmNF0xLuoIDwTkSqtF5M/FCQAVgiarQZ3ePnDysFv5dw+jHa3iAF3rDXFklm7XER4lvAzgKWada8c7LRrk3TapJ3Jmat5lqRU7IQRJ4y+TEc814m8EifOCihyXm455iP0Teb3bZ9KreaDs5jQIZIG9MQVQSeFds0B7vL5VEUhIqTeg3kt4h6S9ch0H3C78feqAZPBsa0f/0HG8xgIE8etvkNFOTsVyiIs2koaWeRwIRwvkWCuh2DRJ0BIGtsjL5a0VfR4bySsPYhPR1N7Kzqpon9SgNgFfLXr4OIR+lb1U7oxoxjg1IIDX6qdy9orzZBn4yYyIndpJz6fSLug2Gc6qHHn8E1u3/JuZCdS+g3yc2vVJxUpm+Thq325AR0RyKrYziQXw965tdhebxziTqGXTx6/lFqBwQpMSusaSVkY2AgLoRgfE1fyZidV3vqolt+Mbe6Th05yOO39LT7ypguumbhxODSWcJkbv+9EcV+hBUYPr0cvrcr3xwPNCcxwtYTFKnbX2nF32wTDE2aj5x0QsUnVJW/8G34GnX7qe+V3u1Ns9ls/lQPElvNPRo+ICq0TH+GYm8AhVLHpzG3aa5WL+SWUgAj43igYH+Ml+JzOtlZ5/G7lk++8oyzc3tPrjowqHw6wRyoO3MMF7llaPHskDREA7FgkLpm/wMSTTePYRumXOFwZrzymkO1aNQv0PlJFkgV2BjyJwzfoCJaYThMeGxCYIAxz1ycxp5gEAWuuWpBoSEgRWK6HhjAGW8EmH3Q9S3RMoCrSd55ScsZRjZqDyOe45g99DhmmofT2ME+OD9zZPNEd56TLfnJ7JtXe9O5i3CK/x3fLvzUQp0ZJMD9lm+IetpmgkE6S+eB36DAg6aJd2RIGnWSCdr3rlQcJ3gh5K6C5rfaPkYYncxnOG/GB8iz9RunI/b36+Ps5CSTqUeufs1j9i5aHAs36+OzbKmCRtQjocIJAg1csRijdaiSiCJZHFmCgPwEYhIs/cgAEEwMUEs/Gj+ownzToL6Yr3vlhdJ8vu6G0PlRJ459z0mBHWDdiZ9mJgtPXwcUe5W9uKOY2XMotekIQEy5S/NqQDbmhraZNj4ioFcn4deXRIa+mfEeiN3+cV4CKRwV/0YbGxIidx6MekPZc9dckoyyyXI0wt7rXEQcWu34SCvhzeX2oVXjIGYZt6wHSzbCMbTfF9vhYc/UJk6/5ype2fpw/jEMQ2UKjE8j0fSmIMfih4CWwETkzg6mKWE6R7pxacZGzmk4m57mw+f4QC5tHnZ38jRE6Mk1evrHq69+2xOebiLvOizOIRALaQF6Mxc3hVAG9/l+9hATRcI9YM5ltbVyVERjSfB8YkeP5DbLJ+uX/ujJ4B9UH6Q1YAJ+URIw9zqAtTZBKePT/NWkrpGEEUUtzkI3U/S5mmJ1PPT1QU7oVXFyJJmtC05/ylHd1Bl8/ZqByW2/FrVhF2MBbgt1DuvjNKtEngManeykYZLdg3kRD5uB9P6TI1+kuiXbNLpUUlUms3KY93JHbeLk3JPG82/RmvEBsh/VzWZVThw55Hzwn+hKpHKu/xj/2cZvxhsDbCYKXS6SiEgA2X5LHnuEMpXRRXNAtMl10qCAQcEIVaHemwvAkcdsqepttg9w7cbAqo8a1QchIVRlru+QdEWf4ZrFOdR1+P3Lnck2oBYtMB8phcgF5iAJHjtbPEz4qcML9cPy03cNtIRO8p3yor+yqGMd/AEAXQr6JIQYqDRj+4hG7hpvM5+5W1hmld615F06eRzWEjfgOfuevAq4uQAWriMVuzw3oOfj9gfgytCFSGPaogKEbjtWyU728jt3sed3guhUDmqXnlqgW8NAJ+54CD7SLNg/qA4ETE2eRqfIUmoJ9O9WmNaEEuSBNykJdTQx8p3jS2D6uUVy90vtfD2swfhr1F+SQ/3Idts6z4iygpCgy+esQS9mfu4ZbJUyWAb9+8azeijaL/HY0As5bQSL8ePXuo47G/8DTsKe5byX7QlBL1UUCZcL17lTSTnBmhJ4IbnOmpUKqWbHZN+mnoCfIu6uGC+fjrJzc7yPdKthgJVQmpMthppNbCvsW8lbsQMVg57nkIfoDC/+B2AOtfH2s9c9Q0+6vPF1AYCnWTn6OghCvDCv/k1frvtGtGHQhjAQjnN8NQ4l0IFiq6SYZuVlkwUn6euEG2Wo6jJR70aZk38z4f9QmLZuawBJMRc/J1RQ/8Y/kpKEZP9KKWCaZdGQ/Vxy8CAeZFndqR8PnLqczKB7Fb9+ocakvvwE+YYB92Yb/a7jgD37kSNM6sKhRhKCxV5Gx2Qnp6okwoJVz7uhNJllBogjlIJ4tOqJSLYNw4ETqrmeAAA==" alt="Settings" class="settings-icon-img" />
             </button>
             <button id="mobileOptionsBtn" class="glass-btn active" title="Options" aria-label="Options" aria-expanded="false">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2" fill="currentColor"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2" fill="currentColor"/></svg>
@@ -2281,7 +2338,7 @@
       <!-- Book Library View (1st PDF Cover Thumbnail + IslamHouse API v3 Books) -->
       <section id="libraryView" class="library-only" aria-label="Book Library">
         <div class="lib-container">
-          <div class="lib-toolbar">
+          <div id="libFloatingDock" class="lib-toolbar library-only">
             <div class="lib-search-wrap">
               <svg class="lib-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.2"/><line x1="20.5" y1="20.5" x2="15.8" y2="15.8"/></svg>
               <input id="libSearchInput" class="lib-search-input" type="search" placeholder="Search books & PDFs..." autocomplete="off" />
@@ -5165,11 +5222,6 @@
         libState.lang = langCode;
         libState.page = pageNum;
         libState.loading = true;
-        if (!append) {
-          libState.books = [];
-          renderBookGrid();
-        }
-
         let payload = ihCache.get(cacheKey);
         if (!payload) {
           try {
@@ -5178,17 +5230,31 @@
               const parsed = JSON.parse(raw);
               if (parsed && parsed._ts && (Date.now() - parsed._ts < 1800000) && parsed.payload) {
                 payload = parsed.payload;
+                ihCache.set(cacheKey, payload);
               } else if (parsed && Array.isArray(parsed.data)) {
                 payload = parsed;
+                ihCache.set(cacheKey, payload);
               }
             }
           } catch (_) {}
         }
 
+        if (!append && !payload) {
+          libState.books = [];
+          renderBookGrid();
+        }
+
         if (!payload) {
           const url = `${ISLAMHOUSE_API_BASE}/main/${typeSlug}/${langCode}/${langCode}/${pageNum}/24/json`;
           try {
-            const res = await fetch(url);
+            if (window._ihFetchCtrl && !append) {
+              try { window._ihFetchCtrl.abort(); } catch (_) {}
+            }
+            const ctrl = new AbortController();
+            if (!append) window._ihFetchCtrl = ctrl;
+            const timer = setTimeout(() => ctrl.abort(), 8000);
+            const res = await fetch(url, { signal: ctrl.signal });
+            clearTimeout(timer);
             if (res.ok) {
               payload = await res.json();
               ihCache.set(cacheKey, payload);
@@ -5200,7 +5266,22 @@
               }
             }
           } catch (err) {
-            console.warn('IslamHouse API fetch failed:', err);
+            if (err && err.name !== 'AbortError') console.warn('IslamHouse API fetch failed:', err);
+          }
+        }
+
+        // Silent background prefetch of next page for 0ms infinite-scroll latency
+        if (payload && payload.links && pageNum < Number(payload.links.pages_number || 1)) {
+          const nextKey = `ih_${typeSlug}_${langCode}_${pageNum + 1}`;
+          if (!ihCache.has(nextKey)) {
+            const schedulePre = window.requestIdleCallback || ((fn) => setTimeout(fn, 500));
+            schedulePre(() => {
+              if (ihCache.has(nextKey)) return;
+              fetch(`${ISLAMHOUSE_API_BASE}/main/${typeSlug}/${langCode}/${langCode}/${pageNum + 1}/24/json`)
+                .then((r) => r.ok ? r.json() : null)
+                .then((d) => { if (d && Array.isArray(d.data)) ihCache.set(nextKey, d); })
+                .catch(() => {});
+            });
           }
         }
 
@@ -5383,9 +5464,15 @@
           });
         }
 
-        // Auto-hide floating header bar when scrolling down in Library (reappears on scroll up or top)
+        // iOS 27 Scroll Physics: compact top bar + floating bottom footer dock (hide on scroll down, spring back compact on scroll up, expand at top/focus)
+        const libFloatingDock = document.getElementById('libFloatingDock');
         let lastLibScrollY = 0;
         let libScrollRaf = 0;
+        if (libSearchInput && libFloatingDock) {
+          libSearchInput.addEventListener('focus', () => {
+            libFloatingDock.classList.remove('dock-hidden', 'dock-compact');
+          });
+        }
         libraryView.addEventListener('scroll', () => {
           if (libScrollRaf) return;
           libScrollRaf = requestAnimationFrame(() => {
@@ -5393,16 +5480,46 @@
             if (state.view !== 'library') return;
             const curY = libraryView.scrollTop;
             const delta = curY - lastLibScrollY;
-            if (curY <= 18) {
+            const searchFocused = document.activeElement === libSearchInput;
+            if (curY <= 22) {
               topBarWrap.classList.remove('bar-hidden');
-            } else if (delta > 8) {
+              if (libFloatingDock) libFloatingDock.classList.remove('dock-hidden', 'dock-compact');
+            } else if (delta > 6 && curY > 36) {
               topBarWrap.classList.add('bar-hidden');
-            } else if (delta < -8) {
+              if (libFloatingDock && !searchFocused) {
+                libFloatingDock.classList.add('dock-compact', 'dock-hidden');
+              }
+            } else if (delta < -6) {
               topBarWrap.classList.remove('bar-hidden');
+              if (libFloatingDock) {
+                libFloatingDock.classList.remove('dock-hidden');
+                libFloatingDock.classList.add('dock-compact');
+              }
             }
             lastLibScrollY = curY;
           });
         }, { passive: true });
+
+        // Live Local Time Pill in iOS 27 Header (synced to device local timezone)
+        const localTimePill = document.getElementById('localTimePill');
+        function updateLocalTimePill() {
+          if (!localTimePill) return;
+          try {
+            const tz = getLocalTimezoneName();
+            const fmt = new Intl.DateTimeFormat(state.lang || undefined, {
+              hour: 'numeric',
+              minute: '2-digit',
+              ...(tz ? { timeZone: tz } : {})
+            });
+            localTimePill.textContent = fmt.format(new Date());
+            if (tz) localTimePill.title = tz;
+          } catch (_) {
+            const d = new Date();
+            localTimePill.textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          }
+        }
+        updateLocalTimePill();
+        setInterval(updateLocalTimePill, 30000);
 
         // Seamless Infinite Scroll (auto-loads next batch 420px before reaching bottom)
         if ('IntersectionObserver' in window) {
