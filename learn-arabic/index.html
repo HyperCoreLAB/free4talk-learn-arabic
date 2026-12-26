@@ -1083,6 +1083,10 @@
       bottom: 16px;
       left: 50%;
       transform: translateX(-50%) translateY(14px);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 24px);
       padding: 7px 14px;
       border-radius: 9999px;
       font-size: 12px;
@@ -1092,6 +1096,38 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .toast-avatar-fallback {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .sb-host-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
     #toast.show {
       opacity: 1;
@@ -2534,6 +2570,8 @@
         participants: [],
         isHost: false,
         inRoom: false,
+        hostName: '',
+        hostAvatar: '',
         lastScrollSent: 0,
         applyingRemoteScroll: false
       };
@@ -2645,12 +2683,64 @@
       const pageCountPill = document.getElementById('pageCountPill');
       const sidebarSub = document.getElementById('sidebarSub');
 
+      function extractUserName(u) {
+        if (!u || typeof u !== 'object') return '';
+        return String(u.name || u.displayName || u.username || u.nick || '').trim();
+      }
+
+      function extractUserAvatar(u) {
+        if (!u || typeof u !== 'object') return '';
+        const raw = u.avatar || u.photoURL || u.avatarUrl || u.picture || u.image || u.photo || '';
+        return (typeof raw === 'string' && /^(https?:|data:image)/i.test(raw.trim())) ? raw.trim() : '';
+      }
+
+      function getRoomHostInfo() {
+        const owner = (Array.isArray(f4t.participants) ? f4t.participants : []).find((p) => p && p.role === 'OWNER');
+        const srcObj = owner || (f4t.isHost ? f4t.me : null);
+        const name = extractUserName(srcObj) || f4t.hostName || (state.lang === 'bn' ? 'হোস্ট' : 'Host');
+        const avatar = extractUserAvatar(srcObj) || f4t.hostAvatar || '';
+        return { name, avatar };
+      }
+
       let toastTimer = null;
-      function showToast(msg) {
-        toast.textContent = msg;
+      function showToast(msg, hostProfile) {
+        toast.innerHTML = '';
+        if (hostProfile && hostProfile.name) {
+          if (hostProfile.avatar) {
+            const img = document.createElement('img');
+            img.className = 'toast-avatar';
+            img.src = hostProfile.avatar;
+            img.alt = hostProfile.name;
+            img.referrerPolicy = 'no-referrer';
+            img.addEventListener('error', () => {
+              const fb = document.createElement('span');
+              fb.className = 'toast-avatar-fallback';
+              fb.textContent = hostProfile.name.charAt(0) || 'H';
+              img.replaceWith(fb);
+            }, { once: true });
+            toast.appendChild(img);
+          } else {
+            const fb = document.createElement('span');
+            fb.className = 'toast-avatar-fallback';
+            fb.textContent = hostProfile.name.charAt(0) || 'H';
+            toast.appendChild(fb);
+          }
+        }
+        const span = document.createElement('span');
+        span.textContent = msg;
+        toast.appendChild(span);
         toast.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+      }
+
+      function showHostOnlyToast(enAction, bnAction) {
+        const host = getRoomHostInfo();
+        const isBn = state.lang === 'bn';
+        const text = isBn
+          ? `ভিউ অনলি — শুধু ${host.name} ${bnAction}`
+          : `View Only — only ${host.name} ${enAction}`;
+        showToast(text, host);
       }
 
       // First-Open Localized Prayer Reminder (Auto-detected from Local Timezone)
@@ -2743,7 +2833,7 @@
               cmd: 'MESSAGE',
               protocol: 'TCP',
               to: recipients.join('|'),
-              data: { type: 'ACCESS_MODE', mode: valid }
+              data: { type: 'ACCESS_MODE', mode: valid, hostName: extractUserName(f4t.me), hostAvatar: extractUserAvatar(f4t.me) }
             });
           }
           if (valid === 'host_only') broadcastState();
@@ -2772,9 +2862,13 @@
 
         sidebarAccessBtn.classList.toggle('hidden', !isHostOrSolo);
         sidebarViewOnlyNote.classList.toggle('hidden', !locked);
-        sidebarViewOnlyNote.textContent = isBn
-          ? 'শুধু দেখার মোড • হোস্ট নিয়ন্ত্রণ করছেন'
-          : 'View Only • Controlled by Host';
+        const hostInfo = getRoomHostInfo();
+        const safeHostName = hostInfo.name.replace(/</g, '&lt;');
+        sidebarViewOnlyNote.innerHTML = `<span class="sb-host-chip">${
+          hostInfo.avatar
+            ? `<img class="toast-avatar" style="width:18px;height:18px;" src="${hostInfo.avatar}" alt="${safeHostName}" referrerpolicy="no-referrer" />`
+            : `<span class="toast-avatar-fallback" style="width:18px;height:18px;font-size:9px;">${safeHostName.charAt(0) || 'H'}</span>`
+        }<span>${isBn ? `ভিউ অনলি • ${safeHostName}` : `View Only • ${safeHostName}`}</span></span>`;
 
         sidebarAccessText.textContent = state.accessMode === 'host_only'
           ? (isBn ? 'নিয়ন্ত্রণ: শুধু হোস্ট' : 'Access: Only Host')
@@ -2961,7 +3055,7 @@
             `;
             btn.addEventListener('click', () => {
               if (!canControlApp()) {
-                showToast(isBn ? 'শুধু হোস্ট পৃষ্ঠা পরিবর্তন করতে পারবেন' : 'View Only — Host controls pages');
+                showHostOnlyToast('can change pages', 'পৃষ্ঠা পরিবর্তন করতে পারবেন');
                 return;
               }
               scrollToPage(ch.page, true);
@@ -2990,7 +3084,7 @@
           `;
           btn.addEventListener('click', () => {
             if (!canControlApp()) {
-              showToast(isBn ? 'শুধু হোস্ট পৃষ্ঠা পরিবর্তন করতে পারবেন' : 'View Only — Host controls pages');
+              showHostOnlyToast('can change pages', 'পৃষ্ঠা পরিবর্তন করতে পারবেন');
               return;
             }
             scrollToPage(start, true);
@@ -3444,7 +3538,7 @@
       async function openUploadedPdf(file) {
         if (!file) return;
         if (!canControlApp()) {
-          showToast(state.lang === 'bn' ? 'শুধু হোস্ট পিডিএফ যোগ করতে পারবেন' : 'View Only — only the Host can add PDFs');
+          showHostOnlyToast('can add PDFs', 'পিডিএফ যোগ করতে পারবেন');
           return;
         }
         const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
@@ -3459,7 +3553,7 @@
       function discardCustomPdf(fromRemote) {
         if (!state.isCustomPdf) return;
         if (!fromRemote && !canControlApp()) {
-          showToast(state.lang === 'bn' ? 'শুধু হোস্ট পিডিএফ বাদ দিতে পারবেন' : 'View Only — only the Host can discard PDFs');
+          showHostOnlyToast('can discard PDFs', 'পিডিএফ বাদ দিতে পারবেন');
           return;
         }
         bootDefaultPdf();
@@ -3605,7 +3699,7 @@
 
       iosScrollThumb.addEventListener('pointerdown', (e) => {
         if (!canControlApp()) {
-          showToast(state.lang === 'bn' ? 'ভিউ অনলি মোড • হোস্ট স্ক্রল করছেন' : 'View Only — Host controls scroll');
+          showHostOnlyToast('controls scroll', 'স্ক্রল নিয়ন্ত্রণ করছেন');
           return;
         }
         draggingThumb = true;
@@ -3743,7 +3837,7 @@
       // Upload, Discard & Drag-and-Drop Triggers
       function triggerUploadPicker() {
         if (!canControlApp()) {
-          showToast(state.lang === 'bn' ? 'শুধু হোস্ট পিডিএফ যোগ করতে পারবেন' : 'View Only — only the Host can add PDFs');
+          showHostOnlyToast('can add PDFs', 'পিডিএফ যোগ করতে পারবেন');
           return;
         }
         pdfFileInput.value = '';
@@ -3784,7 +3878,7 @@
         dragCounter = 0;
         dropOverlay.classList.remove('active');
         if (!canControlApp()) {
-          showToast(state.lang === 'bn' ? 'শুধু হোস্ট পিডিএফ যোগ করতে পারবেন' : 'View Only — only the Host can add PDFs');
+          showHostOnlyToast('can add PDFs', 'পিডিএফ যোগ করতে পারবেন');
           return;
         }
         const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
@@ -3873,6 +3967,8 @@
             type: 'SYNC_STATE',
             accessMode: state.accessMode,
             allowDownload: state.allowDownload,
+            hostName: extractUserName(f4t.me),
+            hostAvatar: extractUserAvatar(f4t.me),
             page: state.page,
             zoom: state.zoom,
             ratio: mainScroll.scrollTop / maxScroll
@@ -3895,6 +3991,7 @@
             break;
           case 'PARTICIPANT_LIST':
             f4t.participants = Array.isArray(msg.data) ? msg.data : (Array.isArray(msg.participants) ? msg.participants : []);
+            applyPermissionsUI();
             if (f4t.isHost) {
               broadcastState();
               if (state.accessMode === 'host_only') {
@@ -3918,6 +4015,8 @@
             if (!data || typeof data !== 'object' || f4t.isHost) break;
 
             if (data.type === 'ACCESS_MODE') {
+              if (data.hostName) f4t.hostName = data.hostName;
+              if (data.hostAvatar) f4t.hostAvatar = data.hostAvatar;
               setAccessMode(data.mode, false);
               showToast(data.mode === 'everyone'
                 ? (state.lang === 'bn' ? 'হোস্ট সবার জন্য কন্ট্রোল চালু করেছেন' : 'Host enabled Everyone mode')
@@ -3986,6 +4085,8 @@
             }
 
             if (data.type === 'SYNC_STATE') {
+              if (data.hostName) f4t.hostName = data.hostName;
+              if (data.hostAvatar) f4t.hostAvatar = data.hostAvatar;
               if (data.accessMode === 'host_only' || data.accessMode === 'everyone') {
                 setAccessMode(data.accessMode, false);
               }
@@ -4383,7 +4484,7 @@
 
       async function handleIslamHouseBookClick(book) {
         if (!canControlApp()) {
-          showToast(state.lang === 'bn' ? 'শুধু হোস্ট কনটেন্ট পরিবর্তন করতে পারবেন' : 'View Only — only the Host can open items');
+          showHostOnlyToast('can open items', 'কনটেন্ট খুলতে পারবেন');
           return;
         }
         if (libState.type === 'books') {
