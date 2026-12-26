@@ -400,7 +400,7 @@
 
     .pdf-page-slot {
       position: relative;
-      background: #ffffff;
+      background: #fcfcf7;
       border-radius: 10px;
       overflow: hidden;
       box-shadow: var(--page-shadow);
@@ -418,6 +418,12 @@
       filter: var(--page-filter);
       image-rendering: auto;
       pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+
+    .pdf-page-slot img.ready {
+      opacity: 1;
     }
 
     .page-num-tag {
@@ -604,7 +610,6 @@
 
     <!-- Main Continuous Scroll Reader -->
     <div id="mainColumn">
-      <!-- Compact Auto-Hiding Floating Header Bar -->
       <header id="topBarWrap">
         <div id="topHeader" class="liquid-glass">
           <div class="hdr-group">
@@ -672,6 +677,7 @@
 
       const EMBEDDED_PDF_B64 = null;
       const EXTERNAL_PDF_URL = 'learn-arabic.pdf';
+      const TOTAL_PAGES = 50;
       const PAGE_ASPECT = 960 / 723;
 
       const CHAPTERS = [
@@ -705,13 +711,12 @@
       }
 
       const state = {
-        page: Math.max(1, Math.min(50, Number(readStore('la_pdf_page', 1)) || 1)),
-        totalPages: 50,
+        page: Math.max(1, Math.min(TOTAL_PAGES, Number(readStore('la_pdf_page', 1)) || 1)),
+        totalPages: TOTAL_PAGES,
         zoom: Math.max(60, Math.min(200, Number(readStore('la_pdf_zoom', 100)) || 100)),
         theme: readStore('la_pdf_theme', 'light'),
         lang: readStore('la_pdf_lang', 'en'),
         pdfBytes: null,
-        pageUrls: [],
         slotWidth: 720,
         slotHeight: 956
       };
@@ -719,6 +724,7 @@
       const slots = [];
       let scrollRaf = 0;
       let lastScrollY = 0;
+      let firstPageShown = false;
 
       const f4t = {
         parentOrigin: null,
@@ -838,54 +844,111 @@
         state.slotHeight = Math.round(state.slotWidth * PAGE_ASPECT);
       }
 
-      function extractPdfJpegs(bytes) {
-        const urls = [];
-        const len = bytes.length;
-        let i = 0;
-        while (i < len - 12) {
-          if (
-            bytes[i] === 0x73 && bytes[i + 1] === 0x74 && bytes[i + 2] === 0x72 &&
-            bytes[i + 3] === 0x65 && bytes[i + 4] === 0x61 && bytes[i + 5] === 0x6d
-          ) {
-            let start = i + 6;
-            if (bytes[start] === 0x0d && bytes[start + 1] === 0x0a) start += 2;
-            else if (bytes[start] === 0x0a) start += 1;
+      function initPageSlots() {
+        pagesContainer.innerHTML = '';
+        slots.length = 0;
+        computeSlotSize();
 
-            if (bytes[start] === 0xff && bytes[start + 1] === 0xd8 && bytes[start + 2] === 0xff) {
-              const headerStart = Math.max(0, i - 220);
-              let headerStr = '';
-              for (let k = headerStart; k < i; k++) headerStr += String.fromCharCode(bytes[k]);
-              const m = headerStr.match(/\/Length\s+(\d+)/);
-              let end = -1;
-              if (m) {
-                const declaredLen = parseInt(m[1], 10);
-                if (declaredLen > 1000 && start + declaredLen <= len) end = start + declaredLen;
-              }
-              if (end === -1) {
-                for (let j = start + 100; j < len - 9; j++) {
-                  if (
-                    bytes[j] === 0x65 && bytes[j + 1] === 0x6e && bytes[j + 2] === 0x64 &&
-                    bytes[j + 3] === 0x73 && bytes[j + 4] === 0x74 && bytes[j + 5] === 0x72 &&
-                    bytes[j + 6] === 0x65 && bytes[j + 7] === 0x61 && bytes[j + 8] === 0x6d
-                  ) {
-                    end = j;
-                    if (bytes[end - 1] === 0x0a) end--;
-                    if (bytes[end - 1] === 0x0d) end--;
-                    break;
-                  }
-                }
-              }
-              if (end > start) {
-                const blob = new Blob([bytes.subarray(start, end)], { type: 'image/jpeg' });
-                urls.push(URL.createObjectURL(blob));
-                i = end + 9;
-                continue;
+        const frag = document.createDocumentFragment();
+        for (let i = 1; i <= TOTAL_PAGES; i++) {
+          const el = document.createElement('div');
+          el.className = 'pdf-page-slot';
+          el.dataset.page = String(i);
+          el.style.width = `${state.slotWidth}px`;
+          el.style.height = `${state.slotHeight}px`;
+
+          const img = document.createElement('img');
+          img.alt = `Learn Arabic Page ${i}`;
+          img.decoding = 'async';
+          img.loading = i <= 3 ? 'eager' : 'lazy';
+          img.onload = () => img.classList.add('ready');
+
+          const tag = document.createElement('div');
+          tag.className = 'page-num-tag';
+          tag.textContent = `${i} / ${TOTAL_PAGES}`;
+
+          el.appendChild(img);
+          el.appendChild(tag);
+          frag.appendChild(el);
+          slots.push({ pageNum: i, el, img });
+        }
+        pagesContainer.appendChild(frag);
+      }
+
+      function attachPageBlob(pageIndex, jpegBytes) {
+        const slot = slots[pageIndex];
+        if (!slot) return;
+        const blob = new Blob([jpegBytes], { type: 'image/jpeg' });
+        slot.img.src = URL.createObjectURL(blob);
+        if (!firstPageShown) {
+          firstPageShown = true;
+          pdfLoader.classList.add('hidden');
+          pagesContainer.classList.remove('hidden');
+          scrollToPage(state.page, false);
+        }
+      }
+
+      // Streaming incremental PDF /DCTDecode parser: displays Page 1 after first ~160 KB!
+      function createStreamingPdfParser(onPage) {
+        let pending = new Uint8Array(0);
+        let pageIdx = 0;
+
+        function concat(a, b) {
+          if (!a.length) return b;
+          const out = new Uint8Array(a.length + b.length);
+          out.set(a, 0);
+          out.set(b, a.length);
+          return out;
+        }
+
+        return function pushChunk(chunk) {
+          pending = concat(pending, chunk);
+          let scanPos = 0;
+          const len = pending.length;
+
+          while (scanPos < len - 12) {
+            // Find "stream\n"
+            let found = -1;
+            for (let i = scanPos; i < len - 10; i++) {
+              if (
+                pending[i] === 0x73 && pending[i + 1] === 0x74 && pending[i + 2] === 0x72 &&
+                pending[i + 3] === 0x65 && pending[i + 4] === 0x61 && pending[i + 5] === 0x6d &&
+                pending[i + 6] === 0x0a
+              ) {
+                found = i;
+                break;
               }
             }
+            if (found === -1) break;
+
+            const start = found + 7;
+            if (start + 3 > len) break;
+
+            if (pending[start] === 0xff && pending[start + 1] === 0xd8 && pending[start + 2] === 0xff) {
+              const headerStart = Math.max(0, found - 220);
+              let headerStr = '';
+              for (let k = headerStart; k < found; k++) headerStr += String.fromCharCode(pending[k]);
+              const m = headerStr.match(/\/Length\s+(\d+)/);
+              if (m) {
+                const declaredLen = parseInt(m[1], 10);
+                if (start + declaredLen <= len) {
+                  const jpegCopy = pending.slice(start, start + declaredLen);
+                  onPage(pageIdx++, jpegCopy);
+                  scanPos = start + declaredLen + 9;
+                  continue;
+                } else {
+                  // Wait for more network bytes to complete this page
+                  break;
+                }
+              }
+            }
+            scanPos = start;
           }
-          i++;
-        }
-        return urls;
+
+          if (scanPos > 0) {
+            pending = pending.slice(scanPos);
+          }
+        };
       }
 
       function base64ToBytes(b64) {
@@ -894,41 +957,6 @@
         const out = new Uint8Array(len);
         for (let i = 0; i < len; i++) out[i] = bin.charCodeAt(i);
         return out;
-      }
-
-      function renderPagesList() {
-        pagesContainer.innerHTML = '';
-        slots.length = 0;
-        computeSlotSize();
-
-        const frag = document.createDocumentFragment();
-        state.pageUrls.forEach((url, idx) => {
-          const pageNum = idx + 1;
-          const el = document.createElement('div');
-          el.className = 'pdf-page-slot';
-          el.dataset.page = String(pageNum);
-          el.style.width = `${state.slotWidth}px`;
-          el.style.height = `${state.slotHeight}px`;
-
-          const img = document.createElement('img');
-          img.src = url;
-          img.alt = `Learn Arabic Page ${pageNum}`;
-          img.decoding = 'async';
-          img.loading = pageNum <= 3 ? 'eager' : 'lazy';
-
-          const tag = document.createElement('div');
-          tag.className = 'page-num-tag';
-          tag.textContent = `${pageNum} / ${state.totalPages}`;
-
-          el.appendChild(img);
-          el.appendChild(tag);
-          frag.appendChild(el);
-          slots.push({ pageNum, el });
-        });
-
-        pagesContainer.appendChild(frag);
-        pdfLoader.classList.add('hidden');
-        pagesContainer.classList.remove('hidden');
       }
 
       function resizeSlotsPreserveScroll() {
@@ -973,7 +1001,6 @@
         }
       }
 
-      // Auto-hide compact top bar when scrolling down; show on scroll up or top edge
       function updateHeaderVisibility() {
         const curY = mainScroll.scrollTop;
         const delta = curY - lastScrollY;
@@ -987,7 +1014,6 @@
         lastScrollY = curY;
       }
 
-      // Show header if mouse moves near top 36px or user taps stage
       window.addEventListener('mousemove', (e) => {
         if (e.clientY <= 36) topBarWrap.classList.remove('bar-hidden');
       }, { passive: true });
@@ -1092,42 +1118,29 @@
       }
 
       async function bootPdf() {
+        initPageSlots();
+        const pushChunk = createStreamingPdfParser(attachPageBlob);
+
         try {
           if (typeof EMBEDDED_PDF_B64 === 'string' && EMBEDDED_PDF_B64.length > 100) {
             state.pdfBytes = base64ToBytes(EMBEDDED_PDF_B64);
+            pushChunk(state.pdfBytes);
           } else {
             const resp = await fetch(EXTERNAL_PDF_URL);
             if (!resp.ok) throw new Error('HTTP ' + resp.status);
-            const total = Number(resp.headers.get('content-length')) || 0;
-            if (resp.body && total > 0) {
+            if (resp.body) {
               const reader = resp.body.getReader();
-              const chunks = [];
-              let received = 0;
               while (true) {
                 const { done, value } = await reader.read();
                 if (done) break;
-                chunks.push(value);
-                received += value.length;
-                const pct = Math.min(100, Math.round((received / total) * 100));
-                loaderText.textContent = `Loading Learn Arabic... ${pct}%`;
+                pushChunk(value);
               }
-              const merged = new Uint8Array(received);
-              let off = 0;
-              for (const c of chunks) { merged.set(c, off); off += c.length; }
-              state.pdfBytes = merged;
             } else {
-              state.pdfBytes = new Uint8Array(await resp.arrayBuffer());
+              const buf = new Uint8Array(await resp.arrayBuffer());
+              pushChunk(buf);
             }
           }
-
-          state.pageUrls = extractPdfJpegs(state.pdfBytes);
-          if (!state.pageUrls.length) throw new Error('No pages found in PDF');
-          state.totalPages = state.pageUrls.length;
-          state.page = Math.max(1, Math.min(state.totalPages, state.page));
-          populatePageSelect();
-          applyLang(state.lang);
-          renderPagesList();
-          scrollToPage(state.page, false);
+          if (!firstPageShown) throw new Error('No pages found');
         } catch (err) {
           loaderText.textContent = 'Could not load learn-arabic.pdf: ' + (err && err.message ? err.message : 'Error');
         }
