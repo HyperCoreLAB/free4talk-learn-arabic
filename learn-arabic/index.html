@@ -1524,6 +1524,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
+      contain: strict;
       background: linear-gradient(145deg, #0f766e 0%, #115e59 55%, #063532 100%);
       overflow: hidden;
       display: flex;
@@ -1992,7 +1993,7 @@
             <button id="themeBtn" class="glass-btn icon-btn mobile-collapse" title="Switch Theme" aria-label="Switch Theme">
               <span id="themeIcon">☀️</span>
             </button>
-            <button id="uploadPdfBtn" class="glass-btn accent-btn hide-mini mobile-collapse" title="Add PDF">
+            <button id="uploadPdfBtn" class="glass-btn accent-btn hide-mini mobile-collapse reader-only" title="Add PDF">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               <span id="uploadBtnLabel">Add PDF</span>
             </button>
@@ -2148,11 +2149,8 @@
         </div>
 
         <div class="settings-group">
-          <div id="setLangLbl" class="settings-label">App Interface</div>
-          <div class="settings-seg-2">
-            <button id="setLangEn" class="settings-pill" type="button">English</button>
-            <button id="setLangBn" class="settings-pill" type="button">বাংলা</button>
-          </div>
+          <div id="setLangLbl" class="settings-label">App Interface Language (Auto by Timezone)</div>
+          <select id="settingsUiLangSelect" class="settings-select" aria-label="App Interface Language"></select>
         </div>
 
         <div class="settings-group">
@@ -2518,6 +2516,178 @@
         return 'en';
       }
 
+      const UI_I18N = {
+        en: {
+          name: 'English', short: 'EN', rtl: false,
+          library: 'Library', books: 'Books (PDF)', articles: 'Articles', fatwa: 'Fatwa',
+          audios: 'Audios', videos: 'Videos', quran: 'Quran', poster: 'Posters',
+          search: 'Search books & PDFs...', addPdf: 'Add PDF', discard: 'Discard', discardPdf: 'Discard PDF',
+          readBook: 'Read Book', readArticle: 'Read Article', readFatwa: 'Read Fatwa',
+          listen: 'Listen', watch: 'Watch', openQuran: 'Open Quran', viewPoster: 'View Poster',
+          backBooks: 'Books', options: 'Options', settings: 'Settings', zoom: 'Zoom',
+          light: 'Light', sepia: 'Sepia', dark: 'Dark',
+          hostOnly: 'Host Only', everyone: 'Everyone', viewOnly: 'View Only',
+          loadingMore: 'Loading more...', sectionTitle: 'Books & Content'
+        },
+        bn: {
+          name: 'বাংলা (Bengali)', short: 'বাংলা', rtl: false,
+          library: 'লাইব্রেরি', books: 'বই (PDF)', articles: 'প্রবন্ধ', fatwa: 'ফতোয়া',
+          audios: 'অডিও', videos: 'ভিডিও', quran: 'কুরআন', poster: 'পোস্টার',
+          search: 'বই ও পিডিএফ খুঁজুন...', addPdf: 'পিডিএফ যোগ করুন', discard: 'বাদ দিন', discardPdf: 'পিডিএফ বাদ দিন',
+          readBook: 'বই পড়ুন', readArticle: 'প্রবন্ধ পড়ুন', readFatwa: 'ফতোয়া পড়ুন',
+          listen: 'শুনুন', watch: 'দেখুন', openQuran: 'কুরআন খুলুন', viewPoster: 'পোস্টার দেখুন',
+          backBooks: 'বইসমূহ', options: 'অপশন', settings: 'সেটিংস', zoom: 'জুম',
+          light: 'লাইট', sepia: 'সেপিয়া', dark: 'ডার্ক',
+          hostOnly: 'শুধু হোস্ট', everyone: 'সবাই', viewOnly: 'ভিউ অনলি',
+          loadingMore: 'আরও লোড হচ্ছে...', sectionTitle: 'বই ও কনটেন্ট'
+        },
+        ar: {
+          name: 'العربية (Arabic)', short: 'عربي', rtl: true,
+          library: 'المكتبة', books: 'الكتب (PDF)', articles: 'المقالات', fatwa: 'الفتاوى',
+          audios: 'الصوتيات', videos: 'المرئيات', quran: 'القرآن', poster: 'البطاقات',
+          search: 'ابحث في الكتب والملفات...', addPdf: 'إضافة PDF', discard: 'إزالة', discardPdf: 'إزالة PDF',
+          readBook: 'اقرأ الكتاب', readArticle: 'اقرأ المقال', readFatwa: 'اقرأ الفتوى',
+          listen: 'استمع', watch: 'شاهد', openQuran: 'افتح القرآن', viewPoster: 'عرض البطاقة',
+          backBooks: 'الكتب', options: 'الخيارات', settings: 'الإعدادات', zoom: 'تكبير',
+          light: 'فاتح', sepia: 'دافئ', dark: 'داكن',
+          hostOnly: 'المضيف فقط', everyone: 'الجميع', viewOnly: 'للعرض فقط',
+          loadingMore: 'جاري التحميل...', sectionTitle: 'الكتب والمحتوى'
+        },
+        ur: {
+          name: 'اردو (Urdu)', short: 'اردو', rtl: true,
+          library: 'لائبریری', books: 'کتب (PDF)', articles: 'مضامین', fatwa: 'فتاویٰ',
+          audios: 'آڈیوز', videos: 'ویڈیوز', quran: 'قرآن', poster: 'پوسٹرز',
+          search: 'کتب اور پی ڈی ایف تلاش کریں...', addPdf: 'PDF شامل کریں', discard: 'ہٹائیں', discardPdf: 'PDF ہٹائیں',
+          readBook: 'کتاب پڑھیں', readArticle: 'مضمون پڑھیں', readFatwa: 'فتویٰ پڑھیں',
+          listen: 'سنیں', watch: 'دیکھیں', openQuran: 'قرآن کھولیں', viewPoster: 'پوسٹر دیکھیں',
+          backBooks: 'کتب', options: 'اختیارات', settings: 'ترتیبات', zoom: 'زوم',
+          light: 'لائٹ', sepia: 'سیپیا', dark: 'ڈارک',
+          hostOnly: 'صرف ہوسٹ', everyone: 'سب', viewOnly: 'صرف دیکھیں',
+          loadingMore: 'مزید لوڈ ہو رہا ہے...', sectionTitle: 'کتب اور مواد'
+        },
+        id: {
+          name: 'Bahasa Indonesia', short: 'ID', rtl: false,
+          library: 'Perpustakaan', books: 'Buku (PDF)', articles: 'Artikel', fatwa: 'Fatwa',
+          audios: 'Audio', videos: 'Video', quran: 'Al-Quran', poster: 'Poster',
+          search: 'Cari buku & PDF...', addPdf: 'Tambah PDF', discard: 'Hapus', discardPdf: 'Hapus PDF',
+          readBook: 'Baca Buku', readArticle: 'Baca Artikel', readFatwa: 'Baca Fatwa',
+          listen: 'Dengar', watch: 'Tonton', openQuran: 'Buka Quran', viewPoster: 'Lihat Poster',
+          backBooks: 'Buku', options: 'Opsi', settings: 'Pengaturan', zoom: 'Zoom',
+          light: 'Terang', sepia: 'Sepia', dark: 'Gelap',
+          hostOnly: 'Hanya Host', everyone: 'Semua', viewOnly: 'Lihat Saja',
+          loadingMore: 'Memuat lainnya...', sectionTitle: 'Buku & Konten'
+        },
+        ms: {
+          name: 'Bahasa Melayu', short: 'MS', rtl: false,
+          library: 'Perpustakaan', books: 'Buku (PDF)', articles: 'Artikel', fatwa: 'Fatwa',
+          audios: 'Audio', videos: 'Video', quran: 'Al-Quran', poster: 'Poster',
+          search: 'Cari buku & PDF...', addPdf: 'Tambah PDF', discard: 'Buang', discardPdf: 'Buang PDF',
+          readBook: 'Baca Buku', readArticle: 'Baca Artikel', readFatwa: 'Baca Fatwa',
+          listen: 'Dengar', watch: 'Tonton', openQuran: 'Buka Quran', viewPoster: 'Lihat Poster',
+          backBooks: 'Buku', options: 'Pilihan', settings: 'Tetapan', zoom: 'Zum',
+          light: 'Cerah', sepia: 'Sepia', dark: 'Gelap',
+          hostOnly: 'Hos Sahaja', everyone: 'Semua', viewOnly: 'Lihat Sahaja',
+          loadingMore: 'Memuatkan lagi...', sectionTitle: 'Buku & Kandungan'
+        },
+        tr: {
+          name: 'Türkçe (Turkish)', short: 'TR', rtl: false,
+          library: 'Kütüphane', books: 'Kitaplar (PDF)', articles: 'Makaleler', fatwa: 'Fetva',
+          audios: 'Sesler', videos: 'Videolar', quran: 'Kur’an', poster: 'Posterler',
+          search: 'Kitap ve PDF ara...', addPdf: 'PDF Ekle', discard: 'Kaldır', discardPdf: 'PDF Kaldır',
+          readBook: 'Kitabı Oku', readArticle: 'Makaleyi Oku', readFatwa: 'Fetvayı Oku',
+          listen: 'Dinle', watch: 'İzle', openQuran: 'Kur’an Aç', viewPoster: 'Posteri Gör',
+          backBooks: 'Kitaplar', options: 'Seçenekler', settings: 'Ayarlar', zoom: 'Yakınlaştır',
+          light: 'Açık', sepia: 'Sepya', dark: 'Koyu',
+          hostOnly: 'Sadece Yönetici', everyone: 'Herkes', viewOnly: 'Sadece İzle',
+          loadingMore: 'Daha fazla yükleniyor...', sectionTitle: 'Kitaplar ve İçerik'
+        },
+        hi: {
+          name: 'हिन्दी (Hindi)', short: 'हिन्दी', rtl: false,
+          library: 'लाइब्रेरी', books: 'किताबें (PDF)', articles: 'लेख', fatwa: 'फतवा',
+          audios: 'ऑडियो', videos: 'वीडियो', quran: 'कुरआन', poster: 'पोस्टर',
+          search: 'किताबें और PDF खोजें...', addPdf: 'PDF जोड़ें', discard: 'हटाएं', discardPdf: 'PDF हटाएं',
+          readBook: 'किताब पढ़ें', readArticle: 'लेख पढ़ें', readFatwa: 'फतवा पढ़ें',
+          listen: 'सुनें', watch: 'देखें', openQuran: 'कुरआन खोलें', viewPoster: 'पोस्टर देखें',
+          backBooks: 'किताबें', options: 'विकल्प', settings: 'सेटिंग्स', zoom: 'ज़ूम',
+          light: 'लाइट', sepia: 'सेपिया', dark: 'डार्क',
+          hostOnly: 'केवल होस्ट', everyone: 'सभी', viewOnly: 'केवल देखें',
+          loadingMore: 'और लोड हो रहा है...', sectionTitle: 'किताबें और सामग्री'
+        },
+        fr: {
+          name: 'Français (French)', short: 'FR', rtl: false,
+          library: 'Bibliothèque', books: 'Livres (PDF)', articles: 'Articles', fatwa: 'Fatwa',
+          audios: 'Audios', videos: 'Vidéos', quran: 'Coran', poster: 'Affiches',
+          search: 'Rechercher des livres...', addPdf: 'Ajouter PDF', discard: 'Retirer', discardPdf: 'Retirer PDF',
+          readBook: 'Lire le livre', readArticle: 'Lire l’article', readFatwa: 'Lire la fatwa',
+          listen: 'Écouter', watch: 'Regarder', openQuran: 'Ouvrir le Coran', viewPoster: 'Voir l’affiche',
+          backBooks: 'Livres', options: 'Options', settings: 'Paramètres', zoom: 'Zoom',
+          light: 'Clair', sepia: 'Sépia', dark: 'Sombre',
+          hostOnly: 'Hôte uniquement', everyone: 'Tout le monde', viewOnly: 'Lecture seule',
+          loadingMore: 'Chargement...', sectionTitle: 'Livres et contenu'
+        },
+        de: {
+          name: 'Deutsch (German)', short: 'DE', rtl: false,
+          library: 'Bibliothek', books: 'Bücher (PDF)', articles: 'Artikel', fatwa: 'Fatwa',
+          audios: 'Audios', videos: 'Videos', quran: 'Koran', poster: 'Poster',
+          search: 'Bücher & PDFs suchen...', addPdf: 'PDF hinzufügen', discard: 'Entfernen', discardPdf: 'PDF entfernen',
+          readBook: 'Buch lesen', readArticle: 'Artikel lesen', readFatwa: 'Fatwa lesen',
+          listen: 'Anhören', watch: 'Ansehen', openQuran: 'Koran öffnen', viewPoster: 'Poster ansehen',
+          backBooks: 'Bücher', options: 'Optionen', settings: 'Einstellungen', zoom: 'Zoom',
+          light: 'Hell', sepia: 'Sepia', dark: 'Dunkel',
+          hostOnly: 'Nur Host', everyone: 'Alle', viewOnly: 'Nur Ansicht',
+          loadingMore: 'Mehr wird geladen...', sectionTitle: 'Bücher & Inhalte'
+        },
+        es: {
+          name: 'Español (Spanish)', short: 'ES', rtl: false,
+          library: 'Biblioteca', books: 'Libros (PDF)', articles: 'Artículos', fatwa: 'Fatwa',
+          audios: 'Audios', videos: 'Videos', quran: 'Corán', poster: 'Pósteres',
+          search: 'Buscar libros y PDFs...', addPdf: 'Añadir PDF', discard: 'Quitar', discardPdf: 'Quitar PDF',
+          readBook: 'Leer libro', readArticle: 'Leer artículo', readFatwa: 'Leer fatwa',
+          listen: 'Escuchar', watch: 'Ver', openQuran: 'Abrir Corán', viewPoster: 'Ver póster',
+          backBooks: 'Libros', options: 'Opciones', settings: 'Ajustes', zoom: 'Zoom',
+          light: 'Claro', sepia: 'Sepia', dark: 'Oscuro',
+          hostOnly: 'Solo anfitrión', everyone: 'Todos', viewOnly: 'Solo lectura',
+          loadingMore: 'Cargando más...', sectionTitle: 'Libros y contenido'
+        },
+        ru: {
+          name: 'Русский (Russian)', short: 'RU', rtl: false,
+          library: 'Библиотека', books: 'Книги (PDF)', articles: 'Статьи', fatwa: 'Фетвы',
+          audios: 'Аудио', videos: 'Видео', quran: 'Коран', poster: 'Постеры',
+          search: 'Поиск книг и PDF...', addPdf: 'Добавить PDF', discard: 'Убрать', discardPdf: 'Убрать PDF',
+          readBook: 'Читать книгу', readArticle: 'Читать статью', readFatwa: 'Читать фетву',
+          listen: 'Слушать', watch: 'Смотреть', openQuran: 'Открыть Коран', viewPoster: 'Смотреть постер',
+          backBooks: 'Книги', options: 'Опции', settings: 'Настройки', zoom: 'Масштаб',
+          light: 'Светлая', sepia: 'Сепия', dark: 'Тёмная',
+          hostOnly: 'Только хост', everyone: 'Все', viewOnly: 'Только просмотр',
+          loadingMore: 'Загрузка...', sectionTitle: 'Книги и материалы'
+        },
+        fa: {
+          name: 'فارسی (Persian)', short: 'فارسی', rtl: true,
+          library: 'کتابخانه', books: 'کتاب‌ها (PDF)', articles: 'مقالات', fatwa: 'فتواها',
+          audios: 'صوت‌ها', videos: 'ویدیوها', quran: 'قرآن', poster: 'پوسترها',
+          search: 'جستجوی کتاب و PDF...', addPdf: 'افزودن PDF', discard: 'حذف', discardPdf: 'حذف PDF',
+          readBook: 'خواندن کتاب', readArticle: 'خواندن مقاله', readFatwa: 'خواندن فتوا',
+          listen: 'شنیدن', watch: 'تماشا', openQuran: 'باز کردن قرآن', viewPoster: 'مشاهده پوستر',
+          backBooks: 'کتاب‌ها', options: 'گزینه‌ها', settings: 'تنظیمات', zoom: 'بزرگ‌نمایی',
+          light: 'روشن', sepia: 'سپیا', dark: 'تیره',
+          hostOnly: 'فقط میزبان', everyone: 'همه', viewOnly: 'فقط مشاهده',
+          loadingMore: 'در حال بارگذاری...', sectionTitle: 'کتاب‌ها و محتوا'
+        }
+      };
+
+      function getLocalTimezoneName() {
+        try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) { return ''; }
+      }
+
+      function detectUiLangFromTimezone() {
+        const tzLang = detectLocalPrayerLangCode(true);
+        return UI_I18N[tzLang] ? tzLang : 'en';
+      }
+
+      function getUiPack(code) {
+        return UI_I18N[code] || UI_I18N.en;
+      }
+
       function readStore(key, fallback) {
         try {
           const val = localStorage.getItem(key);
@@ -2535,7 +2705,21 @@
         totalPages: DEFAULT_TOTAL_PAGES,
         zoom: Math.max(60, Math.min(200, Number(readStore('la_pdf_zoom', 100)) || 100)),
         theme: readStore('la_pdf_theme', 'light'),
-        lang: readStore('la_pdf_lang', 'en'),
+        lang: (() => {
+          const tz = getLocalTimezoneName();
+          const lastTz = readStore('la_last_tz', '');
+          const autoLang = detectUiLangFromTimezone();
+          if (tz && tz !== lastTz) {
+            writeStore('la_last_tz', tz);
+            writeStore('la_pdf_lang', 'auto');
+            writeStore('la_ih_lang', null);
+            writeStore('la_prayer_lang', 'auto');
+            return autoLang;
+          }
+          const saved = readStore('la_pdf_lang', 'auto');
+          if (!saved || saved === 'auto') return autoLang;
+          return UI_I18N[saved] ? saved : autoLang;
+        })(),
         accessMode: readStore('la_access_mode', 'host_only') === 'everyone' ? 'everyone' : 'host_only',
         allowDownload: readStore('la_allow_download', true) !== false,
         view: 'library',
@@ -2646,8 +2830,7 @@
       const setThemeLight = document.getElementById('setThemeLight');
       const setThemeSepia = document.getElementById('setThemeSepia');
       const setThemeDark = document.getElementById('setThemeDark');
-      const setLangEn = document.getElementById('setLangEn');
-      const setLangBn = document.getElementById('setLangBn');
+      const settingsUiLangSelect = document.getElementById('settingsUiLangSelect');
       const libSentinelText = document.getElementById('libSentinelText');
       const prayerModal = document.getElementById('prayerModal');
       const prayerCard = document.getElementById('prayerCard');
@@ -2884,16 +3067,13 @@
         const isBn = state.lang === 'bn';
         roomBadge.classList.remove('hidden');
 
+        const t = getUiPack(state.lang);
         if (!f4t.inRoom || f4t.isHost) {
           roomBadge.classList.remove('readonly');
-          roomBadgeText.textContent = state.accessMode === 'host_only'
-            ? (isBn ? 'শুধু হোস্ট' : 'Host Only')
-            : (isBn ? 'সবাই' : 'Everyone');
+          roomBadgeText.textContent = state.accessMode === 'host_only' ? t.hostOnly : t.everyone;
         } else {
           roomBadge.classList.add('readonly');
-          roomBadgeText.textContent = state.accessMode === 'host_only'
-            ? (isBn ? 'ভিউ অনলি' : 'View Only')
-            : (isBn ? 'সবাই' : 'Everyone');
+          roomBadgeText.textContent = state.accessMode === 'host_only' ? t.viewOnly : t.everyone;
         }
         mobAccessText.textContent = roomBadgeText.textContent;
         mobAccessBtn.disabled = !canManageAccess();
@@ -2968,24 +3148,36 @@
       }
 
       function applyLang(l) {
-        state.lang = l === 'bn' ? 'bn' : 'en';
-        const isBn = state.lang === 'bn';
-        langBtn.textContent = isBn ? 'EN' : 'বাংলা';
-        mobLangBtn.textContent = isBn ? 'EN' : 'বাংলা';
-        mobileOptionsLabel.textContent = isBn ? 'অপশন' : 'Options';
-        mobMenuHeading.textContent = isBn ? 'অপশনসমূহ' : 'Options';
-        mobZoomLabel.textContent = isBn ? 'জুম' : 'Zoom';
-        uploadBtnLabel.textContent = isBn ? 'যোগ করুন' : 'Add PDF';
-        mobUploadLabel.textContent = isBn ? 'যোগ করুন' : 'Add PDF';
-        discardBtnLabel.textContent = isBn ? 'বাদ দিন' : 'Discard';
-        mobDiscardLabel.textContent = isBn ? 'পিডিএফ বাদ দিন' : 'Discard PDF';
-        sidebarUploadText.textContent = isBn ? 'পিডিএফ যোগ করুন' : 'Add PDF';
-        resetDefaultText.textContent = isBn ? 'পিডিএফ বাদ দিন' : 'Discard PDF';
-        mobThemeLabel.textContent = state.theme === 'light'
-          ? (isBn ? 'লাইট' : 'Light')
-          : state.theme === 'sepia'
-            ? (isBn ? 'সেপিয়া' : 'Sepia')
-            : (isBn ? 'ডার্ক' : 'Dark');
+        const resolved = (l === 'auto' || !l) ? detectUiLangFromTimezone() : (UI_I18N[l] ? l : 'en');
+        state.lang = resolved;
+        const t = getUiPack(resolved);
+        const isBn = resolved === 'bn';
+        const localTzLang = detectUiLangFromTimezone();
+        const altShort = resolved === 'en' ? (getUiPack(localTzLang !== 'en' ? localTzLang : 'bn').short) : 'EN';
+        langBtn.textContent = altShort;
+        mobLangBtn.textContent = altShort;
+        mobileOptionsLabel.textContent = t.options;
+        mobMenuHeading.textContent = t.options;
+        mobZoomLabel.textContent = t.zoom;
+        uploadBtnLabel.textContent = t.addPdf;
+        mobUploadLabel.textContent = t.addPdf;
+        if (libUploadLabel) libUploadLabel.textContent = t.addPdf;
+        if (backBooksLabel) backBooksLabel.textContent = t.backBooks;
+        if (libraryPillTitle) libraryPillTitle.textContent = t.library;
+        if (libSearchInput) libSearchInput.placeholder = t.search;
+        if (libSectionTitle) libSectionTitle.textContent = t.sectionTitle;
+        if (libSentinelText) libSentinelText.textContent = t.loadingMore;
+        if (libTabs) {
+          libTabs.querySelectorAll('.lib-tab').forEach((tab) => {
+            const tp = tab.dataset.type;
+            if (tp && t[tp]) tab.textContent = t[tp];
+          });
+        }
+        discardBtnLabel.textContent = t.discard;
+        mobDiscardLabel.textContent = t.discardPdf;
+        sidebarUploadText.textContent = t.addPdf;
+        resetDefaultText.textContent = t.discardPdf;
+        mobThemeLabel.textContent = state.theme === 'light' ? t.light : state.theme === 'sepia' ? t.sepia : t.dark;
         dropTitle.textContent = isBn ? 'খুলতে পিডিএফ এখানে ছাড়ুন' : 'Drop PDF to open';
         dropSub.textContent = isBn ? 'যেকোনো পিডিএফ ফাইল সমর্থিত' : 'Any PDF file supported';
         accessModalTitle.textContent = isBn ? 'রুম কন্ট্রোল মোড' : 'Room Control Mode';
@@ -3002,10 +3194,14 @@
           ? 'রুমের সবাই স্বাধীনভাবে স্ক্রল, জুম এবং পিডিএফ যোগ বা বাদ দিতে পারবেন।'
           : 'Everyone in the room can freely scroll, zoom, and add or discard PDFs.';
 
-        writeStore('la_pdf_lang', state.lang);
+        if (libraryView) libraryView.setAttribute('dir', t.rtl ? 'rtl' : 'ltr');
+        writeStore('la_pdf_lang', l === 'auto' ? 'auto' : state.lang);
         updateBookMetaUI();
         buildChapterSidebar();
         updateActiveChapterUI();
+        if (typeof renderBookGrid === 'function' && libState && libState.books && libState.books.length) {
+          renderBookGrid();
+        }
       }
 
       function populatePageSelect() {
@@ -3898,8 +4094,8 @@
       mobZoomOutBtn.addEventListener('click', () => setZoom(state.zoom - 15, true));
       mobZoomInBtn.addEventListener('click', () => setZoom(state.zoom + 15, true));
       mobZoomResetBtn.addEventListener('click', () => setZoom(100, true));
-      langBtn.addEventListener('click', () => applyLang(state.lang === 'en' ? 'bn' : 'en'));
-      mobLangBtn.addEventListener('click', () => applyLang(state.lang === 'en' ? 'bn' : 'en'));
+      langBtn.addEventListener('click', () => { const loc = detectUiLangFromTimezone(); applyLang(state.lang === 'en' ? (loc !== 'en' ? loc : 'bn') : 'en'); });
+      mobLangBtn.addEventListener('click', () => { const loc = detectUiLangFromTimezone(); applyLang(state.lang === 'en' ? (loc !== 'en' ? loc : 'bn') : 'en'); closeMobileOptions(); });
       function cycleTheme() {
         const order = ['light', 'sepia', 'dark'];
         applyTheme(order[(order.indexOf(state.theme) + 1) % order.length]);
@@ -4585,14 +4781,15 @@
         const safeAuthor = String(author).replace(/</g, '&lt;');
         const imgUrl = normalizeImageUrl(book.image);
         const typeTagMap = { books: 'PDF', articles: 'ARTICLE', fatwa: 'FATWA', audios: 'AUDIO', videos: 'VIDEO', quran: 'QURAN', poster: 'POSTER' };
+        const uiT = getUiPack(state.lang);
         const ctaMap = {
-          books: isBn ? 'পড়ুন' : 'Read Book',
-          articles: isBn ? 'পড়ুন' : 'Read Article',
-          fatwa: isBn ? 'উত্তর পড়ুন' : 'Read Fatwa',
-          audios: isBn ? 'শুনুন' : 'Listen',
-          videos: isBn ? 'দেখুন' : 'Watch',
-          quran: isBn ? 'খুলুন' : 'Open Quran',
-          poster: isBn ? 'দেখুন' : 'View Poster'
+          books: uiT.readBook,
+          articles: uiT.readArticle,
+          fatwa: uiT.readFatwa,
+          audios: uiT.listen,
+          videos: uiT.watch,
+          quran: uiT.openQuran,
+          poster: uiT.viewPoster
         };
         const typeTag = typeTagMap[libState.type] || 'PDF';
         const ctaText = ctaMap[libState.type] || (isBn ? 'খুলুন' : 'Open');
@@ -4806,12 +5003,30 @@
         }
 
         // Settings Modal (Left side of Home Header)
+        if (settingsUiLangSelect) {
+          const autoUiCode = detectUiLangFromTimezone();
+          const autoUiName = getUiPack(autoUiCode).name;
+          const aOpt = document.createElement('option');
+          aOpt.value = 'auto';
+          aOpt.textContent = `Auto (${autoUiName})`;
+          settingsUiLangSelect.appendChild(aOpt);
+          Object.keys(UI_I18N).forEach((code) => {
+            const o = document.createElement('option');
+            o.value = code;
+            o.textContent = UI_I18N[code].name;
+            settingsUiLangSelect.appendChild(o);
+          });
+          settingsUiLangSelect.value = readStore('la_pdf_lang', 'auto') || 'auto';
+          settingsUiLangSelect.addEventListener('change', () => {
+            applyLang(settingsUiLangSelect.value);
+          });
+        }
+
         function syncSettingsModalUI() {
           setThemeLight.classList.toggle('active', state.theme === 'light');
           setThemeSepia.classList.toggle('active', state.theme === 'sepia');
           setThemeDark.classList.toggle('active', state.theme === 'dark');
-          setLangEn.classList.toggle('active', state.lang === 'en');
-          setLangBn.classList.toggle('active', state.lang === 'bn');
+          if (settingsUiLangSelect) settingsUiLangSelect.value = readStore('la_pdf_lang', 'auto') || 'auto';
           settingsRoomBtn.classList.toggle('hidden', !canManageAccess());
         }
 
@@ -4850,8 +5065,7 @@
         if (setThemeLight) setThemeLight.addEventListener('click', () => { applyTheme('light'); syncSettingsModalUI(); });
         if (setThemeSepia) setThemeSepia.addEventListener('click', () => { applyTheme('sepia'); syncSettingsModalUI(); });
         if (setThemeDark) setThemeDark.addEventListener('click', () => { applyTheme('dark'); syncSettingsModalUI(); });
-        if (setLangEn) setLangEn.addEventListener('click', () => { applyLang('en'); syncSettingsModalUI(); });
-        if (setLangBn) setLangBn.addEventListener('click', () => { applyLang('bn'); syncSettingsModalUI(); });
+
         if (previewPrayerBtn) {
           previewPrayerBtn.addEventListener('click', () => {
             closeSettingsModal();
