@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://d1.islamhouse.com" crossorigin />
   <link rel="dns-prefetch" href="https://api3.islamhouse.com" />
   <link rel="dns-prefetch" href="https://d1.islamhouse.com" />
+  <link rel="preconnect" href="https://docs.google.com" crossorigin />
+  <link rel="dns-prefetch" href="https://docs.google.com" />
   <style>
     :root {
       --bg-app: #f3f5f8;
@@ -1347,6 +1349,55 @@
       opacity: 1;
     }
 
+    .book-thumb.thumb-loading::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 3px;
+      z-index: 5;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.85) 50%, transparent 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1s linear infinite;
+    }
+
+    body.downloads-disabled .remote-open-bar {
+      display: none !important;
+    }
+
+    .remote-open-bar {
+      width: 100%;
+      max-width: 960px;
+      margin-bottom: 8px;
+      padding: 7px 12px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .remote-open-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: filter 0.14s ease, transform 0.1s ease;
+    }
+
+    .remote-open-link:hover { filter: brightness(1.08); }
+    .remote-open-link:active { transform: scale(0.96); }
+
     a.glass-btn, a.mob-menu-btn, a.book-dl-btn {
       text-decoration: none;
     }
@@ -1795,9 +1846,9 @@
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               <span id="uploadBtnLabel">Add PDF</span>
             </button>
-            <a id="downloadPdfBtn" class="glass-btn hide-mini mobile-collapse reader-only" href="./learn-arabic.pdf" download="Learn-Arabic.pdf" title="Download PDF">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span id="downloadBtnLabel">PDF</span>
+            <a id="downloadPdfBtn" class="glass-btn hide-mini mobile-collapse reader-only" href="./learn-arabic.pdf" target="_blank" rel="noopener noreferrer" title="Open / Download PDF in New Tab">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <span id="downloadBtnLabel">Open PDF</span>
             </a>
             <button id="discardPdfBtn" class="glass-btn danger-btn hide-mini mobile-collapse hidden" title="Discard uploaded PDF">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -1967,9 +2018,9 @@
         </button>
       </div>
 
-      <a id="mobDownloadBtn" class="mob-menu-btn reader-only" href="./learn-arabic.pdf" download="Learn-Arabic.pdf">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span id="mobDownloadLabel">Download PDF</span>
+      <a id="mobDownloadBtn" class="mob-menu-btn reader-only" href="./learn-arabic.pdf" target="_blank" rel="noopener noreferrer">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        <span id="mobDownloadLabel">Open / Download PDF</span>
       </a>
 
       <button id="mobUploadBtn" class="mob-menu-btn accent" type="button">
@@ -2682,8 +2733,8 @@
         optEveryoneDesc.textContent = isBn
           ? 'রুমের সবাই স্বাধীনভাবে স্ক্রল, জুম এবং পিডিএফ যোগ বা বাদ দিতে পারবেন।'
           : 'Everyone in the room can freely scroll, zoom, and add or discard PDFs.';
-        if (downloadBtnLabel) downloadBtnLabel.textContent = isBn ? 'ডাউনলোড' : 'PDF';
-        if (mobDownloadLabel) mobDownloadLabel.textContent = isBn ? 'পিডিএফ ডাউনলোড' : 'Download PDF';
+        if (downloadBtnLabel) downloadBtnLabel.textContent = isBn ? 'নতুন ট্যাবে PDF' : 'Open PDF';
+        if (mobDownloadLabel) mobDownloadLabel.textContent = isBn ? 'নতুন ট্যাবে পিডিএফ খুলুন' : 'Open / Download PDF';
         if (dlToggleTitle) dlToggleTitle.textContent = isBn ? 'পিডিএফ ডাউনলোড অনুমতি' : 'Allow PDF Download';
         if (dlToggleDesc) dlToggleDesc.textContent = isBn
           ? 'সবাই পিডিএফ ডাউনলোড করতে পারবে (বন্ধ করলে লুকিয়ে যাবে)।'
@@ -3952,6 +4003,16 @@
         iframe.addEventListener('load', () => overlay.classList.add('done'));
         setTimeout(() => overlay.classList.add('done'), 4500);
 
+        const openBar = document.createElement('div');
+        openBar.className = 'remote-open-bar liquid-glass';
+        openBar.innerHTML = `
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;">${safeTitle}</span>
+          <a class="remote-open-link" href="${pdfUrl}" target="_blank" rel="noopener noreferrer">
+            <span>${state.lang === 'bn' ? 'নতুন ট্যাবে খুলুন / ডাউনলোড' : 'Open / Download PDF'}</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>`;
+        pagesContainer.appendChild(openBar);
+
         wrap.appendChild(overlay);
         wrap.appendChild(iframe);
         pagesContainer.appendChild(wrap);
@@ -4036,14 +4097,9 @@
 
         targets.forEach((el) => {
           el.setAttribute('href', href);
-          el.setAttribute('download', filename);
-          if (isRemote) {
-            el.setAttribute('target', '_blank');
-            el.setAttribute('rel', 'noopener noreferrer');
-          } else {
-            el.removeAttribute('target');
-            el.setAttribute('rel', 'noopener');
-          }
+          el.removeAttribute('download');
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
         });
       }
 
@@ -4051,11 +4107,8 @@
         const safeName = sanitizeDownloadName(filename);
         const a = document.createElement('a');
         a.href = url;
-        a.download = safeName;
-        if (!sameOrigin) {
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-        }
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -4108,10 +4161,10 @@
       // REAL PDF PAGE-1 THUMBNAIL ENGINE (PDF.js Range + PDF View Fallback)
       // ================================================================
       const pdfThumbCache = new Map();
-      const corsBlockedHosts = new Set();
+      const corsBlockedHosts = new Set(['d1.islamhouse.com', 'islamhouse.com', 'www.islamhouse.com']);
       const pdfThumbQueue = [];
       let activeThumbWorkers = 0;
-      const MAX_THUMB_WORKERS = 2;
+      const MAX_THUMB_WORKERS = 6;
       let thumbObserver = null;
 
       function mountThumbImage(thumbEl, dataUrl, altText) {
@@ -4131,18 +4184,22 @@
 
       function mountPdfViewThumb(thumbEl, pdfUrl, titleText) {
         if (!thumbEl || !thumbEl.isConnected || thumbEl.querySelector('.pdf-thumb-frame')) return;
+        thumbEl.classList.add('thumb-loading');
         const iframe = document.createElement('iframe');
         iframe.className = 'pdf-thumb-frame';
         iframe.src = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(pdfUrl)}`;
         iframe.title = titleText || 'PDF Preview';
-        iframe.setAttribute('loading', 'lazy');
+        iframe.setAttribute('loading', 'eager');
         iframe.setAttribute('tabindex', '-1');
         iframe.setAttribute('aria-hidden', 'true');
-        iframe.addEventListener('load', () => {
+        const finish = () => {
+          thumbEl.classList.remove('thumb-loading');
           iframe.classList.add('loaded');
           const cornerPill = thumbEl.querySelector('.book-pill-corner');
           if (cornerPill) cornerPill.classList.remove('hidden');
-        });
+        };
+        iframe.addEventListener('load', finish, { once: true });
+        setTimeout(() => thumbEl.classList.remove('thumb-loading'), 5500);
         thumbEl.appendChild(iframe);
       }
 
@@ -4194,9 +4251,9 @@
           }
         }
 
-        // Seamless PDF View fallback when remote server blocks CORS
+        // Instant PDF View thumbnail when remote server blocks CORS
         mountPdfViewThumb(thumbEl, pdfUrl, titleText);
-        await new Promise((r) => setTimeout(r, 260));
+        await new Promise((r) => setTimeout(r, 60));
       }
 
       function pumpThumbQueue() {
@@ -4225,7 +4282,7 @@
             pdfThumbQueue.push({ thumbEl: el, pdfUrl, titleText });
             pumpThumbQueue();
           });
-        }, { root: libraryView, rootMargin: '140px 0px' });
+        }, { root: libraryView, rootMargin: '480px 0px' });
       }
 
       function schedulePdfThumb(thumbEl, pdfUrl, titleText) {
@@ -4260,8 +4317,8 @@
             <div class="book-meta">${isBn ? 'আরবী পড়া শিক্ষার গাইড' : 'Step-by-step Arabic Reader'}</div>
             <div class="book-actions">
               <button class="book-read-btn" type="button">${isBn ? 'পড়ুন' : 'Read Book'}</button>
-              <a class="book-dl-btn" href="${EXTERNAL_PDF_URL}" download="Learn-Arabic.pdf" title="${isBn ? 'পিডিএফ ডাউনলোড' : 'Download PDF'}" aria-label="Download Learn Arabic PDF">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <a class="book-dl-btn" href="${EXTERNAL_PDF_URL}" target="_blank" rel="noopener noreferrer" title="${isBn ? 'নতুন ট্যাবে খুলুন / ডাউনলোড' : 'Open / Download PDF in New Tab'}" aria-label="Open Learn Arabic PDF in New Tab">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
               </a>
             </div>
           </div>`;
@@ -4270,12 +4327,15 @@
         if (dlBtn) {
           dlBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (state.pdfBytes || EMBEDDED_PDF_B64) {
-              e.preventDefault();
-              downloadDefaultLearnArabic();
-            } else {
-              showToast(isBn ? 'ডাউনলোড শুরু হয়েছে: Learn-Arabic.pdf' : 'Downloading Learn-Arabic.pdf');
+            if (EMBEDDED_PDF_B64 && !EXTERNAL_PDF_URL.startsWith('http')) {
+              try {
+                const bytes = state.pdfBytes || base64ToBytes(EMBEDDED_PDF_B64);
+                state.pdfBytes = bytes;
+                const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+                dlBtn.setAttribute('href', url);
+              } catch (_) {}
             }
+            showToast(isBn ? 'নতুন ট্যাবে পিডিএফ খোলা হচ্ছে...' : 'Opening PDF in new tab...');
           });
         }
         return card;
@@ -4320,8 +4380,8 @@
             <div class="book-meta">${safeAuthor}</div>
             <div class="book-actions">
               <button class="book-read-btn" type="button">${isBn ? 'পড়ুন' : 'Read Book'}</button>
-              <a class="book-dl-btn" ${pdfUrl ? `href="${pdfUrl}" target="_blank" rel="noopener noreferrer" download="${safeFileName}"` : 'href="#"'} title="${isBn ? 'পিডিএফ ডাউনলোড' : 'Download PDF'}" aria-label="Download PDF">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <a class="book-dl-btn" ${pdfUrl ? `href="${pdfUrl}" target="_blank" rel="noopener noreferrer"` : 'href="#"'} title="${isBn ? 'নতুন ট্যাবে খুলুন / ডাউনলোড' : 'Open / Download PDF in New Tab'}" aria-label="Open PDF in New Tab">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
               </a>
             </div>
           </div>`;
@@ -4363,7 +4423,7 @@
               e.preventDefault();
               downloadIslamHouseBook(book);
             } else {
-              showToast(isBn ? `ডাউনলোড খোলা হয়েছে: ${safeFileName}` : `Opening PDF download...`);
+              showToast(isBn ? 'নতুন ট্যাবে পিডিএফ খোলা হচ্ছে...' : 'Opening PDF in new tab...');
             }
           });
         }
