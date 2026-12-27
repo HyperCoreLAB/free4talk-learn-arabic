@@ -2820,6 +2820,108 @@
       }
     }
 
+
+    /* Strict Real-Time View-Only Screen Lock (Viewers cannot scroll/move screen; only Host controls) */
+    body.viewer-locked #libraryView,
+    body.viewer-locked #mainScroll {
+      overflow: hidden !important;
+      touch-action: none !important;
+      overscroll-behavior: none !important;
+    }
+    body.viewer-locked .iframe-loader-wrap iframe {
+      pointer-events: none !important;
+    }
+    body.viewer-locked #libTabs,
+    body.viewer-locked #libFloatingDock,
+    body.viewer-locked #backToLibraryBtn,
+    body.viewer-locked #immersiveBackBtn,
+    body.viewer-locked .pdf-engine-bar .pdf-reload-btn,
+    body.viewer-locked .pdf-engine-bar .pdf-switch-btn {
+      pointer-events: none !important;
+      opacity: 0.55;
+    }
+    body.viewer-locked #bookGrid {
+      pointer-events: none !important;
+    }
+
+    #viewerLockShield {
+      display: none;
+      position: fixed;
+      inset: 44px 0 0 0;
+      z-index: 28;
+      background: transparent;
+      touch-action: none;
+      cursor: default;
+    }
+    body.viewer-locked #viewerLockShield {
+      display: block;
+    }
+
+    #viewerLivePill {
+      display: none;
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      z-index: 55;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 12px 0 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px) saturate(170%);
+      -webkit-backdrop-filter: blur(10px) saturate(170%);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    [data-theme="dark"] #viewerLivePill {
+      background: rgba(28, 28, 32, 0.92);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+    }
+    body.viewer-locked #viewerLivePill {
+      display: inline-flex;
+    }
+    body.viewer-locked #libFloatingDock {
+      display: none !important;
+    }
+
+    /* Native iOS Switch Toggle inside Settings for 1-tap View-Only Lock */
+    .ios-switch {
+      position: relative;
+      width: 42px;
+      height: 25px;
+      border-radius: 9999px;
+      background: rgba(120, 120, 128, 0.28);
+      transition: background 0.16s ease;
+      flex-shrink: 0;
+    }
+    .ios-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+      transition: transform 0.16s ease;
+    }
+    .ios-switch.on {
+      background: #34c759;
+    }
+    .ios-switch.on::after {
+      transform: translate3d(17px, 0, 0);
+    }
+
   </style>
 </head>
 <body class="view-library">
@@ -2932,6 +3034,8 @@
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         <span id="immersiveRestoreLabel">Show Bar</span>
       </button>
+      <div id="viewerLockShield" aria-hidden="true"></div>
+      <div id="viewerLivePill" role="status" aria-live="polite"></div>
 
       <!-- Book Library View (1st PDF Cover Thumbnail + IslamHouse API v3 Books) -->
       <section id="libraryView" class="library-only" aria-label="Book Library">
@@ -3132,6 +3236,14 @@
             </span>
             <span id="settingsAddPdfTitle" class="ios-set-row-title">Add PDF</span>
             <svg class="ios-set-row-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <button id="settingsViewOnlyToggleRow" class="ios-set-row" type="button" role="switch" aria-checked="true">
+            <span class="ios-set-badge indigo">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            </span>
+            <span id="settingsViewOnlyTitle" class="ios-set-row-title">View Only (Lock Screen)</span>
+            <span id="settingsViewOnlySwitch" class="ios-switch on" aria-hidden="true"></span>
           </button>
 
           <button id="settingsRoomBtn" class="ios-set-row" type="button">
@@ -4109,7 +4221,15 @@
           : (isBn ? 'নিয়ন্ত্রণ: সবাই' : 'Access: Everyone');
 
         libUploadBtn.classList.toggle('hidden', locked);
-
+        document.body.classList.toggle('viewer-locked', locked);
+        const livePill = document.getElementById('viewerLivePill');
+        if (livePill && locked) {
+          livePill.innerHTML = `${
+            hostInfo.avatar
+              ? `<img class="toast-avatar" style="width:20px;height:20px;" src="${hostInfo.avatar}" alt="${safeHostName}" referrerpolicy="no-referrer" />`
+              : `<span class="toast-avatar-fallback" style="width:20px;height:20px;font-size:10px;">${safeHostName.charAt(0) || 'H'}</span>`
+          }<span>${isBn ? `ভিউ অনলি • শুধু ${safeHostName} স্ক্রিন সরাতে পারবেন` : `View Only • Following ${safeHostName}`}</span>`;
+        }
 
         updateRoomBadge();
       }
@@ -4987,20 +5107,24 @@
           });
         }
         if (f4t.inRoom && f4t.isHost && state.accessMode === 'host_only' && !f4t.applyingRemoteScroll) {
-          const now = Date.now();
-          if (now - f4t.lastScrollSent >= 33) {
-            f4t.lastScrollSent = now;
+          const now = performance.now();
+          const sendRatio = (proto) => {
             const recipients = getViewerIds();
-            if (recipients.length) {
-              const maxScroll = Math.max(1, mainScroll.scrollHeight - mainScroll.clientHeight);
-              postToParent({
-                cmd: 'MESSAGE',
-                protocol: 'TCP',
-                to: recipients.join('|'),
-                data: { type: 'SCROLL_SYNC', ratio: mainScroll.scrollTop / maxScroll }
-              });
-            }
+            if (!recipients.length) return;
+            const maxScroll = Math.max(1, mainScroll.scrollHeight - mainScroll.clientHeight);
+            postToParent({
+              cmd: 'MESSAGE',
+              protocol: proto,
+              to: recipients.join('|'),
+              data: { type: 'SCROLL_SYNC', ratio: mainScroll.scrollTop / maxScroll }
+            });
+          };
+          if (now - f4t.lastScrollSent >= 16) {
+            f4t.lastScrollSent = now;
+            sendRatio('UDP');
           }
+          clearTimeout(f4t._readerScrollSettle);
+          f4t._readerScrollSettle = setTimeout(() => sendRatio('TCP'), 75);
         }
       }, { passive: true });
 
@@ -5360,7 +5484,37 @@
               f4t.applyingRemoteScroll = true;
               const maxScroll = Math.max(0, mainScroll.scrollHeight - mainScroll.clientHeight);
               mainScroll.scrollTop = Math.round(Math.max(0, Math.min(1, data.ratio)) * maxScroll);
-              setTimeout(() => { f4t.applyingRemoteScroll = false; }, 60);
+              setTimeout(() => { f4t.applyingRemoteScroll = false; }, 32);
+            } else if (data.type === 'LIB_SCROLL_SYNC' && typeof data.ratio === 'number') {
+              if (state.accessMode !== 'host_only') break;
+              if (state.view !== 'library' && typeof enterLibraryView === 'function') enterLibraryView(true);
+              f4t.applyingRemoteScroll = true;
+              const maxLib = Math.max(0, libraryView.scrollHeight - libraryView.clientHeight);
+              libraryView.scrollTop = Math.round(Math.max(0, Math.min(1, data.ratio)) * maxLib);
+              setTimeout(() => { f4t.applyingRemoteScroll = false; }, 32);
+            } else if (data.type === 'LIB_STATE_SYNC') {
+              if (state.accessMode !== 'host_only') break;
+              if (typeof enterLibraryView === 'function' && state.view !== 'library') enterLibraryView(true);
+              const wantType = data.libType || libState.type;
+              const wantLang = data.libLang || libState.lang;
+              if (libTabs && wantType !== libState.type) {
+                libTabs.querySelectorAll('.lib-tab').forEach((tab) => {
+                  const on = tab.dataset.type === wantType;
+                  tab.classList.toggle('active', on);
+                  tab.setAttribute('aria-selected', on ? 'true' : 'false');
+                });
+              }
+              if (libLangSelect && wantLang !== libState.lang) {
+                libLangSelect.value = wantLang;
+                if (typeof window.syncIosLangPickerUI === 'function') window.syncIosLangPickerUI(wantLang);
+              }
+              if (wantType !== libState.type || wantLang !== libState.lang) {
+                fetchIslamHouseBooks(wantLang, 1, false, wantType);
+              }
+              if (typeof data.ratio === 'number') {
+                const maxLib = Math.max(0, libraryView.scrollHeight - libraryView.clientHeight);
+                libraryView.scrollTop = Math.round(Math.max(0, Math.min(1, data.ratio)) * maxLib);
+              }
             }
             break;
           }
@@ -5410,6 +5564,24 @@
           enterLibraryView();
         });
       }
+      const viewerLockShield = document.getElementById('viewerLockShield');
+      if (viewerLockShield) {
+        let lastLockToast = 0;
+        const blockViewerMove = (e) => {
+          if (!isViewerLocked()) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const now = Date.now();
+          if (now - lastLockToast > 1800) {
+            lastLockToast = now;
+            showHostOnlyToast(state.lang === 'bn' ? 'শুধু হোস্ট স্ক্রিন নিয়ন্ত্রণ করতে পারবেন' : 'only the Host can move the screen');
+          }
+        };
+        viewerLockShield.addEventListener('wheel', blockViewerMove, { passive: false });
+        viewerLockShield.addEventListener('touchmove', blockViewerMove, { passive: false });
+        viewerLockShield.addEventListener('click', blockViewerMove);
+      }
+
       const immersiveRestoreBtn = document.getElementById('immersiveRestoreBtn');
       if (immersiveRestoreBtn) {
         immersiveRestoreBtn.addEventListener('click', () => {
@@ -5429,9 +5601,28 @@
         }, { passive: true });
       }
 
-      function enterLibraryView() {
+      function broadcastLibraryState() {
+        if (!f4t.inRoom || !f4t.isHost || state.accessMode !== 'host_only') return;
+        const recipients = getViewerIds();
+        if (!recipients.length) return;
+        const maxLib = Math.max(1, libraryView.scrollHeight - libraryView.clientHeight);
+        postToParent({
+          cmd: 'MESSAGE',
+          protocol: 'TCP',
+          to: recipients.join('|'),
+          data: {
+            type: 'LIB_STATE_SYNC',
+            libType: libState.type,
+            libLang: libState.lang,
+            ratio: libraryView.scrollTop / maxLib
+          }
+        });
+      }
+
+      function enterLibraryView(fromSync) {
         state.view = 'library';
         document.body.classList.remove('native-embed-active', 'pdf-immersive');
+        if (!fromSync) broadcastLibraryState();
         if (mainScroll) mainScroll.classList.remove('native-pdf-mode');
         document.body.classList.remove('view-reader');
         document.body.classList.add('view-library');
@@ -6245,6 +6436,7 @@
             });
             libraryView.scrollTop = 0;
             fetchIslamHouseBooks(libState.lang, 1, false, chosenType);
+            broadcastLibraryState();
           });
         }
 
@@ -6365,6 +6557,16 @@
               ? (isBn ? 'সবাই' : 'Everyone')
               : (isBn ? 'শুধু হোস্ট' : 'Host Only');
           }
+          const viewOnlyRow = document.getElementById('settingsViewOnlyToggleRow');
+          const viewOnlySwitch = document.getElementById('settingsViewOnlySwitch');
+          const viewOnlyTitle = document.getElementById('settingsViewOnlyTitle');
+          if (viewOnlyRow) {
+            viewOnlyRow.classList.toggle('hidden', !canManageAccess());
+            const isLockedMode = state.accessMode === 'host_only';
+            viewOnlyRow.setAttribute('aria-checked', isLockedMode ? 'true' : 'false');
+            if (viewOnlySwitch) viewOnlySwitch.classList.toggle('on', isLockedMode);
+            if (viewOnlyTitle) viewOnlyTitle.textContent = isBn ? 'ভিউ অনলি (স্ক্রিন লক)' : 'View Only (Lock Screen)';
+          }
           if (settingsRoomBtn) settingsRoomBtn.classList.toggle('hidden', !canManageAccess());
           if (settingsAddPdfBtn) settingsAddPdfBtn.classList.toggle('hidden', !canControlApp());
         }
@@ -6424,6 +6626,15 @@
             prayerModal.classList.add('open');
           });
         }
+        const settingsViewOnlyToggleRow = document.getElementById('settingsViewOnlyToggleRow');
+        if (settingsViewOnlyToggleRow) {
+          settingsViewOnlyToggleRow.addEventListener('click', () => {
+            if (!canManageAccess()) return;
+            const nextMode = state.accessMode === 'host_only' ? 'everyone' : 'host_only';
+            setAccessMode(nextMode, true);
+            syncSettingsModalUI();
+          });
+        }
         if (settingsRoomBtn) {
           settingsRoomBtn.addEventListener('click', () => {
             closeSettingsModal();
@@ -6476,6 +6687,26 @@
               if (libFloatingDock) libFloatingDock.classList.remove('dock-compact');
             }
             lastLibScrollY = curY;
+            if (f4t.inRoom && f4t.isHost && state.accessMode === 'host_only' && !f4t.applyingRemoteScroll) {
+              const now = performance.now();
+              const sendLibRatio = (proto) => {
+                const recipients = getViewerIds();
+                if (!recipients.length) return;
+                const maxLib = Math.max(1, libraryView.scrollHeight - libraryView.clientHeight);
+                postToParent({
+                  cmd: 'MESSAGE',
+                  protocol: proto,
+                  to: recipients.join('|'),
+                  data: { type: 'LIB_SCROLL_SYNC', ratio: curY / maxLib }
+                });
+              };
+              if (!f4t.lastLibScrollSent || now - f4t.lastLibScrollSent >= 16) {
+                f4t.lastLibScrollSent = now;
+                sendLibRatio('UDP');
+              }
+              clearTimeout(f4t._libScrollSettle);
+              f4t._libScrollSettle = setTimeout(() => sendLibRatio('TCP'), 75);
+            }
           });
         }, { passive: true });
 
