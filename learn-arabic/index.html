@@ -1348,7 +1348,7 @@
 
     .lib-container {
       max-width: 1060px;
-      padding-top: 46px;
+      padding-top: 50px;
       margin: 0 auto;
     }
 
@@ -1713,8 +1713,12 @@
       border-color: rgba(255, 255, 255, 0.14);
       box-shadow: 0 6px 22px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
-    .lib-tabs.tabs-top {
-      top: 8px;
+    /* Automatic Up/Down Stack Sync: whenever #topBarWrap is visible, #libTabs shifts down below it; when hidden, glides to top:8px */
+    #topBarWrap:not(.bar-hidden) ~ #libraryView .lib-tabs {
+      top: 48px !important;
+    }
+    #topBarWrap.bar-hidden ~ #libraryView .lib-tabs {
+      top: 8px !important;
     }
     .lib-tabs::-webkit-scrollbar { display: none; }
 
