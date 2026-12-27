@@ -5109,13 +5109,13 @@
         if (f4t.inRoom && f4t.isHost && state.accessMode === 'host_only' && !f4t.applyingRemoteScroll) {
           const now = performance.now();
           const sendRatio = (proto) => {
-            const recipients = getViewerIds();
-            if (!recipients.length) return;
+            const toStr = f4t._cachedViewerTo || getViewerIds().join('|');
+            if (!toStr) return;
             const maxScroll = Math.max(1, mainScroll.scrollHeight - mainScroll.clientHeight);
             postToParent({
               cmd: 'MESSAGE',
               protocol: proto,
-              to: recipients.join('|'),
+              to: toStr,
               data: { type: 'SCROLL_SYNC', ratio: mainScroll.scrollTop / maxScroll }
             });
           };
@@ -5332,22 +5332,29 @@
 
       function broadcastState() {
         if (!f4t.inRoom || !f4t.isHost) return;
-        const recipients = getViewerIds();
-        if (!recipients.length) return;
+        const toStr = f4t._cachedViewerTo || getViewerIds().join('|');
+        if (!toStr) return;
         const maxScroll = Math.max(1, mainScroll.scrollHeight - mainScroll.clientHeight);
+        const maxLib = Math.max(1, libraryView.scrollHeight - libraryView.clientHeight);
         postToParent({
           cmd: 'MESSAGE',
           protocol: 'TCP',
-          to: recipients.join('|'),
+          to: toStr,
           data: {
             type: 'SYNC_STATE',
+            view: state.view,
+            immersive: document.body.classList.contains('pdf-immersive'),
             accessMode: state.accessMode,
             allowDownload: state.allowDownload,
             hostName: extractUserName(f4t.me),
             hostAvatar: extractUserAvatar(f4t.me),
             page: state.page,
             zoom: state.zoom,
-            ratio: mainScroll.scrollTop / maxScroll
+            ratio: mainScroll.scrollTop / maxScroll,
+            libType: libState ? libState.type : 'books',
+            libLang: libState ? libState.lang : 'en',
+            libSearch: libState ? (libState.search || '') : '',
+            libRatio: libraryView.scrollTop / maxLib
           }
         });
       }
@@ -5367,6 +5374,7 @@
             break;
           case 'PARTICIPANT_LIST':
             f4t.participants = Array.isArray(msg.data) ? msg.data : (Array.isArray(msg.participants) ? msg.participants : []);
+            f4t._cachedViewerTo = getViewerIds().join('|');
             applyPermissionsUI();
             if (f4t.isHost) {
               broadcastState();
@@ -5467,36 +5475,100 @@
                 setAccessMode(data.accessMode, false);
               }
               if (state.accessMode !== 'host_only') break;
+              if (data.view === 'library') {
+                if (typeof enterLibraryView === 'function' && state.view !== 'library') enterLibraryView(true);
+                const wantType = data.libType || libState.type;
+                const wantLang = data.libLang || libState.lang;
+                if (typeof data.libSearch === 'string' && data.libSearch !== libState.search) {
+                  libState.search = data.libSearch;
+                  if (libSearchInput) libSearchInput.value = data.libSearch;
+                  renderBookGrid();
+                }
+                if (libTabs && wantType !== libState.type) {
+                  libTabs.querySelectorAll('.lib-tab').forEach((tab) => {
+                    const on = tab.dataset.type === wantType;
+                    tab.classList.toggle('active', on);
+                    tab.setAttribute('aria-selected', on ? 'true' : 'false');
+                  });
+                }
+                if (libLangSelect && wantLang !== libState.lang) {
+                  libLangSelect.value = wantLang;
+                  if (typeof window.syncIosLangPickerUI === 'function') window.syncIosLangPickerUI(wantLang);
+                }
+                if (wantType !== libState.type || wantLang !== libState.lang) {
+                  fetchIslamHouseBooks(wantLang, 1, false, wantType);
+                }
+                if (typeof data.libRatio === 'number') {
+                  f4t._pendingLibRatio = data.libRatio;
+                  if (!f4t._rafLibScroll) {
+                    f4t._rafLibScroll = requestAnimationFrame(() => {
+                      f4t._rafLibScroll = 0;
+                      f4t.applyingRemoteScroll = true;
+                      const maxLib = Math.max(0, libraryView.scrollHeight - libraryView.clientHeight);
+                      libraryView.scrollTop = Math.round(Math.max(0, Math.min(1, f4t._pendingLibRatio)) * maxLib);
+                      f4t.applyingRemoteScroll = false;
+                    });
+                  }
+                }
+                break;
+              }
+              if (typeof data.immersive === 'boolean') {
+                document.body.classList.toggle('pdf-immersive', data.immersive);
+                topBarWrap.classList.toggle('bar-hidden', data.immersive);
+              }
               if (typeof data.zoom === 'number' && data.zoom !== state.zoom) {
                 state.zoom = Math.max(60, Math.min(200, data.zoom));
                 resizeSlotsPreserveScroll();
               }
               if (typeof data.ratio === 'number') {
-                f4t.applyingRemoteScroll = true;
-                const maxScroll = Math.max(0, mainScroll.scrollHeight - mainScroll.clientHeight);
-                mainScroll.scrollTop = Math.round(Math.max(0, Math.min(1, data.ratio)) * maxScroll);
-                setTimeout(() => { f4t.applyingRemoteScroll = false; }, 60);
+                f4t._pendingReaderRatio = data.ratio;
+                if (!f4t._rafReaderScroll) {
+                  f4t._rafReaderScroll = requestAnimationFrame(() => {
+                    f4t._rafReaderScroll = 0;
+                    f4t.applyingRemoteScroll = true;
+                    const maxScroll = Math.max(0, mainScroll.scrollHeight - mainScroll.clientHeight);
+                    mainScroll.scrollTop = Math.round(Math.max(0, Math.min(1, f4t._pendingReaderRatio)) * maxScroll);
+                    f4t.applyingRemoteScroll = false;
+                  });
+                }
               } else if (typeof data.page === 'number') {
                 scrollToPage(data.page, false);
               }
             } else if (data.type === 'SCROLL_SYNC' && typeof data.ratio === 'number') {
               if (state.accessMode !== 'host_only') break;
-              f4t.applyingRemoteScroll = true;
-              const maxScroll = Math.max(0, mainScroll.scrollHeight - mainScroll.clientHeight);
-              mainScroll.scrollTop = Math.round(Math.max(0, Math.min(1, data.ratio)) * maxScroll);
-              setTimeout(() => { f4t.applyingRemoteScroll = false; }, 32);
+              f4t._pendingReaderRatio = data.ratio;
+              if (!f4t._rafReaderScroll) {
+                f4t._rafReaderScroll = requestAnimationFrame(() => {
+                  f4t._rafReaderScroll = 0;
+                  f4t.applyingRemoteScroll = true;
+                  const maxScroll = Math.max(0, mainScroll.scrollHeight - mainScroll.clientHeight);
+                  mainScroll.scrollTop = Math.round(Math.max(0, Math.min(1, f4t._pendingReaderRatio)) * maxScroll);
+                  f4t.applyingRemoteScroll = false;
+                });
+              }
             } else if (data.type === 'LIB_SCROLL_SYNC' && typeof data.ratio === 'number') {
               if (state.accessMode !== 'host_only') break;
               if (state.view !== 'library' && typeof enterLibraryView === 'function') enterLibraryView(true);
-              f4t.applyingRemoteScroll = true;
-              const maxLib = Math.max(0, libraryView.scrollHeight - libraryView.clientHeight);
-              libraryView.scrollTop = Math.round(Math.max(0, Math.min(1, data.ratio)) * maxLib);
-              setTimeout(() => { f4t.applyingRemoteScroll = false; }, 32);
+              f4t._pendingLibRatio = data.ratio;
+              if (!f4t._rafLibScroll) {
+                f4t._rafLibScroll = requestAnimationFrame(() => {
+                  f4t._rafLibScroll = 0;
+                  f4t.applyingRemoteScroll = true;
+                  const maxLib = Math.max(0, libraryView.scrollHeight - libraryView.clientHeight);
+                  libraryView.scrollTop = Math.round(Math.max(0, Math.min(1, f4t._pendingLibRatio)) * maxLib);
+                  f4t.applyingRemoteScroll = false;
+                });
+              }
             } else if (data.type === 'LIB_STATE_SYNC') {
               if (state.accessMode !== 'host_only') break;
               if (typeof enterLibraryView === 'function' && state.view !== 'library') enterLibraryView(true);
               const wantType = data.libType || libState.type;
               const wantLang = data.libLang || libState.lang;
+              if (typeof data.libSearch === 'string' && data.libSearch !== libState.search) {
+                libState.search = data.libSearch;
+                if (libSearchInput) libSearchInput.value = data.libSearch;
+                renderBookGrid();
+              }
               if (libTabs && wantType !== libState.type) {
                 libTabs.querySelectorAll('.lib-tab').forEach((tab) => {
                   const on = tab.dataset.type === wantType;
@@ -5512,8 +5584,16 @@
                 fetchIslamHouseBooks(wantLang, 1, false, wantType);
               }
               if (typeof data.ratio === 'number') {
-                const maxLib = Math.max(0, libraryView.scrollHeight - libraryView.clientHeight);
-                libraryView.scrollTop = Math.round(Math.max(0, Math.min(1, data.ratio)) * maxLib);
+                f4t._pendingLibRatio = data.ratio;
+                if (!f4t._rafLibScroll) {
+                  f4t._rafLibScroll = requestAnimationFrame(() => {
+                    f4t._rafLibScroll = 0;
+                    f4t.applyingRemoteScroll = true;
+                    const maxLib = Math.max(0, libraryView.scrollHeight - libraryView.clientHeight);
+                    libraryView.scrollTop = Math.round(Math.max(0, Math.min(1, f4t._pendingLibRatio)) * maxLib);
+                    f4t.applyingRemoteScroll = false;
+                  });
+                }
               }
             }
             break;
@@ -5614,6 +5694,7 @@
             type: 'LIB_STATE_SYNC',
             libType: libState.type,
             libLang: libState.lang,
+            libSearch: libState.search || '',
             ratio: libraryView.scrollTop / maxLib
           }
         });
@@ -6406,6 +6487,7 @@
           searchTimer = setTimeout(() => {
             libState.search = libSearchInput.value;
             renderBookGrid();
+            broadcastLibraryState();
           }, 90);
         });
         if (libSearchClearBtn) {
@@ -6690,13 +6772,13 @@
             if (f4t.inRoom && f4t.isHost && state.accessMode === 'host_only' && !f4t.applyingRemoteScroll) {
               const now = performance.now();
               const sendLibRatio = (proto) => {
-                const recipients = getViewerIds();
-                if (!recipients.length) return;
+                const toStr = f4t._cachedViewerTo || getViewerIds().join('|');
+                if (!toStr) return;
                 const maxLib = Math.max(1, libraryView.scrollHeight - libraryView.clientHeight);
                 postToParent({
                   cmd: 'MESSAGE',
                   protocol: proto,
-                  to: recipients.join('|'),
+                  to: toStr,
                   data: { type: 'LIB_SCROLL_SYNC', ratio: curY / maxLib }
                 });
               };
@@ -6746,7 +6828,7 @@
         fetchIslamHouseBooks(startLang, 1, false);
 
         // Network IP Geolocation Auto-Language Sync (detects real country from network/VPN across 3 free HTTPS CORS providers)
-        (async function detectNetworkCountryAndSync() {
+        setTimeout(async function detectNetworkCountryAndSync() {
           const providers = [
             async () => {
               const r = await fetch('https://api.country.is/', { cache: 'no-store' });
@@ -6821,7 +6903,7 @@
             if (typeof updateLocalTimePill === 'function') updateLocalTimePill();
             if (typeof renderPrayerReminder === 'function') renderPrayerReminder(detectLocalPrayerLangCode());
           } catch (_) {}
-        })();
+        }, 150);
       }
 
       // Ensure uploading a custom PDF from Library enters Reader View cleanly
