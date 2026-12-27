@@ -2844,9 +2844,8 @@
       pointer-events: none !important;
     }
 
-    .page-slot img.synced-page-img {
-      position: absolute;
-      inset: 0;
+    .pdf-page-slot img.synced-page-img {
+      display: block;
       width: 100%;
       height: 100%;
       object-fit: contain;
@@ -2857,8 +2856,21 @@
       user-select: none;
       -webkit-user-drag: none;
     }
-    .page-slot img.synced-page-img.ready {
+    .pdf-page-slot img.synced-page-img.ready {
       opacity: 1;
+    }
+    .pdf-page-slot .synced-page-loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      pointer-events: none;
     }
     .pdf-sync-dot {
       display: inline-block;
@@ -6142,6 +6154,7 @@
                 openIslamHousePdf(title, pdfUrl, true, 0);
                 return;
               }
+              if (!state.syncedPdfPage1Ok) return;
               state.syncedPdfEnded = true;
               const finalCount = Math.max(1, slot.pageNum - 1);
               while (slots.length > finalCount) {
@@ -6155,6 +6168,13 @@
             slot.el.appendChild(img);
           };
 
+          // Safety watchdog: if Page 1 doesn't render via Live Sync within 9s, auto-fallback to Google Viewer
+          setTimeout(() => {
+            if (myToken === activeLoadToken && state.syncedPdfUrl === pdfUrl && !state.syncedPdfPage1Ok) {
+              openIslamHousePdf(title, pdfUrl, true, 0);
+            }
+          }, 9000);
+
           const ensureSyncedSlots = (targetCount) => {
             if (myToken !== activeLoadToken || state.syncedPdfEnded) return;
             const capped = Math.min(240, Math.max(1, targetCount));
@@ -6162,14 +6182,18 @@
             let added = 0;
             for (let p = slots.length + 1; p <= capped; p++) {
               const slotEl = document.createElement('div');
-              slotEl.className = 'page-slot';
+              slotEl.className = 'pdf-page-slot';
               slotEl.dataset.page = String(p);
               slotEl.style.width = `${state.slotWidth}px`;
               slotEl.style.height = `${Math.round(state.slotWidth * DEFAULT_PAGE_ASPECT)}px`;
               const spinner = document.createElement('div');
-              spinner.className = 'page-loading';
-              spinner.innerHTML = `<span class="page-num-pill">${p}</span>`;
+              spinner.className = 'synced-page-loader';
+              spinner.innerHTML = `<div class="ios-activity" aria-hidden="true"><svg viewBox="0 0 36 36"><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(0 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(30 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(60 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(90 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(120 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(150 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(180 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(210 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(240 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(270 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(300 18 18)"/><rect x="16.4" y="2.2" width="3.2" height="8.6" rx="1.6" transform="rotate(330 18 18)"/></svg></div><span>${isBn ? 'পৃষ্ঠা ' + p : 'Page ' + p}</span>`;
               slotEl.appendChild(spinner);
+              const tag = document.createElement('span');
+              tag.className = 'page-num-tag';
+              tag.textContent = String(p);
+              slotEl.appendChild(tag);
               const slotObj = { pageNum: p, el: slotEl, spinner, rendered: false, loading: false, aspect: DEFAULT_PAGE_ASPECT };
               slots.push(slotObj);
               frag.appendChild(slotEl);
