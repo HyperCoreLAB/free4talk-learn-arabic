@@ -2897,9 +2897,11 @@
     #viewerLivePill {
       display: none;
       position: fixed;
-      bottom: 12px;
+      bottom: 14px;
       left: 50%;
-      transform: translate3d(-50%, 0, 0);
+      transform: translate3d(-50%, 14px, 0) scale(0.96);
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 55;
       align-items: center;
       gap: 7px;
@@ -2919,6 +2921,10 @@
       white-space: nowrap;
       max-width: calc(100vw - 24px);
       overflow: hidden;
+    }
+    body.viewer-locked #viewerLivePill.pill-visible {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
     }
     #viewerLivePill > span:last-child {
       overflow: hidden;
@@ -4335,6 +4341,13 @@
         libUploadBtn.classList.toggle('hidden', locked);
         document.body.classList.toggle('viewer-locked', locked);
         const livePill = document.getElementById('viewerLivePill');
+        if (livePill && !locked) {
+          livePill.classList.remove('pill-visible');
+          if (f4t.hostVisibleFrac) {
+            f4t.hostVisibleFrac = 0;
+            resizeSlotsPreserveScroll();
+          }
+        }
         if (livePill && locked) {
           const initialChar = (hostInfo.name.charAt(0) || 'H').toUpperCase();
           const pillText = hostInfo.hasRealName
@@ -4608,7 +4621,17 @@
 
       function computeBaseSlotWidth() {
         const availW = Math.max(260, mainScroll.clientWidth - (window.innerWidth <= 640 ? 44 : 68));
-        const baseW = Math.min(820, availW);
+        if (isViewerLocked() && f4t.hostVisibleFrac > 0.15) {
+          const availH = Math.max(200, mainScroll.clientHeight);
+          const pageAspect = (slots[0] && slots[0].aspect) ? slots[0].aspect : DEFAULT_PAGE_ASPECT;
+          const clampedFrac = Math.max(0.25, Math.min(2.2, f4t.hostVisibleFrac));
+          const targetH = availH / clampedFrac;
+          const targetW = Math.round(targetH / pageAspect);
+          state.slotWidth = Math.max(220, Math.min(availW, targetW));
+          state.slotHeight = Math.round(state.slotWidth * pageAspect);
+          return;
+        }
+        const baseW = Math.max(260, Math.min(820, availW));
         state.slotWidth = Math.max(220, Math.round(baseW * (state.zoom / 100)));
         state.slotHeight = Math.round(state.slotWidth * DEFAULT_PAGE_ASPECT);
       }
@@ -5239,7 +5262,7 @@
               cmd: 'MESSAGE',
               protocol: proto,
               to: toStr,
-              data: { type: 'SCROLL_SYNC', page: pos.page, pageOffset: pos.pageOffset, ratio: pos.ratio }
+              data: { type: 'SCROLL_SYNC', page: pos.page, pageOffset: pos.pageOffset, ratio: pos.ratio, hostVisibleFrac: pos.hostVisibleFrac }
             });
           };
           if (now - f4t.lastScrollSent >= 16) {
@@ -5458,14 +5481,16 @@
         const ratio = Math.max(0, Math.min(1, mainScroll.scrollTop / maxScroll));
         let page = state.page || 1;
         let pageOffset = 0;
+        let hostVisibleFrac = 0;
         if (slots.length && !state.nativeEmbedMode) {
           const curSlot = slots[Math.max(0, Math.min(slots.length - 1, page - 1))];
           if (curSlot && curSlot.el) {
             const h = Math.max(1, curSlot.el.offsetHeight);
             pageOffset = Math.max(0, Math.min(1, (mainScroll.scrollTop - curSlot.el.offsetTop) / h));
+            hostVisibleFrac = Math.round((mainScroll.clientHeight / h) * 1000) / 1000;
           }
         }
-        return { page, pageOffset, ratio };
+        return { page, pageOffset, ratio, hostVisibleFrac };
       }
 
       function getSyncItemKey(item) {
@@ -5478,32 +5503,53 @@
 
       function applyRemoteReaderPosition(pos) {
         if (!pos) return;
-        f4t._pendingReaderPos = pos;
-        if (!f4t._rafReaderScroll) {
-          f4t._rafReaderScroll = requestAnimationFrame(() => {
-            f4t._rafReaderScroll = 0;
-            const p = f4t._pendingReaderPos;
-            if (!p) return;
-            if (typeof p.page === 'number' && p.page > slots.length && state.syncedPdfUrl && !state.syncedPdfEnded && typeof window._ensureSyncedPdfSlots === 'function') {
-              window._ensureSyncedPdfSlots(p.page + 6);
-            }
-            f4t.applyingRemoteScroll = true;
-            const slot = (typeof p.page === 'number' && slots.length && !state.nativeEmbedMode)
-              ? slots[Math.max(0, Math.min(slots.length - 1, p.page - 1))]
-              : null;
-            if (slot && slot.el) {
-              const offsetFrac = typeof p.pageOffset === 'number' ? Math.max(0, Math.min(1, p.pageOffset)) : 0;
-              const targetTop = Math.max(0, Math.round(slot.el.offsetTop + offsetFrac * slot.el.offsetHeight));
-              mainScroll.scrollTop = targetTop;
-              state.page = slot.pageNum;
-              if (pageSelect) pageSelect.value = String(slot.pageNum);
-            } else if (typeof p.ratio === 'number') {
-              const maxScroll = Math.max(0, mainScroll.scrollHeight - mainScroll.clientHeight);
-              mainScroll.scrollTop = Math.round(Math.max(0, Math.min(1, p.ratio)) * maxScroll);
-            }
+        if (typeof pos.hostVisibleFrac === 'number' && pos.hostVisibleFrac > 0.15) {
+          if (!f4t.hostVisibleFrac || Math.abs(f4t.hostVisibleFrac - pos.hostVisibleFrac) > 0.03) {
+            f4t.hostVisibleFrac = pos.hostVisibleFrac;
+            if (slots.length && !state.nativeEmbedMode) resizeSlotsPreserveScroll();
+          }
+        }
+        if (typeof pos.page === 'number' && pos.page > slots.length && state.syncedPdfUrl && !state.syncedPdfEnded && typeof window._ensureSyncedPdfSlots === 'function') {
+          window._ensureSyncedPdfSlots(pos.page + 6);
+        }
+        if (typeof pos.page === 'number' && typeof window._preloadSyncedPages === 'function') {
+          window._preloadSyncedPages(pos.page);
+        }
+
+        const slot = (typeof pos.page === 'number' && slots.length && !state.nativeEmbedMode)
+          ? slots[Math.max(0, Math.min(slots.length - 1, pos.page - 1))]
+          : null;
+        let targetTop = mainScroll.scrollTop;
+        if (slot && slot.el) {
+          const offsetFrac = typeof pos.pageOffset === 'number' ? Math.max(0, Math.min(1, pos.pageOffset)) : 0;
+          targetTop = Math.max(0, Math.round(slot.el.offsetTop + offsetFrac * slot.el.offsetHeight));
+          state.page = slot.pageNum;
+          if (pageSelect) pageSelect.value = String(slot.pageNum);
+        } else if (typeof pos.ratio === 'number') {
+          const maxScroll = Math.max(0, mainScroll.scrollHeight - mainScroll.clientHeight);
+          targetTop = Math.round(Math.max(0, Math.min(1, pos.ratio)) * maxScroll);
+        }
+
+        f4t._targetScrollTop = targetTop;
+        const stepSmooth = () => {
+          f4t._rafReaderScroll = 0;
+          const target = f4t._targetScrollTop;
+          const cur = mainScroll.scrollTop;
+          const diff = target - cur;
+          f4t.applyingRemoteScroll = true;
+          if (Math.abs(diff) <= 1.5 || Math.abs(diff) > mainScroll.clientHeight * 1.35) {
+            mainScroll.scrollTop = target;
             updateThumbFromScroll();
             f4t.applyingRemoteScroll = false;
-          });
+            return;
+          }
+          mainScroll.scrollTop = cur + diff * 0.38;
+          updateThumbFromScroll();
+          f4t.applyingRemoteScroll = false;
+          f4t._rafReaderScroll = requestAnimationFrame(stepSmooth);
+        };
+        if (!f4t._rafReaderScroll) {
+          f4t._rafReaderScroll = requestAnimationFrame(stepSmooth);
         }
       }
 
@@ -5541,6 +5587,7 @@
             activeSyncItem: state.activeSyncItem || (state.view === 'reader' && !state.isCustomPdf ? { bookType: 'default' } : null),
             page: pos.page,
             pageOffset: pos.pageOffset,
+            hostVisibleFrac: pos.hostVisibleFrac,
             zoom: state.zoom,
             ratio: pos.ratio,
             libType: libState ? libState.type : 'books',
@@ -5747,6 +5794,7 @@
                 f4t._pendingSyncAfterOpen = {
                   page: data.page,
                   pageOffset: data.pageOffset,
+                  hostVisibleFrac: data.hostVisibleFrac,
                   ratio: data.ratio,
                   zoom: data.zoom,
                   immersive: data.immersive
@@ -5771,11 +5819,11 @@
                 resizeSlotsPreserveScroll();
               }
               if (typeof data.page === 'number' || typeof data.ratio === 'number') {
-                applyRemoteReaderPosition({ page: data.page, pageOffset: data.pageOffset, ratio: data.ratio });
+                applyRemoteReaderPosition({ page: data.page, pageOffset: data.pageOffset, hostVisibleFrac: data.hostVisibleFrac, ratio: data.ratio });
               }
             } else if (data.type === 'SCROLL_SYNC' && (typeof data.ratio === 'number' || typeof data.page === 'number')) {
               if (state.accessMode !== 'host_only') break;
-              applyRemoteReaderPosition({ page: data.page, pageOffset: data.pageOffset, ratio: data.ratio });
+              applyRemoteReaderPosition({ page: data.page, pageOffset: data.pageOffset, hostVisibleFrac: data.hostVisibleFrac, ratio: data.ratio });
             } else if (data.type === 'LIB_SCROLL_SYNC' && typeof data.ratio === 'number') {
               if (state.accessMode !== 'host_only') break;
               if (state.view !== 'library' && typeof enterLibraryView === 'function') enterLibraryView(true);
@@ -5874,21 +5922,29 @@
           enterLibraryView();
         });
       }
+      let viewerPillHideTimer = null;
+      function flashViewerLockPill() {
+        const livePill = document.getElementById('viewerLivePill');
+        if (!livePill || !isViewerLocked()) return;
+        livePill.classList.add('pill-visible');
+        clearTimeout(viewerPillHideTimer);
+        viewerPillHideTimer = setTimeout(() => {
+          livePill.classList.remove('pill-visible');
+        }, 1800);
+      }
+
       const viewerLockShield = document.getElementById('viewerLockShield');
       if (viewerLockShield) {
-        let lastLockToast = 0;
         const blockViewerMove = (e) => {
           if (!isViewerLocked()) return;
-          e.preventDefault();
+          if (e.cancelable) e.preventDefault();
           e.stopPropagation();
-          const now = Date.now();
-          if (now - lastLockToast > 1800) {
-            lastLockToast = now;
-            showHostOnlyToast(state.lang === 'bn' ? 'শুধু হোস্ট স্ক্রিন নিয়ন্ত্রণ করতে পারবেন' : 'only the Host can move the screen');
-          }
+          flashViewerLockPill();
         };
         viewerLockShield.addEventListener('wheel', blockViewerMove, { passive: false });
+        viewerLockShield.addEventListener('touchstart', blockViewerMove, { passive: false });
         viewerLockShield.addEventListener('touchmove', blockViewerMove, { passive: false });
+        viewerLockShield.addEventListener('pointerdown', blockViewerMove);
         viewerLockShield.addEventListener('click', blockViewerMove);
       }
 
@@ -6210,6 +6266,11 @@
             }
           };
           window._ensureSyncedPdfSlots = ensureSyncedSlots;
+          window._preloadSyncedPages = (pNum) => {
+            for (let k = Math.max(1, pNum - 1); k <= Math.min(slots.length, pNum + 2); k++) {
+              if (slots[k - 1]) loadSyncedPageImg(slots[k - 1]);
+            }
+          };
 
           customObserver = new IntersectionObserver((entries) => {
             if (myToken !== activeLoadToken) return;
