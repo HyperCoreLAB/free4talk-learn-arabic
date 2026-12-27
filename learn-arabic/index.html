@@ -2853,6 +2853,49 @@
       font-weight: 600;
       pointer-events: none;
     }
+    .book-thumb.is-video-thumb {
+      aspect-ratio: 16 / 10;
+    }
+    .book-thumb video.video-thumb-preview {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+      pointer-events: none;
+      background: #0f172a;
+      z-index: 2;
+    }
+    .book-thumb video.video-thumb-preview.loaded {
+      opacity: 1;
+    }
+    .video-play-badge {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(8px) saturate(160%);
+      -webkit-backdrop-filter: blur(8px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      z-index: 3;
+      pointer-events: none;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .book-card:hover .video-play-badge {
+      transform: translate(-50%, -50%) scale(1.08);
+      background: rgba(15, 118, 110, 0.82);
+    }
     .pdf-sync-dot {
       display: inline-block;
       width: 7px;
@@ -4361,7 +4404,24 @@
         mobAccessBtn.disabled = !canManageAccess();
       }
 
+      function stopAllReaderMedia() {
+        if (!pagesContainer) return;
+        pagesContainer.querySelectorAll('video, audio').forEach((m) => {
+          try {
+            m.pause();
+            m.muted = true;
+            m.removeAttribute('src');
+            m.querySelectorAll('source').forEach((srcEl) => srcEl.remove());
+            m.load();
+          } catch (_) {}
+        });
+        pagesContainer.querySelectorAll('iframe').forEach((fr) => {
+          try { fr.src = 'about:blank'; } catch (_) {}
+        });
+      }
+
       function cleanupActiveDocument() {
+        stopAllReaderMedia();
         if (customObserver) {
           try { customObserver.disconnect(); } catch (_) {}
           customObserver = null;
@@ -5674,6 +5734,11 @@
               break;
             }
 
+            if (data.type === 'MEDIA_STOP' && state.accessMode === 'host_only') {
+              stopAllReaderMedia();
+              break;
+            }
+
             if (data.type === 'MEDIA_SYNC' && state.accessMode === 'host_only') {
               const mediaEl = pagesContainer.querySelector('audio, video');
               if (mediaEl) {
@@ -5972,9 +6037,19 @@
       }
 
       function enterLibraryView(fromSync) {
+        stopAllReaderMedia();
         state.view = 'library';
+        state.activeSyncItem = null;
         document.body.classList.remove('native-embed-active', 'pdf-immersive');
-        if (!fromSync) broadcastLibraryState();
+        if (!fromSync) {
+          if (f4t.inRoom && f4t.isHost && state.accessMode === 'host_only') {
+            const toStr = f4t._cachedViewerTo || getViewerIds().join('|');
+            if (toStr) {
+              postToParent({ cmd: 'MESSAGE', protocol: 'TCP', to: toStr, data: { type: 'MEDIA_STOP' } });
+            }
+          }
+          broadcastLibraryState();
+        }
         if (mainScroll) mainScroll.classList.remove('native-pdf-mode');
         document.body.classList.remove('view-reader');
         document.body.classList.add('view-library');
@@ -6670,7 +6745,17 @@
         const grad = COVER_GRADIENTS[idx % COVER_GRADIENTS.length];
         const safeTitle = String(book.title || 'Book').replace(/</g, '&lt;');
         const safeAuthor = String(author).replace(/</g, '&lt;');
-        const imgUrl = normalizeImageUrl(book.image);
+        const imgUrl = normalizeImageUrl(book.image || book.thumbnail || book.poster || book.cover || '');
+        const atts = Array.isArray(book.attachments) ? book.attachments : [];
+        const videoAtt = atts.find((a) => a && a.url && /\.(mp4|webm|m4v|mov)(\?|$)/i.test(String(a.url))) || (libState.type === 'videos' ? att : null);
+        const videoUrl = videoAtt && videoAtt.url ? String(videoAtt.url) : '';
+        let ytThumbUrl = '';
+        for (const a of atts) {
+          const u = a && a.url ? String(a.url) : '';
+          const m = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+          if (m) { ytThumbUrl = `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`; break; }
+        }
+        const isVideoCard = libState.type === 'videos';
         const typeTagMap = { books: 'PDF', articles: 'ARTICLE', fatwa: 'FATWA', audios: 'AUDIO', videos: 'VIDEO', quran: 'QURAN', poster: 'POSTER' };
         const uiT = getUiPack(state.lang);
         const ctaMap = {
@@ -6684,18 +6769,19 @@
         };
         const typeTag = typeTagMap[libState.type] || 'PDF';
         const ctaText = ctaMap[libState.type] || (isBn ? 'খুলুন' : 'Open');
+        const crestSvg = isVideoCard
+          ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>'
+          : '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
 
         const card = document.createElement('div');
         card.className = 'book-card';
         card.innerHTML = `
-          <div class="book-thumb" style="background:${grad};">
+          <div class="book-thumb${isVideoCard ? ' is-video-thumb' : ''}" style="background:${grad};">
             <div class="book-cover-art">
               <div class="book-cover-frame"></div>
               <div class="book-cover-top">
                 <span class="book-cover-badge">${libState.lang.toUpperCase()} • ${typeTag}</span>
-                <span class="book-cover-crest" aria-hidden="true">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                </span>
+                <span class="book-cover-crest" aria-hidden="true">${crestSvg}</span>
               </div>
               <div class="book-cover-title">${safeTitle}</div>
               <div class="book-cover-foot">
@@ -6703,6 +6789,7 @@
                 <span>${typeTag}</span>
               </div>
             </div>
+            ${isVideoCard ? '<span class="video-play-badge" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>' : ''}
             ${sizeOnly ? `<span class="book-pill-corner hidden">${sizeOnly}</span>` : ''}
           </div>
           <div class="book-body">
@@ -6716,7 +6803,49 @@
         const thumbEl = card.querySelector('.book-thumb');
         const isPdfAtt = pdfUrl && /\.pdf(\?|$)/i.test(pdfUrl);
         const isImgAtt = pdfUrl && /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(pdfUrl);
-        attachCoverImage(thumbEl, imgUrl || (isImgAtt ? pdfUrl : ''), isPdfAtt ? pdfUrl : '', safeTitle, idx < 6);
+        const primaryThumb = imgUrl || ytThumbUrl || (isImgAtt ? pdfUrl : '');
+        attachCoverImage(thumbEl, primaryThumb, isPdfAtt ? pdfUrl : '', safeTitle, idx < 6);
+
+        // Real video frame thumbnail extraction for direct MP4/WebM IslamHouse videos when no image exists
+        if (isVideoCard && !primaryThumb && videoUrl && /\.(mp4|webm|m4v|mov)(\?|$)/i.test(videoUrl)) {
+          const loadVidFrame = () => {
+            if (thumbEl.dataset.vidLoaded) return;
+            thumbEl.dataset.vidLoaded = '1';
+            const vid = document.createElement('video');
+            vid.className = 'video-thumb-preview';
+            vid.muted = true;
+            vid.playsInline = true;
+            vid.preload = 'metadata';
+            vid.src = videoUrl + (videoUrl.includes('#') ? '' : '#t=2.5');
+            const revealFrame = () => {
+              if (vid.videoWidth > 0 && vid.videoHeight > 0) {
+                vid.classList.add('loaded');
+                const cornerPill = thumbEl.querySelector('.book-pill-corner');
+                if (cornerPill) cornerPill.classList.remove('hidden');
+              }
+            };
+            vid.addEventListener('loadeddata', revealFrame, { once: true });
+            vid.addEventListener('seeked', revealFrame, { once: true });
+            vid.addEventListener('error', () => vid.remove(), { once: true });
+            thumbEl.appendChild(vid);
+          };
+          if (!window._vidThumbObserver && 'IntersectionObserver' in window) {
+            window._vidThumbObserver = new IntersectionObserver((entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting && typeof entry.target._loadVidFrame === 'function') {
+                  entry.target._loadVidFrame();
+                  window._vidThumbObserver.unobserve(entry.target);
+                }
+              });
+            }, { root: libraryView, rootMargin: '320px 0px', threshold: 0.01 });
+          }
+          if (window._vidThumbObserver) {
+            thumbEl._loadVidFrame = loadVidFrame;
+            window._vidThumbObserver.observe(thumbEl);
+          } else {
+            loadVidFrame();
+          }
+        }
 
         card.addEventListener('click', () => handleIslamHouseBookClick(book));
         return card;
