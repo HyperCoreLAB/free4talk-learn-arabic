@@ -3186,10 +3186,10 @@
       function detectLocalPrayerLangCode(ignoreSaved) {
         if (!ignoreSaved) {
           const _savedPrayer = readStore('la_prayer_lang', 'auto');
-          if (_savedPrayer && _savedPrayer !== 'auto' && PRAYER_REMINDERS[_savedPrayer]) return _savedPrayer;
+          if (_savedPrayer && _savedPrayer !== 'auto' && PRAYER_I18N[_savedPrayer]) return _savedPrayer;
         }
         const _netAutoLang = (typeof getNetworkDetectedLang === 'function') ? getNetworkDetectedLang() : '';
-        if (_netAutoLang && PRAYER_REMINDERS[_netAutoLang]) return _netAutoLang;
+        if (_netAutoLang && PRAYER_I18N[_netAutoLang]) return _netAutoLang;
         // 0. Honor explicit user selection in Settings (unless requesting raw auto-detection)
         if (!ignoreSaved) {
           const saved = readStore('la_prayer_lang', 'auto');
@@ -6014,7 +6014,7 @@
               : (isBn ? 'শুধু হোস্ট' : 'Host Only');
           }
           if (settingsRoomBtn) settingsRoomBtn.classList.toggle('hidden', !canManageAccess());
-          if (settingsAddPdfBtn) settingsAddPdfBtn.classList.toggle('hidden', !canControlRoom());
+          if (settingsAddPdfBtn) settingsAddPdfBtn.classList.toggle('hidden', !canControlApp());
         }
 
         if (setUiLangRow && setUiLangPicker) {
