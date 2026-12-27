@@ -2661,6 +2661,90 @@
       }
     }
 
+
+    /* True Full-Screen Immersive Reading Mode (100% viewport PDF on phone & desktop) */
+    body.pdf-immersive #topBarWrap {
+      transform: translate3d(0, -130%, 0) !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    body.pdf-immersive .pdf-engine-bar {
+      height: 0 !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      opacity: 0 !important;
+      border: none !important;
+      overflow: hidden !important;
+      pointer-events: none !important;
+    }
+    body.pdf-immersive #mainScroll,
+    body.pdf-immersive #mainScroll.native-pdf-mode {
+      padding: 0 !important;
+    }
+    body.pdf-immersive .iframe-loader-wrap {
+      height: 100dvh !important;
+      max-width: 100% !important;
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    /* Ultra-minimal iOS 27 floating restore pill when in Full-Screen Immersive Reading */
+    #immersiveRestoreBtn {
+      position: fixed;
+      top: 6px;
+      left: 50%;
+      transform: translate3d(-50%, -44px, 0);
+      z-index: 65;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px) saturate(175%);
+      -webkit-backdrop-filter: blur(12px) saturate(175%);
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.18s ease-out, opacity 0.16s ease;
+    }
+    [data-theme="dark"] #immersiveRestoreBtn {
+      background: rgba(32, 32, 36, 0.88);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+    }
+    body.view-reader.pdf-immersive #immersiveRestoreBtn {
+      transform: translate3d(-50%, 0, 0);
+      opacity: 0.88;
+      pointer-events: auto;
+    }
+    #immersiveRestoreBtn:hover { opacity: 1; }
+
+    @media (max-width: 640px) {
+      .pdf-engine-bar {
+        height: 30px;
+        padding: 2px 4px 2px 6px;
+        gap: 4px;
+      }
+      .pdf-engine-bar .pdf-bar-title { display: none; }
+      .pdf-engine-bar .pdf-engine-actions { width: 100%; justify-content: space-between; }
+      .pdf-engine-bar .glass-btn { height: 24px; padding: 0 8px; font-size: 11px; }
+      .iframe-loader-wrap {
+        height: calc(100dvh - 76px);
+        border-radius: 12px;
+      }
+    }
+
   </style>
 </head>
 <body class="view-library">
@@ -2766,6 +2850,10 @@
           </div>
         </div>
       </header>
+      <button id="immersiveRestoreBtn" type="button" title="Show Controls" aria-label="Show Controls">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        <span id="immersiveRestoreLabel">Show Bar</span>
+      </button>
 
       <!-- Book Library View (1st PDF Cover Thumbnail + IslamHouse API v3 Books) -->
       <section id="libraryView" class="library-only" aria-label="Book Library">
@@ -5237,9 +5325,28 @@
         return 'en';
       }
 
+      const immersiveRestoreBtn = document.getElementById('immersiveRestoreBtn');
+      if (immersiveRestoreBtn) {
+        immersiveRestoreBtn.addEventListener('click', () => {
+          document.body.classList.remove('pdf-immersive');
+          topBarWrap.classList.remove('bar-hidden');
+        });
+      }
+      // Swipe up on top header in Reader View enters Full-Screen Immersive Reading on phone
+      if (topBarWrap) {
+        let hdrTouchY = 0;
+        topBarWrap.addEventListener('touchstart', (e) => { if (e.touches[0]) hdrTouchY = e.touches[0].clientY; }, { passive: true });
+        topBarWrap.addEventListener('touchend', (e) => {
+          if (state.view === 'reader' && e.changedTouches[0] && (hdrTouchY - e.changedTouches[0].clientY) > 18) {
+            document.body.classList.add('pdf-immersive');
+            topBarWrap.classList.add('bar-hidden');
+          }
+        }, { passive: true });
+      }
+
       function enterLibraryView() {
         state.view = 'library';
-        document.body.classList.remove('native-embed-active');
+        document.body.classList.remove('native-embed-active', 'pdf-immersive');
         if (mainScroll) mainScroll.classList.remove('native-pdf-mode');
         document.body.classList.remove('view-reader');
         document.body.classList.add('view-library');
@@ -5386,7 +5493,7 @@
         const bar = document.createElement('div');
         bar.className = 'pdf-engine-bar';
         bar.innerHTML = `
-          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;flex:1;min-width:0;">${safeTitle}</span>
+          <span class="pdf-bar-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;flex:1;min-width:0;">${safeTitle}</span>
           <div class="pdf-engine-actions">
             <span class="pdf-engine-badge">${engines[0].name}</span>
             <button type="button" class="glass-btn pdf-reload-btn" title="Reload PDF">
@@ -5395,6 +5502,10 @@
             </button>
             <button type="button" class="glass-btn accent-btn pdf-switch-btn" title="Switch Viewer">
               <span>${isBn ? 'ভিউয়ার' : 'Switch'}</span>
+            </button>
+            <button type="button" class="glass-btn pdf-full-btn" title="Full Screen Reading" aria-label="Full Screen">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              <span>${isBn ? 'ফুল স্ক্রিন' : 'Full'}</span>
             </button>
           </div>`;
         pagesContainer.appendChild(bar);
@@ -5436,6 +5547,22 @@
           loadEngine(engineIdx + 1);
           showToast(`${engines[engineIdx].name}`);
         });
+        const fullBtn = bar.querySelector('.pdf-full-btn');
+        if (fullBtn) {
+          fullBtn.addEventListener('click', () => {
+            document.body.classList.add('pdf-immersive');
+            topBarWrap.classList.add('bar-hidden');
+          });
+        }
+        // Swipe up on the PDF control bar or top bar on phone enters full-screen reading immediately
+        let barTouchY = 0;
+        bar.addEventListener('touchstart', (e) => { if (e.touches[0]) barTouchY = e.touches[0].clientY; }, { passive: true });
+        bar.addEventListener('touchend', (e) => {
+          if (e.changedTouches[0] && (barTouchY - e.changedTouches[0].clientY) > 18) {
+            document.body.classList.add('pdf-immersive');
+            topBarWrap.classList.add('bar-hidden');
+          }
+        }, { passive: true });
 
         wrap.appendChild(overlay);
         wrap.appendChild(popMask);
