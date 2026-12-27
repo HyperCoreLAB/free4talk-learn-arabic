@@ -1317,17 +1317,34 @@
     }
 
     @media (max-width: 768px) {
-      #topBarWrap { padding: 5px 8px 0; }
-      #topHeader { padding: 4px 6px; gap: 6px; min-height: 36px; }
+      #topBarWrap { padding: 4px 6px 0; }
+      #topHeader {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        padding: 3px 6px;
+        gap: 4px;
+        min-height: 32px;
+      }
       .mobile-collapse { display: none !important; }
-      #mobileOptionsBtn { display: inline-flex !important; }
-      #pageSelect { height: 28px; font-size: 11.5px; }
-      #mainScroll { padding: 46px 34px 20px 6px; }
-      #headerTitle { max-width: 110px; }
+      /* On phone Library view, Settings + Theme icons replace the bulky Options button for a clean 1-line iOS bar */
+      body.view-library #mobileOptionsBtn { display: none !important; }
+      body.view-library #libraryPillTitle { display: none !important; }
+      body.view-reader #mobileOptionsBtn { display: inline-flex !important; padding: 0 8px; }
+      #pageSelect { height: 26px; font-size: 11px; }
+      #mainScroll { padding: 40px 4px 14px 4px; }
+      #mainScroll.native-pdf-mode { padding: 38px 4px 4px 4px; }
+      #headerTitle { max-width: 116px; font-size: 12px; }
+      #libraryView { padding: 0 10px 76px !important; }
+      .lib-container { padding-top: 42px; }
+      #topBarWrap:not(.bar-hidden) ~ #libraryView .lib-tabs { top: 42px !important; }
+      #topBarWrap.bar-hidden ~ #libraryView .lib-tabs { top: 6px !important; }
+      .lib-tab { height: 26px; padding: 0 10px; font-size: 11.5px; }
     }
 
     @media (max-width: 420px) {
-      #headerTitle { max-width: 82px; }
+      #headerTitle { max-width: 96px; }
+      #localTimePill { font-size: 10.5px; padding: 0 6px; }
     }
 
     /* Library View vs Reader View visibility */
@@ -2732,7 +2749,7 @@
             <button id="zoomInBtn" class="glass-btn icon-btn hide-mini mobile-collapse reader-only canvas-pdf-only" title="Zoom In (+)" aria-label="Zoom In">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
             </button>
-            <button id="themeBtn" class="glass-btn icon-btn mobile-collapse" title="Switch Theme" aria-label="Switch Theme">
+            <button id="themeBtn" class="glass-btn icon-btn" title="Switch Theme" aria-label="Switch Theme">
               <span id="themeIcon" class="ios-sf-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity="0.22"/><line x1="12" y1="2.2" x2="12" y2="4.6"/><line x1="12" y1="19.4" x2="12" y2="21.8"/><line x1="4.93" y1="4.93" x2="6.64" y2="6.64"/><line x1="17.36" y1="17.36" x2="19.07" y2="19.07"/><line x1="2.2" y1="12" x2="4.6" y2="12"/><line x1="19.4" y1="12" x2="21.8" y2="12"/><line x1="4.93" y1="19.07" x2="6.64" y2="17.36"/><line x1="17.36" y1="6.64" x2="19.07" y2="4.93"/></svg></span>
             </button>
             <button id="discardPdfBtn" class="glass-btn danger-btn hide-mini mobile-collapse hidden" title="Discard uploaded PDF">
