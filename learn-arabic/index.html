@@ -2514,6 +2514,26 @@
       scrollbar-width: thin;
     }
 
+
+    #topHeader #pageSelect {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: rgba(120, 120, 128, 0.12);
+      border: 0.5px solid rgba(120, 120, 128, 0.20);
+      color: var(--text-primary);
+      outline: none;
+      cursor: pointer;
+    }
+    [data-theme="dark"] #topHeader #pageSelect {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
   </style>
 </head>
 <body class="view-library">
@@ -5957,12 +5977,36 @@
 
         function syncSettingsModalUI() {
           const isBn = state.lang === 'bn';
+          const t = getUiPack(state.lang);
           setThemeLight.classList.toggle('active', state.theme === 'light');
           setThemeSepia.classList.toggle('active', state.theme === 'sepia');
           setThemeDark.classList.toggle('active', state.theme === 'dark');
+          const setLightSpan = setThemeLight && setThemeLight.querySelector('span');
+          const setSepiaSpan = setThemeSepia && setThemeSepia.querySelector('span');
+          const setDarkSpan = setThemeDark && setThemeDark.querySelector('span');
+          if (setLightSpan) setLightSpan.textContent = t.light || 'Light';
+          if (setSepiaSpan) setSepiaSpan.textContent = t.sepia || 'Sepia';
+          if (setDarkSpan) setDarkSpan.textContent = t.dark || 'Dark';
+
+          const elMap = {
+            settingsModalTitle: isBn ? 'সেটিংস' : 'Settings',
+            settingsModalSub: isBn ? 'থিম, ভাষা, পিডিএফ ও রুম নিয়ন্ত্রণ' : 'Appearance, language, PDF & room control',
+            setThemeLbl: isBn ? 'থিম' : 'Appearance',
+            setLangLbl: isBn ? 'ভাষা ও সালাত' : 'Language & Salat',
+            setUiLangTitle: isBn ? 'অ্যাপের ভাষা' : 'App Language',
+            setPrayerLbl: isBn ? 'সালাত রিমাইন্ডারের ভাষা' : 'Salat Language',
+            previewPrayerTitle: isBn ? 'সালাত রিমাইন্ডার প্রিভিউ' : 'Preview Salat Reminder',
+            setRoomPdfLbl: isBn ? 'পিডিএফ ও রুম নিয়ন্ত্রণ' : 'PDF & Room Control',
+            clearCacheTitle: isBn ? 'ক্যাশ রিফ্রেশ' : 'Refresh Cache'
+          };
+          Object.keys(elMap).forEach((id) => {
+            const node = document.getElementById(id);
+            if (node) node.textContent = elMap[id];
+          });
+
           renderSettingsUiLangList();
           renderSettingsPrayerLangList(setPrayerLangFilter ? setPrayerLangFilter.value : '');
-          if (settingsAddPdfTitle) settingsAddPdfTitle.textContent = getUiPack(state.lang).addPdf || (isBn ? 'পিডিএফ যোগ করুন' : 'Add PDF');
+          if (settingsAddPdfTitle) settingsAddPdfTitle.textContent = t.addPdf || (isBn ? 'পিডিএফ যোগ করুন' : 'Add PDF');
           if (settingsRoomTitle) settingsRoomTitle.textContent = isBn ? 'নিয়ন্ত্রণ' : 'Control';
           if (settingsRoomVal) {
             settingsRoomVal.textContent = state.accessMode === 'everyone'
@@ -5970,6 +6014,7 @@
               : (isBn ? 'শুধু হোস্ট' : 'Host Only');
           }
           if (settingsRoomBtn) settingsRoomBtn.classList.toggle('hidden', !canManageAccess());
+          if (settingsAddPdfBtn) settingsAddPdfBtn.classList.toggle('hidden', !canControlRoom());
         }
 
         if (setUiLangRow && setUiLangPicker) {
