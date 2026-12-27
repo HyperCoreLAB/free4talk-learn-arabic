@@ -1733,9 +1733,9 @@
     /* iOS 27 Liquid Glass Compact PDF Control Capsule */
     .pdf-engine-bar {
       width: 100%;
-      max-width: 100%;
+      max-width: 780px;
       height: 34px;
-      margin: 0 0 5px 0;
+      margin: 0 auto 5px;
       padding: 3px 5px 3px 13px;
       border-radius: 9999px;
       display: flex;
@@ -2272,13 +2272,14 @@
     .iframe-loader-wrap {
       position: relative;
       width: 100%;
-      max-width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
       height: calc(100dvh - 86px);
       border-radius: 16px;
       overflow: hidden;
-      background: var(--bg-stage);
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.10);
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
     }
     [data-theme="dark"] .iframe-loader-wrap {
       border-color: rgba(255, 255, 255, 0.12);
@@ -2290,12 +2291,12 @@
       position: absolute;
       top: 0;
       right: 0;
-      width: 52px;
-      height: 52px;
-      background: #2b2b2b;
+      width: 44px;
+      height: 44px;
+      background: #323639;
       z-index: 3;
       pointer-events: auto;
-      border-bottom-left-radius: 12px;
+      border-bottom-left-radius: 10px;
     }
 
     .iframe-loader-overlay {
