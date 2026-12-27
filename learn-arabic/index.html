@@ -2844,6 +2844,31 @@
       pointer-events: none !important;
     }
 
+    .page-slot img.synced-page-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #ffffff;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .page-slot img.synced-page-img.ready {
+      opacity: 1;
+    }
+    .pdf-sync-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34c759;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
     #viewerLockShield {
       display: none;
       position: fixed;
@@ -2880,6 +2905,37 @@
       font-weight: 600;
       pointer-events: none;
       white-space: nowrap;
+      max-width: calc(100vw - 24px);
+      overflow: hidden;
+    }
+    #viewerLivePill > span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .ios-set-inline-input {
+      flex: 0 1 138px;
+      min-width: 84px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: right;
+      outline: none;
+    }
+    .ios-set-inline-input:focus {
+      border-color: var(--accent);
+      background: var(--glass-strong);
+    }
+    [data-theme="dark"] .ios-set-inline-input {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
     }
     [data-theme="dark"] #viewerLivePill {
       background: rgba(28, 28, 32, 0.92);
@@ -3245,6 +3301,14 @@
             <span id="settingsViewOnlyTitle" class="ios-set-row-title">View Only (Lock Screen)</span>
             <span id="settingsViewOnlySwitch" class="ios-switch on" aria-hidden="true"></span>
           </button>
+
+          <div id="settingsHostNameRow" class="ios-set-row">
+            <span class="ios-set-badge teal">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <span id="settingsHostNameTitle" class="ios-set-row-title">Host Name</span>
+            <input id="settingsHostNameInput" class="ios-set-inline-input" type="text" maxlength="32" placeholder="Auto / Host" autocomplete="off" />
+          </div>
 
           <button id="settingsRoomBtn" class="ios-set-row" type="button">
             <span class="ios-set-badge indigo">
@@ -4010,23 +4074,59 @@
       const pageCountPill = document.getElementById('pageCountPill');
       const sidebarSub = document.getElementById('sidebarSub');
 
-      function extractUserName(u) {
-        if (!u || typeof u !== 'object') return '';
-        return String(u.name || u.displayName || u.username || u.nick || '').trim();
+      function extractUserName(u, depth) {
+        if (!u || typeof u !== 'object' || (depth || 0) > 2) return '';
+        const direct = u.name || u.displayName || u.display_name || u.nickname || u.nick || u.username || u.userName || u.fullName || u.full_name || u.title || u.label || '';
+        if (typeof direct === 'string' && direct.trim()) return direct.trim();
+        const first = String(u.firstName || u.first_name || '').trim();
+        const last = String(u.lastName || u.last_name || '').trim();
+        if (first || last) return (first + (first && last ? ' ' : '') + last).trim();
+        const nestedKeys = ['user', 'profile', 'info', 'account', 'meta', 'data'];
+        for (let i = 0; i < nestedKeys.length; i++) {
+          const sub = u[nestedKeys[i]];
+          if (sub && typeof sub === 'object') {
+            const found = extractUserName(sub, (depth || 0) + 1);
+            if (found) return found;
+          }
+        }
+        return '';
       }
 
-      function extractUserAvatar(u) {
-        if (!u || typeof u !== 'object') return '';
-        const raw = u.avatar || u.photoURL || u.avatarUrl || u.picture || u.image || u.photo || '';
-        return (typeof raw === 'string' && /^(https?:|data:image)/i.test(raw.trim())) ? raw.trim() : '';
+      function extractUserAvatar(u, depth) {
+        if (!u || typeof u !== 'object' || (depth || 0) > 2) return '';
+        const raw = u.avatar || u.avatarUrl || u.avatar_url || u.photoURL || u.photoUrl || u.photo_url || u.picture || u.profilePicture || u.profile_picture || u.image || u.img || u.photo || '';
+        if (typeof raw === 'string' && /^(https?:|data:image)/i.test(raw.trim())) return raw.trim();
+        const nestedKeys = ['user', 'profile', 'info', 'account', 'meta', 'data'];
+        for (let i = 0; i < nestedKeys.length; i++) {
+          const sub = u[nestedKeys[i]];
+          if (sub && typeof sub === 'object') {
+            const found = extractUserAvatar(sub, (depth || 0) + 1);
+            if (found) return found;
+          }
+        }
+        return '';
+      }
+
+      function isOwnerParticipant(p) {
+        if (!p || typeof p !== 'object') return false;
+        const r = String(p.role || (p.user && p.user.role) || '').toUpperCase();
+        return r === 'OWNER' || r === 'HOST' || r === 'CREATOR' || Boolean(p.isOwner || p.isHost || p.isRoomOwner);
+      }
+
+      function getHostSelfName() {
+        const custom = String(readStore('la_host_name', '') || '').trim();
+        return custom || extractUserName(f4t.me) || '';
       }
 
       function getRoomHostInfo() {
-        const owner = (Array.isArray(f4t.participants) ? f4t.participants : []).find((p) => p && p.role === 'OWNER');
+        const list = Array.isArray(f4t.participants) ? f4t.participants : [];
+        const owner = list.find(isOwnerParticipant) || list.find((p) => p && String(p.role || '').toUpperCase() === 'CO_OWNER');
         const srcObj = owner || (f4t.isHost ? f4t.me : null);
-        const name = extractUserName(srcObj) || f4t.hostName || (state.lang === 'bn' ? 'হোস্ট' : 'Host');
+        const resolved = (f4t.isHost ? getHostSelfName() : '') || extractUserName(srcObj) || String(f4t.hostName || '').trim();
+        const hasRealName = Boolean(resolved);
+        const name = resolved || (state.lang === 'bn' ? 'হোস্ট' : 'Host');
         const avatar = extractUserAvatar(srcObj) || f4t.hostAvatar || '';
-        return { name, avatar };
+        return { name, avatar, hasRealName };
       }
 
       let toastTimer = null;
@@ -4179,7 +4279,7 @@
               cmd: 'MESSAGE',
               protocol: 'TCP',
               to: recipients.join('|'),
-              data: { type: 'ACCESS_MODE', mode: valid, hostName: extractUserName(f4t.me), hostAvatar: extractUserAvatar(f4t.me) }
+              data: { type: 'ACCESS_MODE', mode: valid, hostName: getHostSelfName(), hostAvatar: extractUserAvatar(f4t.me) }
             });
           }
           if (valid === 'host_only') broadcastState();
@@ -4224,11 +4324,19 @@
         document.body.classList.toggle('viewer-locked', locked);
         const livePill = document.getElementById('viewerLivePill');
         if (livePill && locked) {
+          const initialChar = (hostInfo.name.charAt(0) || 'H').toUpperCase();
+          const pillText = hostInfo.hasRealName
+            ? (isBn
+              ? `ভিউ অনলি • শুধু ${safeHostName} (হোস্ট) স্ক্রিন সরাতে পারবেন`
+              : `View Only • Only ${safeHostName} (Host) can move screen`)
+            : (isBn
+              ? 'ভিউ অনলি • শুধু হোস্ট স্ক্রিন সরাতে পারবেন'
+              : 'View Only • Only Host can move screen');
           livePill.innerHTML = `${
             hostInfo.avatar
               ? `<img class="toast-avatar" style="width:20px;height:20px;" src="${hostInfo.avatar}" alt="${safeHostName}" referrerpolicy="no-referrer" />`
-              : `<span class="toast-avatar-fallback" style="width:20px;height:20px;font-size:10px;">${safeHostName.charAt(0) || 'H'}</span>`
-          }<span>${isBn ? `ভিউ অনলি • শুধু ${safeHostName} স্ক্রিন সরাতে পারবেন` : `View Only • Following ${safeHostName}`}</span>`;
+              : `<span class="toast-avatar-fallback" style="width:20px;height:20px;font-size:10px;">${initialChar}</span>`
+          }<span>${pillText}</span>`;
         }
 
         updateRoomBadge();
@@ -4267,6 +4375,9 @@
         pagesContainer.innerHTML = '';
         firstPageShown = false;
         state.nativeEmbedMode = false;
+        state.syncedPdfUrl = '';
+        state.syncedPdfEnded = false;
+        state.syncedPdfPage1Ok = false;
         iosScrollTrack.classList.remove('hidden');
       }
 
@@ -5111,12 +5222,12 @@
           const sendRatio = (proto) => {
             const toStr = f4t._cachedViewerTo || getViewerIds().join('|');
             if (!toStr) return;
-            const maxScroll = Math.max(1, mainScroll.scrollHeight - mainScroll.clientHeight);
+            const pos = getReaderScrollSyncPayload();
             postToParent({
               cmd: 'MESSAGE',
               protocol: proto,
               to: toStr,
-              data: { type: 'SCROLL_SYNC', ratio: mainScroll.scrollTop / maxScroll }
+              data: { type: 'SCROLL_SYNC', page: pos.page, pageOffset: pos.pageOffset, ratio: pos.ratio }
             });
           };
           if (now - f4t.lastScrollSent >= 16) {
@@ -5330,11 +5441,78 @@
         return f4t.participants.filter((p) => p && p.id && p.id !== f4t.me.id).map((p) => p.id);
       }
 
+      function getReaderScrollSyncPayload() {
+        const maxScroll = Math.max(1, mainScroll.scrollHeight - mainScroll.clientHeight);
+        const ratio = Math.max(0, Math.min(1, mainScroll.scrollTop / maxScroll));
+        let page = state.page || 1;
+        let pageOffset = 0;
+        if (slots.length && !state.nativeEmbedMode) {
+          const curSlot = slots[Math.max(0, Math.min(slots.length - 1, page - 1))];
+          if (curSlot && curSlot.el) {
+            const h = Math.max(1, curSlot.el.offsetHeight);
+            pageOffset = Math.max(0, Math.min(1, (mainScroll.scrollTop - curSlot.el.offsetTop) / h));
+          }
+        }
+        return { page, pageOffset, ratio };
+      }
+
+      function getSyncItemKey(item) {
+        if (!item || typeof item !== 'object') return '';
+        if (item.bookType === 'default') return 'default';
+        if (item.bookType === 'islamhouse') return 'ih:' + String(item.pdfUrl || '') + ':' + String(item.engineMode || 'synced');
+        if (item.bookType === 'islamhouse_media') return 'ihm:' + String(item.contentType || '') + ':' + String((item.item && (item.item.id || item.item.title)) || '');
+        return JSON.stringify(item);
+      }
+
+      function applyRemoteReaderPosition(pos) {
+        if (!pos) return;
+        f4t._pendingReaderPos = pos;
+        if (!f4t._rafReaderScroll) {
+          f4t._rafReaderScroll = requestAnimationFrame(() => {
+            f4t._rafReaderScroll = 0;
+            const p = f4t._pendingReaderPos;
+            if (!p) return;
+            if (typeof p.page === 'number' && p.page > slots.length && state.syncedPdfUrl && !state.syncedPdfEnded && typeof window._ensureSyncedPdfSlots === 'function') {
+              window._ensureSyncedPdfSlots(p.page + 6);
+            }
+            f4t.applyingRemoteScroll = true;
+            const slot = (typeof p.page === 'number' && slots.length && !state.nativeEmbedMode)
+              ? slots[Math.max(0, Math.min(slots.length - 1, p.page - 1))]
+              : null;
+            if (slot && slot.el) {
+              const offsetFrac = typeof p.pageOffset === 'number' ? Math.max(0, Math.min(1, p.pageOffset)) : 0;
+              const targetTop = Math.max(0, Math.round(slot.el.offsetTop + offsetFrac * slot.el.offsetHeight));
+              mainScroll.scrollTop = targetTop;
+              state.page = slot.pageNum;
+              if (pageSelect) pageSelect.value = String(slot.pageNum);
+            } else if (typeof p.ratio === 'number') {
+              const maxScroll = Math.max(0, mainScroll.scrollHeight - mainScroll.clientHeight);
+              mainScroll.scrollTop = Math.round(Math.max(0, Math.min(1, p.ratio)) * maxScroll);
+            }
+            updateThumbFromScroll();
+            f4t.applyingRemoteScroll = false;
+          });
+        }
+      }
+
+      function requestHostSync() {
+        if (!f4t.inRoom || f4t.isHost) return;
+        const list = Array.isArray(f4t.participants) ? f4t.participants : [];
+        const owner = list.find(isOwnerParticipant);
+        if (!owner || !owner.id) return;
+        postToParent({
+          cmd: 'MESSAGE',
+          protocol: 'TCP',
+          to: String(owner.id),
+          data: { type: 'REQUEST_SYNC' }
+        });
+      }
+
       function broadcastState() {
         if (!f4t.inRoom || !f4t.isHost) return;
         const toStr = f4t._cachedViewerTo || getViewerIds().join('|');
         if (!toStr) return;
-        const maxScroll = Math.max(1, mainScroll.scrollHeight - mainScroll.clientHeight);
+        const pos = getReaderScrollSyncPayload();
         const maxLib = Math.max(1, libraryView.scrollHeight - libraryView.clientHeight);
         postToParent({
           cmd: 'MESSAGE',
@@ -5346,11 +5524,13 @@
             immersive: document.body.classList.contains('pdf-immersive'),
             accessMode: state.accessMode,
             allowDownload: state.allowDownload,
-            hostName: extractUserName(f4t.me),
+            hostName: getHostSelfName(),
             hostAvatar: extractUserAvatar(f4t.me),
-            page: state.page,
+            activeSyncItem: state.activeSyncItem || (state.view === 'reader' && !state.isCustomPdf ? { bookType: 'default' } : null),
+            page: pos.page,
+            pageOffset: pos.pageOffset,
             zoom: state.zoom,
-            ratio: mainScroll.scrollTop / maxScroll,
+            ratio: pos.ratio,
             libType: libState ? libState.type : 'books',
             libLang: libState ? libState.lang : 'en',
             libSearch: libState ? (libState.search || '') : '',
@@ -5368,25 +5548,35 @@
 
         switch (msg.cmd) {
           case 'ME':
-            f4t.me = msg.data || msg.me || msg;
-            f4t.isHost = Boolean(f4t.me && f4t.me.role === 'OWNER');
+            f4t.me = msg.data || msg.me || msg.user || msg;
+            f4t.isHost = isOwnerParticipant(f4t.me);
             applyPermissionsUI();
             break;
-          case 'PARTICIPANT_LIST':
-            f4t.participants = Array.isArray(msg.data) ? msg.data : (Array.isArray(msg.participants) ? msg.participants : []);
+          case 'PARTICIPANT_LIST': {
+            const rawList = Array.isArray(msg.data)
+              ? msg.data
+              : (Array.isArray(msg.participants)
+                ? msg.participants
+                : (msg.data && Array.isArray(msg.data.participants)
+                  ? msg.data.participants
+                  : (msg.data && Array.isArray(msg.data.list)
+                    ? msg.data.list
+                    : (msg.data && Array.isArray(msg.data.users)
+                      ? msg.data.users
+                      : (msg.data && typeof msg.data === 'object' ? Object.values(msg.data).filter((x) => x && typeof x === 'object') : [])))));
+            f4t.participants = rawList;
             f4t._cachedViewerTo = getViewerIds().join('|');
             applyPermissionsUI();
             if (f4t.isHost) {
               broadcastState();
-              if (state.accessMode === 'host_only') {
-                if (state.activeSyncItem) {
-                  broadcastOpenBook(state.activeSyncItem);
-                } else if (state.isCustomPdf && state.customPdfBytes) {
-                  broadcastCustomPdfToRoom(state.customPdfName, state.customPdfBytes);
-                }
+              if (state.accessMode === 'host_only' && state.isCustomPdf && state.customPdfBytes) {
+                broadcastCustomPdfToRoom(state.customPdfName, state.customPdfBytes);
               }
+            } else {
+              requestHostSync();
             }
             break;
+          }
           case 'DISPLAY_MODE':
             document.body.classList.toggle('f4t-minimized', (msg.data || msg.mode) === 'MINIMIZED');
             setTimeout(resizeSlotsPreserveScroll, 120);
@@ -5396,7 +5586,33 @@
             break;
           case 'MESSAGE': {
             const data = msg.data;
-            if (!data || typeof data !== 'object' || f4t.isHost) break;
+            if (!data || typeof data !== 'object') break;
+            if (f4t.isHost) {
+              if (data.type === 'REQUEST_SYNC') {
+                broadcastState();
+                if (state.accessMode === 'host_only' && state.isCustomPdf && state.customPdfBytes) {
+                  broadcastCustomPdfToRoom(state.customPdfName, state.customPdfBytes);
+                }
+              }
+              break;
+            }
+            let hostMetaUpdated = false;
+            if (typeof data.hostName === 'string' && data.hostName.trim() && data.hostName.trim() !== f4t.hostName) {
+              f4t.hostName = data.hostName.trim();
+              hostMetaUpdated = true;
+            }
+            if (typeof data.hostAvatar === 'string' && data.hostAvatar.trim() && data.hostAvatar.trim() !== f4t.hostAvatar) {
+              f4t.hostAvatar = data.hostAvatar.trim();
+              hostMetaUpdated = true;
+            }
+            if (!f4t.hostName && msg.from && Array.isArray(f4t.participants)) {
+              const sender = f4t.participants.find((p) => p && (p.id === msg.from || p.userId === msg.from));
+              const sName = extractUserName(sender);
+              const sAv = extractUserAvatar(sender);
+              if (sName) { f4t.hostName = sName; hostMetaUpdated = true; }
+              if (sAv && !f4t.hostAvatar) { f4t.hostAvatar = sAv; hostMetaUpdated = true; }
+            }
+            if (hostMetaUpdated) applyPermissionsUI();
 
             if (data.type === 'ACCESS_MODE') {
               if (data.hostName) f4t.hostName = data.hostName;
@@ -5413,7 +5629,8 @@
               if (data.bookType === 'default') {
                 openDefaultBookFromLibrary(true);
               } else if (data.bookType === 'islamhouse' && data.pdfUrl) {
-                openIslamHousePdf(data.title || 'Book', data.pdfUrl, true);
+                const forceIdx = typeof data.iframeEngineIdx === 'number' ? data.iframeEngineIdx : -1;
+                openIslamHousePdf(data.title || 'Book', data.pdfUrl, true, forceIdx);
               } else if (data.bookType === 'islamhouse_media' && data.item) {
                 openIslamHouseContent(data.item, data.contentType || 'articles', true);
               }
@@ -5512,6 +5729,27 @@
                 }
                 break;
               }
+              const hostItem = data.activeSyncItem;
+              const needOpenBook = hostItem && (state.view !== 'reader' || getSyncItemKey(hostItem) !== getSyncItemKey(state.activeSyncItem));
+              if (needOpenBook) {
+                f4t._pendingSyncAfterOpen = {
+                  page: data.page,
+                  pageOffset: data.pageOffset,
+                  ratio: data.ratio,
+                  zoom: data.zoom,
+                  immersive: data.immersive
+                };
+                if (hostItem.bookType === 'default') {
+                  openDefaultBookFromLibrary(true);
+                } else if (hostItem.bookType === 'islamhouse' && hostItem.pdfUrl) {
+                  const forceIdx = typeof hostItem.iframeEngineIdx === 'number' ? hostItem.iframeEngineIdx : -1;
+                  openIslamHousePdf(hostItem.title || 'Book', hostItem.pdfUrl, true, forceIdx);
+                } else if (hostItem.bookType === 'islamhouse_media' && hostItem.item) {
+                  openIslamHouseContent(hostItem.item, hostItem.contentType || 'articles', true);
+                }
+                break;
+              }
+              if (state.view !== 'reader') enterReaderView();
               if (typeof data.immersive === 'boolean') {
                 document.body.classList.toggle('pdf-immersive', data.immersive);
                 topBarWrap.classList.toggle('bar-hidden', data.immersive);
@@ -5520,32 +5758,12 @@
                 state.zoom = Math.max(60, Math.min(200, data.zoom));
                 resizeSlotsPreserveScroll();
               }
-              if (typeof data.ratio === 'number') {
-                f4t._pendingReaderRatio = data.ratio;
-                if (!f4t._rafReaderScroll) {
-                  f4t._rafReaderScroll = requestAnimationFrame(() => {
-                    f4t._rafReaderScroll = 0;
-                    f4t.applyingRemoteScroll = true;
-                    const maxScroll = Math.max(0, mainScroll.scrollHeight - mainScroll.clientHeight);
-                    mainScroll.scrollTop = Math.round(Math.max(0, Math.min(1, f4t._pendingReaderRatio)) * maxScroll);
-                    f4t.applyingRemoteScroll = false;
-                  });
-                }
-              } else if (typeof data.page === 'number') {
-                scrollToPage(data.page, false);
+              if (typeof data.page === 'number' || typeof data.ratio === 'number') {
+                applyRemoteReaderPosition({ page: data.page, pageOffset: data.pageOffset, ratio: data.ratio });
               }
-            } else if (data.type === 'SCROLL_SYNC' && typeof data.ratio === 'number') {
+            } else if (data.type === 'SCROLL_SYNC' && (typeof data.ratio === 'number' || typeof data.page === 'number')) {
               if (state.accessMode !== 'host_only') break;
-              f4t._pendingReaderRatio = data.ratio;
-              if (!f4t._rafReaderScroll) {
-                f4t._rafReaderScroll = requestAnimationFrame(() => {
-                  f4t._rafReaderScroll = 0;
-                  f4t.applyingRemoteScroll = true;
-                  const maxScroll = Math.max(0, mainScroll.scrollHeight - mainScroll.clientHeight);
-                  mainScroll.scrollTop = Math.round(Math.max(0, Math.min(1, f4t._pendingReaderRatio)) * maxScroll);
-                  f4t.applyingRemoteScroll = false;
-                });
-              }
+              applyRemoteReaderPosition({ page: data.page, pageOffset: data.pageOffset, ratio: data.ratio });
             } else if (data.type === 'LIB_SCROLL_SYNC' && typeof data.ratio === 'number') {
               if (state.accessMode !== 'host_only') break;
               if (state.view !== 'library' && typeof enterLibraryView === 'function') enterLibraryView(true);
@@ -5667,6 +5885,7 @@
         immersiveRestoreBtn.addEventListener('click', () => {
           document.body.classList.remove('pdf-immersive');
           topBarWrap.classList.remove('bar-hidden');
+          if (f4t.isHost) broadcastState();
         });
       }
       // Swipe up on top header in Reader View enters Full-Screen Immersive Reading on phone
@@ -5695,6 +5914,8 @@
             libType: libState.type,
             libLang: libState.lang,
             libSearch: libState.search || '',
+            hostName: getHostSelfName(),
+            hostAvatar: extractUserAvatar(f4t.me),
             ratio: libraryView.scrollTop / maxLib
           }
         });
@@ -5727,7 +5948,7 @@
           cmd: 'MESSAGE',
           protocol: 'TCP',
           to: recipients.join('|'),
-          data: Object.assign({ type: 'OPEN_BOOK' }, payload)
+          data: Object.assign({ type: 'OPEN_BOOK', hostName: getHostSelfName(), hostAvatar: extractUserAvatar(f4t.me) }, payload)
         });
       }
 
@@ -5776,7 +5997,8 @@
         return null;
       }
 
-      async function openIslamHousePdf(title, pdfUrl, fromSync) {
+      async function openIslamHousePdf(title, pdfUrl, fromSync, forceIframeIdx) {
+        const useIframeIdx = typeof forceIframeIdx === 'number' ? forceIframeIdx : -1;
         state.activeBookType = 'islamhouse';
         state.activeRemotePdfUrl = pdfUrl;
         state.activeRemoteTitle = title;
@@ -5787,17 +6009,27 @@
         headerTitle.textContent = title;
         sidebarTitle.textContent = title;
         cleanupActiveDocument();
+        const myToken = ++activeLoadToken;
         pdfLoader.classList.remove('hidden');
         pagesContainer.classList.add('hidden');
         loaderText.textContent = state.lang === 'bn' ? `খোলা হচ্ছে: ${title}...` : `Opening ${title}...`;
-        if (!fromSync) broadcastOpenBook({ bookType: 'islamhouse', title, pdfUrl });
 
-        state.activeSyncItem = { bookType: 'islamhouse', title, pdfUrl };
+        const syncPayload = {
+          bookType: 'islamhouse',
+          title,
+          pdfUrl,
+          engineMode: useIframeIdx >= 0 ? ('iframe_' + useIframeIdx) : 'synced',
+          iframeEngineIdx: useIframeIdx
+        };
+        state.activeSyncItem = syncPayload;
+        if (!fromSync) broadcastOpenBook(syncPayload);
 
-        // Dual-engine inline PDF viewer: skips wasted CORS timeout on islamhouse.com for 0ms instant open,
-        // otherwise tries fast PDF.js range stream first
+        const safeTitle = String(title || 'Book').replace(/</g, '&lt;');
+        const isBn = state.lang === 'bn';
+
+        // 1. Try direct PDF.js range stream for CORS-enabled PDFs when not forcing iframe
         const skipCorsStream = /islamhouse\.com/i.test(pdfUrl);
-        if (!skipCorsStream) {
+        if (useIframeIdx < 0 && !skipCorsStream) {
           try {
             const pdfjsLib = await ensurePdfJs();
             const loadingTask = pdfjsLib.getDocument({
@@ -5810,6 +6042,7 @@
               loadingTask.promise,
               new Promise((_, rej) => setTimeout(() => rej(new Error('stream_timeout')), 1100))
             ]);
+            if (myToken !== activeLoadToken) return;
             if (streamedDoc && streamedDoc.numPages > 0) {
               customPdfDoc = streamedDoc;
               state.nativeEmbedMode = false;
@@ -5824,11 +6057,176 @@
               buildChapterSidebar();
               populatePageSelect();
               buildCustomPdfSlots(streamedDoc);
+              if (f4t._pendingSyncAfterOpen) {
+                const pend = f4t._pendingSyncAfterOpen;
+                f4t._pendingSyncAfterOpen = null;
+                if (typeof pend.zoom === 'number' && pend.zoom !== state.zoom) {
+                  state.zoom = Math.max(60, Math.min(200, pend.zoom));
+                  resizeSlotsPreserveScroll();
+                }
+                applyRemoteReaderPosition(pend);
+              }
               return;
             }
           } catch (_) {}
         }
 
+        // 2. Native Synced Pages Renderer (same-origin page-by-page WebP stream inside #mainScroll)
+        // Guarantees 100% real-time page & scroll mirroring between Host and all View-Only users!
+        if (useIframeIdx < 0) {
+          state.nativeEmbedMode = false;
+          state.syncedPdfUrl = pdfUrl;
+          state.syncedPdfEnded = false;
+          state.syncedPdfPage1Ok = false;
+          document.body.classList.remove('native-embed-active');
+          if (mainScroll) mainScroll.classList.remove('native-pdf-mode');
+          pdfLoader.classList.add('hidden');
+          pagesContainer.classList.remove('hidden');
+          iosScrollTrack.classList.remove('hidden');
+
+          const syncBar = document.createElement('div');
+          syncBar.className = 'pdf-engine-bar';
+          syncBar.style.maxWidth = '780px';
+          syncBar.style.width = '100%';
+          syncBar.innerHTML = `
+            <span class="pdf-bar-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;flex:1;min-width:0;">${safeTitle}</span>
+            <div class="pdf-engine-actions">
+              <span class="pdf-engine-badge"><span class="pdf-sync-dot"></span>${isBn ? 'লাইভ সিঙ্ক' : 'Live Sync'}</span>
+              <button type="button" class="glass-btn pdf-switch-btn" title="Switch to Google Viewer">
+                <span>${isBn ? 'Google ভিউয়ার' : 'Google Viewer'}</span>
+              </button>
+              <button type="button" class="glass-btn pdf-full-btn" title="Full Screen Reading" aria-label="Full Screen">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                <span>${isBn ? 'ফুল স্ক্রিন' : 'Full'}</span>
+              </button>
+            </div>`;
+          pagesContainer.appendChild(syncBar);
+
+          syncBar.querySelector('.pdf-switch-btn').addEventListener('click', () => {
+            if (!canControlApp()) return;
+            openIslamHousePdf(title, pdfUrl, false, 0);
+          });
+          syncBar.querySelector('.pdf-full-btn').addEventListener('click', () => {
+            document.body.classList.add('pdf-immersive');
+            topBarWrap.classList.add('bar-hidden');
+            if (f4t.isHost) broadcastState();
+          });
+
+          computeBaseSlotWidth();
+          const loadSyncedPageImg = (slot) => {
+            if (!slot || slot.rendered || slot.loading || myToken !== activeLoadToken || state.syncedPdfEnded) return;
+            slot.loading = true;
+            const img = document.createElement('img');
+            img.className = 'synced-page-img';
+            img.alt = `${title} — Page ${slot.pageNum}`;
+            img.decoding = 'async';
+            img.loading = slot.pageNum <= 3 ? 'eager' : 'lazy';
+            img.referrerPolicy = 'no-referrer';
+            img.src = `https://wsrv.nl/?url=${encodeURIComponent(pdfUrl)}&page=${slot.pageNum - 1}&w=1100&output=webp&q=85`;
+            img.onload = () => {
+              if (myToken !== activeLoadToken) return;
+              slot.rendered = true;
+              slot.loading = false;
+              if (slot.pageNum === 1) state.syncedPdfPage1Ok = true;
+              if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                slot.aspect = img.naturalHeight / img.naturalWidth;
+                slot.el.style.height = `${Math.round(state.slotWidth * slot.aspect)}px`;
+              }
+              img.classList.add('ready');
+              if (slot.spinner) slot.spinner.remove();
+            };
+            img.onerror = () => {
+              if (myToken !== activeLoadToken) return;
+              slot.loading = false;
+              if (slot.pageNum === 1 && !state.syncedPdfPage1Ok) {
+                openIslamHousePdf(title, pdfUrl, true, 0);
+                return;
+              }
+              state.syncedPdfEnded = true;
+              const finalCount = Math.max(1, slot.pageNum - 1);
+              while (slots.length > finalCount) {
+                const removed = slots.pop();
+                if (removed && removed.el) removed.el.remove();
+              }
+              state.totalPages = slots.length;
+              updateBookMetaUI();
+              populatePageSelect();
+            };
+            slot.el.appendChild(img);
+          };
+
+          const ensureSyncedSlots = (targetCount) => {
+            if (myToken !== activeLoadToken || state.syncedPdfEnded) return;
+            const capped = Math.min(240, Math.max(1, targetCount));
+            const frag = document.createDocumentFragment();
+            let added = 0;
+            for (let p = slots.length + 1; p <= capped; p++) {
+              const slotEl = document.createElement('div');
+              slotEl.className = 'page-slot';
+              slotEl.dataset.page = String(p);
+              slotEl.style.width = `${state.slotWidth}px`;
+              slotEl.style.height = `${Math.round(state.slotWidth * DEFAULT_PAGE_ASPECT)}px`;
+              const spinner = document.createElement('div');
+              spinner.className = 'page-loading';
+              spinner.innerHTML = `<span class="page-num-pill">${p}</span>`;
+              slotEl.appendChild(spinner);
+              const slotObj = { pageNum: p, el: slotEl, spinner, rendered: false, loading: false, aspect: DEFAULT_PAGE_ASPECT };
+              slots.push(slotObj);
+              frag.appendChild(slotEl);
+              if (customObserver) customObserver.observe(slotEl);
+              added++;
+            }
+            if (added > 0) {
+              pagesContainer.appendChild(frag);
+              state.totalPages = slots.length;
+              pageCountPill.textContent = state.syncedPdfEnded
+                ? (isBn ? `${state.totalPages} পৃষ্ঠা` : `${state.totalPages} Pages`)
+                : (isBn ? `${state.totalPages}+ পৃষ্ঠা` : `${state.totalPages}+ Pages`);
+              populatePageSelect();
+            }
+          };
+          window._ensureSyncedPdfSlots = ensureSyncedSlots;
+
+          customObserver = new IntersectionObserver((entries) => {
+            if (myToken !== activeLoadToken) return;
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const pNum = Number(entry.target.dataset.page) || 1;
+              const slotObj = slots[pNum - 1];
+              if (slotObj) loadSyncedPageImg(slotObj);
+              if (!state.syncedPdfEnded && pNum >= slots.length - 4) {
+                ensureSyncedSlots(slots.length + 10);
+              }
+            }
+          }, { root: mainScroll, rootMargin: '1100px 0px', threshold: 0.01 });
+
+          const pend = f4t._pendingSyncAfterOpen;
+          const initSlots = (pend && typeof pend.page === 'number') ? Math.max(12, pend.page + 6) : 12;
+          ensureSyncedSlots(initSlots);
+          state.page = 1;
+          mainScroll.scrollTop = 0;
+          updateBookMetaUI();
+          buildChapterSidebar();
+          populatePageSelect();
+          if (slots[0]) loadSyncedPageImg(slots[0]);
+          if (slots[1]) loadSyncedPageImg(slots[1]);
+
+          if (pend) {
+            f4t._pendingSyncAfterOpen = null;
+            if (typeof pend.immersive === 'boolean') {
+              document.body.classList.toggle('pdf-immersive', pend.immersive);
+              topBarWrap.classList.toggle('bar-hidden', pend.immersive);
+            }
+            if (typeof pend.zoom === 'number' && pend.zoom !== state.zoom) {
+              state.zoom = Math.max(60, Math.min(200, pend.zoom));
+              resizeSlotsPreserveScroll();
+            }
+            applyRemoteReaderPosition(pend);
+          }
+          return;
+        }
+
+        // 3. Fallback Iframe Viewers (Google Viewer / Drive Viewer / Direct PDF)
         state.nativeEmbedMode = true;
         document.body.classList.add('native-embed-active');
         if (mainScroll) mainScroll.classList.add('native-pdf-mode');
@@ -5838,27 +6236,25 @@
         pagesContainer.classList.remove('hidden');
         iosScrollTrack.classList.add('hidden');
 
-        const safeTitle = String(title || 'Book').replace(/</g, '&lt;');
-        const isBn = state.lang === 'bn';
         const engines = [
           { name: 'Google Viewer', build: (u) => `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(u)}` },
           { name: 'Drive Viewer', build: (u) => `https://drive.google.com/viewerng/viewer?embedded=true&url=${encodeURIComponent(u)}` },
           { name: 'Direct PDF', build: (u) => `${u}#toolbar=0&navpanes=0&view=FitH` }
         ];
-        let engineIdx = 0;
+        let engineIdx = Math.max(0, useIframeIdx) % engines.length;
 
         const bar = document.createElement('div');
         bar.className = 'pdf-engine-bar';
         bar.innerHTML = `
           <span class="pdf-bar-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;flex:1;min-width:0;">${safeTitle}</span>
           <div class="pdf-engine-actions">
-            <span class="pdf-engine-badge">${engines[0].name}</span>
+            <span class="pdf-engine-badge">${engines[engineIdx].name}</span>
             <button type="button" class="glass-btn pdf-reload-btn" title="Reload PDF">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
               <span>${isBn ? 'রিলোড' : 'Reload'}</span>
             </button>
             <button type="button" class="glass-btn accent-btn pdf-switch-btn" title="Switch Viewer">
-              <span>${isBn ? 'ভিউয়ার' : 'Switch'}</span>
+              <span>${isBn ? 'লাইভ সিঙ্ক' : 'Live Sync'}</span>
             </button>
             <button type="button" class="glass-btn pdf-full-btn" title="Full Screen Reading" aria-label="Full Screen">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
@@ -5897,30 +6293,31 @@
           setTimeout(() => overlay.classList.add('done'), 1800);
         });
         bar.querySelector('.pdf-switch-btn').addEventListener('click', () => {
-          loadEngine(engineIdx + 1);
-          showToast(`${engines[engineIdx].name}`);
+          if (!canControlApp()) return;
+          openIslamHousePdf(title, pdfUrl, false, -1);
         });
         const fullBtn = bar.querySelector('.pdf-full-btn');
         if (fullBtn) {
           fullBtn.addEventListener('click', () => {
             document.body.classList.add('pdf-immersive');
             topBarWrap.classList.add('bar-hidden');
+            if (f4t.isHost) broadcastState();
           });
         }
-        // Swipe up on the PDF control bar or top bar on phone enters full-screen reading immediately
         let barTouchY = 0;
         bar.addEventListener('touchstart', (e) => { if (e.touches[0]) barTouchY = e.touches[0].clientY; }, { passive: true });
         bar.addEventListener('touchend', (e) => {
           if (e.changedTouches[0] && (barTouchY - e.changedTouches[0].clientY) > 18) {
             document.body.classList.add('pdf-immersive');
             topBarWrap.classList.add('bar-hidden');
+            if (f4t.isHost) broadcastState();
           }
         }, { passive: true });
 
         wrap.appendChild(overlay);
         wrap.appendChild(iframe);
         pagesContainer.appendChild(wrap);
-        loadEngine(0);
+        loadEngine(engineIdx);
 
         updateBookMetaUI();
         buildChapterSidebar();
@@ -6501,7 +6898,7 @@
         }
 
         libUploadBtn.addEventListener('click', triggerUploadPicker);
-        backToLibraryBtn.addEventListener('click', enterLibraryView);
+        backToLibraryBtn.addEventListener('click', () => enterLibraryView(false));
 
 
         // IslamHouse Category Tabs (Books PDF default + Articles, Fatwa, Audios, Videos, Quran, Posters)
@@ -6649,6 +7046,16 @@
             if (viewOnlySwitch) viewOnlySwitch.classList.toggle('on', isLockedMode);
             if (viewOnlyTitle) viewOnlyTitle.textContent = isBn ? 'ভিউ অনলি (স্ক্রিন লক)' : 'View Only (Lock Screen)';
           }
+          const hostNameRow = document.getElementById('settingsHostNameRow');
+          const hostNameTitle = document.getElementById('settingsHostNameTitle');
+          const hostNameInput = document.getElementById('settingsHostNameInput');
+          if (hostNameRow) hostNameRow.classList.toggle('hidden', !canManageAccess());
+          if (hostNameTitle) hostNameTitle.textContent = isBn ? 'হোস্টের নাম' : 'Host Name';
+          if (hostNameInput && document.activeElement !== hostNameInput) {
+            const autoName = extractUserName(f4t.me);
+            hostNameInput.value = String(readStore('la_host_name', '') || autoName || '');
+            hostNameInput.placeholder = isBn ? 'আপনার নাম লিখুন' : 'Your name';
+          }
           if (settingsRoomBtn) settingsRoomBtn.classList.toggle('hidden', !canManageAccess());
           if (settingsAddPdfBtn) settingsAddPdfBtn.classList.toggle('hidden', !canControlApp());
         }
@@ -6716,6 +7123,24 @@
             setAccessMode(nextMode, true);
             syncSettingsModalUI();
           });
+        }
+        const settingsHostNameInput = document.getElementById('settingsHostNameInput');
+        if (settingsHostNameInput) {
+          let hostNameTimer = null;
+          const commitHostName = () => {
+            const val = settingsHostNameInput.value.trim().slice(0, 32);
+            writeStore('la_host_name', val);
+            if (f4t.isHost) {
+              f4t.hostName = val || extractUserName(f4t.me);
+              applyPermissionsUI();
+              broadcastState();
+            }
+          };
+          settingsHostNameInput.addEventListener('input', () => {
+            clearTimeout(hostNameTimer);
+            hostNameTimer = setTimeout(commitHostName, 220);
+          });
+          settingsHostNameInput.addEventListener('change', commitHostName);
         }
         if (settingsRoomBtn) {
           settingsRoomBtn.addEventListener('click', () => {
