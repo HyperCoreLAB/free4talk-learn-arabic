@@ -2332,19 +2332,6 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
     }
 
-    /* Cleanly masks Google Viewer's disabled external pop-out corner icon */
-    .iframe-popout-mask {
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 44px;
-      height: 44px;
-      background: #323639;
-      z-index: 3;
-      pointer-events: auto;
-      border-bottom-left-radius: 10px;
-    }
-
     .iframe-loader-overlay {
       position: absolute;
       inset: 0;
@@ -2746,6 +2733,93 @@
       }
     }
 
+
+    /* 100% iOS 27 Liquid Glass Back Button (Header + Full-Screen Floating Circle) */
+    #backToLibraryBtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 28px;
+      padding: 0 10px 0 7px !important;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 0.5px solid rgba(15, 23, 42, 0.10);
+      color: #007aff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.12s ease, background 0.14s ease;
+    }
+    [data-theme="dark"] #backToLibraryBtn {
+      background: rgba(58, 58, 62, 0.78);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #0a84ff;
+    }
+    #backToLibraryBtn:active { transform: scale(0.92); }
+
+    #immersiveBackBtn {
+      position: fixed;
+      top: 8px;
+      left: 10px;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      z-index: 66;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(10px) saturate(165%);
+      -webkit-backdrop-filter: blur(10px) saturate(165%);
+      color: #007aff;
+      box-shadow:
+        0 6px 18px rgba(15, 23, 42, 0.18),
+        0 1px 2px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      cursor: pointer;
+      transform: translate3d(-48px, 0, 0) scale(0.88);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.18s ease-out, opacity 0.14s ease;
+    }
+    [data-theme="dark"] #immersiveBackBtn {
+      background: rgba(36, 36, 40, 0.88);
+      border-color: rgba(255, 255, 255, 0.20);
+      color: #0a84ff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    body.view-reader.pdf-immersive #immersiveBackBtn {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 0.94;
+      pointer-events: auto;
+    }
+    #immersiveBackBtn:active { transform: scale(0.90); }
+
+    /* Mobile GPU Scroll Performance & Zero-Lag Compositing */
+    #bookGrid {
+      contain: layout style;
+    }
+    @media (max-width: 768px) {
+      #backToLibraryBtn {
+        width: 28px;
+        height: 28px;
+        padding: 0 !important;
+        justify-content: center;
+      }
+      #topHeader,
+      .lib-tabs,
+      .lib-search-wrap,
+      .lib-lang-trigger,
+      #libUploadBtn,
+      .pdf-engine-bar {
+        backdrop-filter: blur(8px) saturate(150%) !important;
+        -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
+      }
+    }
+
   </style>
 </head>
 <body class="view-library">
@@ -2851,6 +2925,9 @@
           </div>
         </div>
       </header>
+      <button id="immersiveBackBtn" type="button" title="Back to Library" aria-label="Back to Library">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
       <button id="immersiveRestoreBtn" type="button" title="Show Controls" aria-label="Show Controls">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         <span id="immersiveRestoreLabel">Show Bar</span>
@@ -5326,6 +5403,13 @@
         return 'en';
       }
 
+      const immersiveBackBtn = document.getElementById('immersiveBackBtn');
+      if (immersiveBackBtn) {
+        immersiveBackBtn.addEventListener('click', () => {
+          document.body.classList.remove('pdf-immersive');
+          enterLibraryView();
+        });
+      }
       const immersiveRestoreBtn = document.getElementById('immersiveRestoreBtn');
       if (immersiveRestoreBtn) {
         immersiveRestoreBtn.addEventListener('click', () => {
@@ -5523,18 +5607,14 @@
         iframe.setAttribute('loading', 'eager');
 
         const badgeEl = bar.querySelector('.pdf-engine-badge');
-        const popMask = document.createElement('div');
-        popMask.className = 'iframe-popout-mask';
-        popMask.title = safeTitle;
 
         function loadEngine(idx) {
           engineIdx = idx % engines.length;
           overlay.classList.remove('done');
           const eng = engines[engineIdx];
           if (badgeEl) badgeEl.textContent = eng.name;
-          popMask.style.display = engineIdx === 2 ? 'none' : 'block';
           iframe.src = eng.build(pdfUrl);
-          setTimeout(() => overlay.classList.add('done'), 2600);
+          setTimeout(() => overlay.classList.add('done'), 1500);
         }
 
         iframe.addEventListener('load', () => overlay.classList.add('done'));
@@ -5542,7 +5622,7 @@
           overlay.classList.remove('done');
           const bust = (pdfUrl.includes('?') ? '&' : '?') + '_r=' + Date.now();
           iframe.src = engines[engineIdx].build(pdfUrl + (engineIdx === 2 ? '' : bust));
-          setTimeout(() => overlay.classList.add('done'), 3200);
+          setTimeout(() => overlay.classList.add('done'), 1800);
         });
         bar.querySelector('.pdf-switch-btn').addEventListener('click', () => {
           loadEngine(engineIdx + 1);
@@ -5566,7 +5646,6 @@
         }, { passive: true });
 
         wrap.appendChild(overlay);
-        wrap.appendChild(popMask);
         wrap.appendChild(iframe);
         pagesContainer.appendChild(wrap);
         loadEngine(0);
@@ -5764,7 +5843,7 @@
 
       function buildPdfCoverImageUrl(pdfUrl) {
         if (!pdfUrl || !/^https?:\/\//i.test(pdfUrl)) return '';
-        return `https://wsrv.nl/?url=${encodeURIComponent(pdfUrl)}&page=0&w=340&output=webp&q=78`;
+        return `https://wsrv.nl/?url=${encodeURIComponent(pdfUrl)}&page=0&w=280&output=webp&q=72`;
       }
 
       function attachCoverImage(thumbEl, primaryUrl, fallbackPdfUrl, altText, eagerLoad) {
