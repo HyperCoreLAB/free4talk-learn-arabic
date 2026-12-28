@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="ar" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -4033,16 +4033,11 @@
 
       function detectLocalPrayerLangCode(ignoreSaved) {
         if (!ignoreSaved) {
-          const _savedPrayer = readStore('la_prayer_lang', 'auto');
+          const _savedPrayer = readStore('la_prayer_lang', 'ar');
           if (_savedPrayer && _savedPrayer !== 'auto' && PRAYER_I18N[_savedPrayer]) return _savedPrayer;
         }
         const _netAutoLang = (typeof getNetworkDetectedLang === 'function') ? getNetworkDetectedLang() : '';
         if (_netAutoLang && PRAYER_I18N[_netAutoLang]) return _netAutoLang;
-        // 0. Honor explicit user selection in Settings (unless requesting raw auto-detection)
-        if (!ignoreSaved) {
-          const saved = readStore('la_prayer_lang', 'auto');
-          if (saved && saved !== 'auto' && PRAYER_I18N[saved]) return saved;
-        }
         // 1. Prioritize local timezone first (reliable across Free4Talk WebRTC & en-US browsers)
         try {
           const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -4291,25 +4286,23 @@
         try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
       }
 
+      // One-time default-to-Arabic initialization (preserves any subsequent user choice)
+      if (!readStore('la_default_lang_v2_ar', false)) {
+        writeStore('la_default_lang_v2_ar', true);
+        writeStore('la_pdf_lang', 'ar');
+        writeStore('la_ih_lang', 'ar');
+        writeStore('la_prayer_lang', 'ar');
+      }
+
       const state = {
         page: Math.max(1, Math.min(DEFAULT_TOTAL_PAGES, Number(readStore('la_pdf_page', 1)) || 1)),
         totalPages: DEFAULT_TOTAL_PAGES,
         zoom: Math.max(60, Math.min(200, Number(readStore('la_pdf_zoom', 100)) || 100)),
         theme: readStore('la_pdf_theme', 'light'),
         lang: (() => {
-          const tz = getLocalTimezoneName();
-          const lastTz = readStore('la_last_tz', '');
-          const autoLang = detectUiLangFromTimezone();
-          if (tz && tz !== lastTz) {
-            writeStore('la_last_tz', tz);
-            writeStore('la_pdf_lang', 'auto');
-            writeStore('la_ih_lang', null);
-            writeStore('la_prayer_lang', 'auto');
-            return autoLang;
-          }
-          const saved = readStore('la_pdf_lang', 'auto');
-          if (!saved || saved === 'auto') return autoLang;
-          return UI_I18N[saved] ? saved : autoLang;
+          const saved = readStore('la_pdf_lang', 'ar');
+          if (saved === 'auto') return detectUiLangFromTimezone();
+          return UI_I18N[saved] ? saved : 'ar';
         })(),
         accessMode: readStore('la_access_mode', 'host_only') === 'everyone' ? 'everyone' : 'host_only',
         allowDownload: readStore('la_allow_download', true) !== false,
@@ -4698,11 +4691,11 @@
           hostInfo.avatar
             ? `<img class="toast-avatar" style="width:18px;height:18px;" src="${hostInfo.avatar}" alt="${safeHostName}" referrerpolicy="no-referrer" />`
             : `<span class="toast-avatar-fallback" style="width:18px;height:18px;font-size:9px;">${safeHostName.charAt(0) || 'H'}</span>`
-        }<span>${isBn ? `ভিউ অনলি • ${safeHostName}` : `View Only • ${safeHostName}`}</span></span>`;
+        }<span>${state.lang === 'ar' ? `للعرض فقط • ${safeHostName}` : (isBn ? `ভিউ অনলি • ${safeHostName}` : `View Only • ${safeHostName}`)}</span></span>`;
 
         sidebarAccessText.textContent = state.accessMode === 'host_only'
-          ? (isBn ? 'নিয়ন্ত্রণ: শুধু হোস্ট' : 'Access: Only Host')
-          : (isBn ? 'নিয়ন্ত্রণ: সবাই' : 'Access: Everyone');
+          ? (state.lang === 'ar' ? 'التحكم: المضيف فقط' : (isBn ? 'নিয়ন্ত্রণ: শুধু হোস্ট' : 'Access: Only Host'))
+          : (state.lang === 'ar' ? 'التحكم: الجميع' : (isBn ? 'নিয়ন্ত্রণ: সবাই' : 'Access: Everyone'));
 
         libUploadBtn.classList.toggle('hidden', locked);
         document.body.classList.toggle('viewer-locked', locked);
@@ -4716,13 +4709,18 @@
         }
         if (livePill && locked) {
           const initialChar = (hostInfo.name.charAt(0) || 'H').toUpperCase();
+          const isAr = state.lang === 'ar';
           const pillText = hostInfo.hasRealName
-            ? (isBn
-              ? `ভিউ অনলি • শুধু ${safeHostName} (হোস্ট) স্ক্রিন সরাতে পারবেন`
-              : `View Only • Only ${safeHostName} (Host) can move screen`)
-            : (isBn
-              ? 'ভিউ অনলি • শুধু হোস্ট স্ক্রিন সরাতে পারবেন'
-              : 'View Only • Only Host can move screen');
+            ? (isAr
+              ? `للعرض فقط • يمكن لـ ${safeHostName} (المضيف) فقط تحريك الشاشة`
+              : (isBn
+                ? `ভিউ অনলি • শুধু ${safeHostName} (হোস্ট) স্ক্রিন সরাতে পারবেন`
+                : `View Only • Only ${safeHostName} (Host) can move screen`))
+            : (isAr
+              ? 'للعرض فقط • يمكن للمضيف فقط تحريك الشاشة'
+              : (isBn
+                ? 'ভিউ অনলি • শুধু হোস্ট স্ক্রিন সরাতে পারবেন'
+                : 'View Only • Only Host can move screen'));
           livePill.innerHTML = `${
             hostInfo.avatar
               ? `<img class="toast-avatar" style="width:20px;height:20px;" src="${hostInfo.avatar}" alt="${safeHostName}" referrerpolicy="no-referrer" />`
@@ -4843,10 +4841,12 @@
 
       function applyLang(l, opts) {
         const persist = !opts || opts.persist !== false;
-        const resolved = (l === 'auto' || !l) ? detectUiLangFromTimezone() : (UI_I18N[l] ? l : 'en');
+        const resolved = l === 'auto' ? detectUiLangFromTimezone() : (UI_I18N[l] ? l : 'ar');
         state.lang = resolved;
+        document.documentElement.lang = resolved;
         const t = getUiPack(resolved);
         const isBn = resolved === 'bn';
+        const isAr = resolved === 'ar';
         const localTzLang = detectUiLangFromTimezone();
         const altShort = resolved === 'en' ? (getUiPack(localTzLang !== 'en' ? localTzLang : 'bn').short) : 'EN';
         if (langBtn) langBtn.textContent = altShort;
@@ -4873,21 +4873,31 @@
         sidebarUploadText.textContent = t.addPdf;
         resetDefaultText.textContent = t.discardPdf;
         mobThemeLabel.textContent = state.theme === 'light' ? t.light : state.theme === 'sepia' ? t.sepia : t.dark;
-        dropTitle.textContent = isBn ? 'খুলতে পিডিএফ এখানে ছাড়ুন' : 'Drop PDF to open';
-        dropSub.textContent = isBn ? 'যেকোনো পিডিএফ ফাইল সমর্থিত' : 'Any PDF file supported';
-        accessModalTitle.textContent = isBn ? 'রুম কন্ট্রোল মোড' : 'Room Control Mode';
-        accessModalSub.textContent = isBn
-          ? 'কে পৃষ্ঠা নিয়ন্ত্রণ এবং পিডিএফ যোগ বা বাদ দিতে পারবে তা বেছে নিন।'
-          : 'Choose who can control pages and add or discard PDFs.';
-        optHostTitle.textContent = isBn ? 'শুধু হোস্ট (ভিউ অনলি)' : 'Only Host (View Only)';
-        optHostTag.textContent = isBn ? 'সিঙ্কড' : 'Synced';
-        optHostDesc.textContent = isBn
-          ? 'শুধু হোস্ট পিডিএফ যোগ/বাদ, স্ক্রল ও জুম করতে পারবেন। বাকিরা শুধু দেখতে পারবেন।'
-          : 'Only the Host can add/discard PDFs, scroll, and zoom. Everyone else watches in View-Only mode.';
-        optEveryoneTitle.textContent = isBn ? 'সবাই (Everyone)' : 'Everyone';
-        optEveryoneDesc.textContent = isBn
-          ? 'রুমের সবাই স্বাধীনভাবে স্ক্রল, জুম এবং পিডিএফ যোগ বা বাদ দিতে পারবেন।'
-          : 'Everyone in the room can freely scroll, zoom, and add or discard PDFs.';
+        dropTitle.textContent = isAr ? 'أفلت ملف PDF هنا للفتح' : (isBn ? 'খুলতে পিডিএফ এখানে ছাড়ুন' : 'Drop PDF to open');
+        dropSub.textContent = isAr ? 'يدعم جميع ملفات PDF' : (isBn ? 'যেকোনো পিডিএফ ফাইল সমর্থিত' : 'Any PDF file supported');
+        accessModalTitle.textContent = isAr ? 'وضع التحكم في الغرفة' : (isBn ? 'রুম কন্ট্রোল মোড' : 'Room Control Mode');
+        accessModalSub.textContent = isAr
+          ? 'اختر من يمكنه التحكم في الصفحات وإضافة أو إزالة ملفات PDF.'
+          : (isBn
+            ? 'কে পৃষ্ঠা নিয়ন্ত্রণ এবং পিডিএফ যোগ বা বাদ দিতে পারবে তা বেছে নিন।'
+            : 'Choose who can control pages and add or discard PDFs.');
+        optHostTitle.textContent = isAr ? 'المضيف فقط (للعرض فقط)' : (isBn ? 'শুধু হোস্ট (ভিউ অনলি)' : 'Only Host (View Only)');
+        optHostTag.textContent = isAr ? 'متزامن' : (isBn ? 'সিঙ্কড' : 'Synced');
+        optHostDesc.textContent = isAr
+          ? 'يمكن للمضيف فقط إضافة أو إزالة الملفات وتقليب الصفحات والتكبير. البقية يشاهدون فقط.'
+          : (isBn
+            ? 'শুধু হোস্ট পিডিএফ যোগ/বাদ, স্ক্রল ও জুম করতে পারবেন। বাকিরা শুধু দেখতে পারবেন।'
+            : 'Only the Host can add/discard PDFs, scroll, and zoom. Everyone else watches in View-Only mode.');
+        optEveryoneTitle.textContent = isAr ? 'الجميع' : (isBn ? 'সবাই (Everyone)' : 'Everyone');
+        optEveryoneDesc.textContent = isAr
+          ? 'يمكن للجميع في الغرفة التصفح والتكبير وإضافة أو إزالة ملفات PDF بحرية.'
+          : (isBn
+            ? 'রুমের সবাই স্বাধীনভাবে স্ক্রল, জুম এবং পিডিএফ যোগ বা বাদ দিতে পারবেন।'
+            : 'Everyone in the room can freely scroll, zoom, and add or discard PDFs.');
+
+        const _bmLbl = document.getElementById('bookModeLabel');
+        if (_bmLbl) _bmLbl.textContent = state.bookFlipMode ? (isAr ? 'كتاب' : (isBn ? 'বই' : 'Book')) : (isAr ? 'تمرير' : (isBn ? 'স্ক্রল' : 'Scroll'));
+        if (typeof updateBookFolioUI === 'function') updateBookFolioUI();
 
         if (libraryView) libraryView.setAttribute('dir', t.rtl ? 'rtl' : 'ltr');
         if (persist) writeStore('la_pdf_lang', l === 'auto' ? 'auto' : state.lang);
@@ -5508,10 +5518,13 @@
         const total = Math.max(1, state.totalPages || slots.length || 1);
         const cur = Math.max(1, Math.min(total, state.page || 1));
         const isBn = state.lang === 'bn';
+        const isAr = state.lang === 'ar';
         if (folioText) {
-          folioText.textContent = isBn
-            ? `পৃষ্ঠা ${cur} / ${total}${state.syncedPdfUrl && !state.syncedPdfEnded ? '+' : ''}`
-            : `Page ${cur} of ${total}${state.syncedPdfUrl && !state.syncedPdfEnded ? '+' : ''}`;
+          folioText.textContent = isAr
+            ? `صفحة ${cur} من ${total}${state.syncedPdfUrl && !state.syncedPdfEnded ? '+' : ''}`
+            : (isBn
+              ? `পৃষ্ঠা ${cur} / ${total}${state.syncedPdfUrl && !state.syncedPdfEnded ? '+' : ''}`
+              : `Page ${cur} of ${total}${state.syncedPdfUrl && !state.syncedPdfEnded ? '+' : ''}`);
         }
         if (folioFill) {
           folioFill.style.width = `${Math.round((cur / total) * 100)}%`;
@@ -5576,8 +5589,9 @@
         const btn = document.getElementById('bookModeToggleBtn');
         const lbl = document.getElementById('bookModeLabel');
         const isBn = state.lang === 'bn';
+        const isAr = state.lang === 'ar';
         if (btn) btn.classList.toggle('active', state.bookFlipMode);
-        if (lbl) lbl.textContent = state.bookFlipMode ? (isBn ? 'বই' : 'Book') : (isBn ? 'স্ক্রল' : 'Scroll');
+        if (lbl) lbl.textContent = state.bookFlipMode ? (isAr ? 'كتاب' : (isBn ? 'বই' : 'Book')) : (isAr ? 'تمرير' : (isBn ? 'স্ক্রল' : 'Scroll'));
         if (slots.length && !state.nativeEmbedMode) {
           if (state.bookFlipMode) {
             renderBookFlipPage(state.page || 1);
@@ -6406,7 +6420,7 @@
       const ihCache = new Map();
       const libState = {
         type: 'books',
-        lang: 'en',
+        lang: 'ar',
         page: 1,
         hasMore: false,
         loading: false,
@@ -6417,11 +6431,9 @@
       let activeFetchId = 0;
 
       function getInitialLibraryLang() {
-        const saved = readStore('la_ih_lang', null);
+        const saved = readStore('la_ih_lang', 'ar');
         if (saved && ISLAMHOUSE_LANGS.some((l) => l.code === saved)) return saved;
-        const detected = detectLocalPrayerLangCode();
-        if (ISLAMHOUSE_LANGS.some((l) => l.code === detected)) return detected;
-        return 'en';
+        return 'ar';
       }
 
       const immersiveBackBtn = document.getElementById('immersiveBackBtn');
@@ -7819,7 +7831,7 @@
 
         function renderSettingsUiLangList() {
           if (!setUiLangList) return;
-          const saved = readStore('la_pdf_lang', 'auto') || 'auto';
+          const saved = readStore('la_pdf_lang', 'ar') || 'ar';
           const autoUiCode = detectUiLangFromTimezone();
           const autoUiName = getUiPack(autoUiCode).name;
           const items = [{ code: 'auto', label: `Auto (${autoUiName})` }].concat(
@@ -7849,7 +7861,7 @@
 
         function renderSettingsPrayerLangList(query) {
           if (!setPrayerLangList) return;
-          const saved = readStore('la_prayer_lang', 'auto') || 'auto';
+          const saved = readStore('la_prayer_lang', 'ar') || 'ar';
           const autoCode = detectLocalPrayerLangCode(true);
           const autoName = (PRAYER_I18N[autoCode] && PRAYER_I18N[autoCode].name) ? PRAYER_I18N[autoCode].name : 'English';
           const q = (query || '').trim().toLowerCase();
@@ -8192,36 +8204,21 @@
           if (geo.tz) window._netTimezone = geo.tz;
           writeStore('la_last_net_country', geo.country);
 
-          const rawLang = NETWORK_COUNTRY_LANG_MAP[geo.country] || 'en';
-          const uiLang = UI_I18N[rawLang] ? rawLang : 'en';
-          const ihLang = ISLAMHOUSE_LANGS.some((l) => l.code === rawLang) ? rawLang : 'en';
+          const rawLang = NETWORK_COUNTRY_LANG_MAP[geo.country] || 'ar';
+          const uiLang = UI_I18N[rawLang] ? rawLang : 'ar';
 
-          if (countryChanged) {
-            writeStore('la_pdf_lang', 'auto');
-            writeStore('la_ih_lang', null);
-            writeStore('la_prayer_lang', 'auto');
+          // Only auto-switch language if the user explicitly chose Auto in Settings
+          const savedUiPref = readStore('la_pdf_lang', 'ar');
+          if (savedUiPref === 'auto' && state.lang !== uiLang) {
+            applyLang(uiLang, { persist: false });
           }
 
-          const savedUiPref = readStore('la_pdf_lang', 'auto');
-          if (countryChanged || !savedUiPref || savedUiPref === 'auto') {
-            if (state.lang !== uiLang) {
-              applyLang(uiLang, { persist: false });
-            }
-          }
-
-          const savedIhPref = readStore('la_ih_lang', null);
-          if (countryChanged || !savedIhPref) {
-            if (libLangSelect && libState.lang !== ihLang) {
-              libLangSelect.value = ihLang;
-              if (typeof window.syncIosLangPickerUI === 'function') window.syncIosLangPickerUI(ihLang);
-              fetchIslamHouseBooks(ihLang, 1, false, libState.type);
-            }
-          }
-
-          // Refresh Salat reminder text & local clock to match detected network country
+          // Refresh local clock (and Salat reminder only if set to Auto)
           try {
             if (typeof updateLocalTimePill === 'function') updateLocalTimePill();
-            if (typeof renderPrayerReminder === 'function') renderPrayerReminder(detectLocalPrayerLangCode());
+            if (readStore('la_prayer_lang', 'ar') === 'auto' && typeof renderPrayerReminder === 'function') {
+              renderPrayerReminder(detectLocalPrayerLangCode());
+            }
           } catch (_) {}
         }, 150);
       }
@@ -8239,7 +8236,7 @@
       applyTheme(state.theme);
       zoomResetBtn.textContent = `${state.zoom}%`;
       mobZoomResetBtn.textContent = `${state.zoom}%`;
-      applyLang(readStore('la_pdf_lang', 'auto') || 'auto', { persist: false });
+      applyLang(readStore('la_pdf_lang', 'ar') || 'ar', { persist: false });
       initLibraryUI();
 
       // Quietly prefetch Learn Arabic PDF in background for <50ms open when user clicks its thumbnail
