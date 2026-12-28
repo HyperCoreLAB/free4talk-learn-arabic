@@ -3008,6 +3008,205 @@
     #settingsAboutBtn .ios-set-row-chev {
       transition: transform 0.16s ease;
     }
+    /* Realistic Hardcover Book Spine & Paper Page Aesthetics */
+    .book-thumb:not(.is-video-thumb):not(.is-audio-thumb):not(.is-poster-thumb)::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 14px;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.24) 0%, rgba(255, 255, 255, 0.22) 28%, rgba(0, 0, 0, 0.10) 52%, transparent 100%);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .book-card {
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08), 3px 0 0 -1px rgba(255, 255, 255, 0.9), 4px 0 0 -1px rgba(15, 23, 42, 0.08);
+    }
+
+    .pdf-page-slot {
+      background: #fdfbf6 !important;
+      border-radius: 4px 10px 10px 4px !important;
+      box-shadow:
+        0 10px 28px rgba(15, 23, 42, 0.14),
+        3px 3px 0 -1px #f3efe6,
+        4px 4px 0 -1px rgba(15, 23, 42, 0.10),
+        6px 6px 0 -2px #eae4d8,
+        7px 7px 0 -2px rgba(15, 23, 42, 0.08) !important;
+    }
+    [data-theme="sepia"] .pdf-page-slot {
+      background: #f4ead5 !important;
+      box-shadow:
+        0 10px 28px rgba(68, 48, 22, 0.16),
+        3px 3px 0 -1px #eadcc0,
+        4px 4px 0 -1px rgba(68, 48, 22, 0.12) !important;
+    }
+    [data-theme="dark"] .pdf-page-slot {
+      background: #1b1b1f !important;
+      box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.55),
+        3px 3px 0 -1px #26262c,
+        4px 4px 0 -1px rgba(255, 255, 255, 0.08) !important;
+    }
+    .pdf-page-slot::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 24px;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.14) 0%, rgba(15, 23, 42, 0.05) 35%, rgba(255, 255, 255, 0.18) 55%, transparent 100%);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Real Book Page-Flip Mode (Single Full-Height Book Leaf + 3D Page Turn) */
+    body.view-reader.book-flip-mode:not(.native-embed-active) #mainScroll {
+      overflow: hidden !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 46px 12px 34px 12px;
+      perspective: 1800px;
+    }
+    body.view-reader.book-flip-mode.pdf-immersive:not(.native-embed-active) #mainScroll {
+      padding: 12px 10px 30px 10px;
+    }
+    body.view-reader.book-flip-mode:not(.native-embed-active) #pagesContainer {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 0;
+      gap: 6px;
+    }
+    body.view-reader.book-flip-mode:not(.native-embed-active) .pdf-engine-bar {
+      display: none !important;
+    }
+    body.view-reader.book-flip-mode:not(.native-embed-active) #iosScrollTrack {
+      display: none !important;
+    }
+    body.view-reader.book-flip-mode:not(.native-embed-active) .pdf-page-slot {
+      display: none !important;
+      content-visibility: visible !important;
+    }
+    body.view-reader.book-flip-mode:not(.native-embed-active) .pdf-page-slot.book-active {
+      display: block !important;
+      transform-style: preserve-3d;
+    }
+    @keyframes bookFlipNext {
+      0% { opacity: 0.35; transform: rotateY(16deg) translateX(26px) scale(0.975); }
+      100% { opacity: 1; transform: rotateY(0deg) translateX(0) scale(1); }
+    }
+    @keyframes bookFlipPrev {
+      0% { opacity: 0.35; transform: rotateY(-16deg) translateX(-26px) scale(0.975); }
+      100% { opacity: 1; transform: rotateY(0deg) translateX(0) scale(1); }
+    }
+    .pdf-page-slot.book-flip-next {
+      transform-origin: left center;
+      animation: bookFlipNext 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .pdf-page-slot.book-flip-prev {
+      transform-origin: right center;
+      animation: bookFlipPrev 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Floating Tactile iOS 27 Book Page-Turn Controls & Bottom Folio Bar */
+    .book-nav-btn {
+      display: none;
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(10px) saturate(165%);
+      -webkit-backdrop-filter: blur(10px) saturate(165%);
+      color: var(--ink);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 42;
+      transition: transform 0.12s ease, opacity 0.16s ease;
+    }
+    [data-theme="dark"] .book-nav-btn {
+      background: rgba(38, 38, 42, 0.84);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+    }
+    .book-nav-btn:active { transform: translateY(-50%) scale(0.90); }
+    .book-nav-btn:disabled { opacity: 0.26; pointer-events: none; }
+    #bookPrevBtn { left: 10px; }
+    #bookNextBtn { right: 10px; }
+    body.view-reader.book-flip-mode:not(.native-embed-active):not(.viewer-locked) .book-nav-btn {
+      display: inline-flex;
+    }
+    @media (max-width: 640px) {
+      .book-nav-btn {
+        width: 30px;
+        height: 30px;
+        opacity: 0.82;
+      }
+      #bookPrevBtn { left: 6px; }
+      #bookNextBtn { right: 6px; }
+    }
+
+    #bookFolioBar {
+      display: none;
+      position: fixed;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      align-items: center;
+      gap: 10px;
+      height: 24px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(10px) saturate(165%);
+      -webkit-backdrop-filter: blur(10px) saturate(165%);
+      border: 0.5px solid rgba(15, 23, 42, 0.10);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    [data-theme="dark"] #bookFolioBar {
+      background: rgba(28, 28, 32, 0.84);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+    }
+    body.view-reader.book-flip-mode:not(.native-embed-active) #bookFolioBar {
+      display: inline-flex;
+    }
+    .book-folio-track {
+      width: 64px;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+    }
+    [data-theme="dark"] .book-folio-track {
+      background: rgba(255, 255, 255, 0.18);
+    }
+    #bookFolioFill {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: var(--accent);
+      transition: width 0.22s ease;
+    }
     .pdf-sync-dot {
       display: inline-block;
       width: 7px;
@@ -3203,6 +3402,10 @@
 
           <div class="hdr-group reader-only canvas-pdf-only">
             <select id="pageSelect" aria-label="Jump to page"></select>
+            <button id="bookModeToggleBtn" class="glass-btn active" type="button" title="Toggle Book / Scroll Mode" style="padding: 0 8px; gap: 4px;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span id="bookModeLabel">Book</span>
+            </button>
           </div>
           <div class="hdr-group library-only" style="gap:6px;">
             <span id="libraryPillTitle" style="font-size:11.5px;font-weight:700;color:var(--text-secondary);padding:0 4px;">Library</span>
@@ -3243,6 +3446,16 @@
       </button>
       <div id="viewerLockShield" aria-hidden="true"></div>
       <div id="viewerLivePill" role="status" aria-live="polite"></div>
+      <button id="bookPrevBtn" class="book-nav-btn" type="button" title="Previous Page" aria-label="Previous Page">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button id="bookNextBtn" class="book-nav-btn" type="button" title="Next Page" aria-label="Next Page">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <div id="bookFolioBar" aria-hidden="true">
+        <span id="bookFolioText">1 / 50</span>
+        <span class="book-folio-track"><span id="bookFolioFill"></span></span>
+      </div>
 
       <!-- Book Library View (1st PDF Cover Thumbnail + IslamHouse API v3 Books) -->
       <section id="libraryView" class="library-only" aria-label="Book Library">
@@ -4101,6 +4314,7 @@
         accessMode: readStore('la_access_mode', 'host_only') === 'everyone' ? 'everyone' : 'host_only',
         allowDownload: readStore('la_allow_download', true) !== false,
         view: 'library',
+        bookFlipMode: readStore('la_book_flip_mode', '1') !== '0',
         activeBookType: 'default',
         activeRemotePdfUrl: '',
         activeRemoteTitle: '',
@@ -4789,7 +5003,17 @@
       }
 
       function computeBaseSlotWidth() {
-        const availW = Math.max(260, mainScroll.clientWidth - (window.innerWidth <= 640 ? 44 : 68));
+        const availW = Math.max(240, mainScroll.clientWidth - (window.innerWidth <= 640 ? 28 : 88));
+        if (state.bookFlipMode && !state.nativeEmbedMode) {
+          const padV = document.body.classList.contains('pdf-immersive') ? 52 : 94;
+          const availH = Math.max(220, mainScroll.clientHeight - padV);
+          const curSlot = slots[Math.max(0, Math.min(slots.length - 1, (state.page || 1) - 1))];
+          const pageAspect = (curSlot && curSlot.aspect) ? curSlot.aspect : ((slots[0] && slots[0].aspect) ? slots[0].aspect : DEFAULT_PAGE_ASPECT);
+          const fitW = Math.round(availH / pageAspect);
+          state.slotWidth = Math.max(220, Math.min(availW, Math.round(fitW * (state.zoom / 100))));
+          state.slotHeight = Math.round(state.slotWidth * pageAspect);
+          return;
+        }
         if (isViewerLocked() && f4t.hostVisibleFrac > 0.15) {
           const availH = Math.max(200, mainScroll.clientHeight);
           const pageAspect = (slots[0] && slots[0].aspect) ? slots[0].aspect : DEFAULT_PAGE_ASPECT;
@@ -5276,9 +5500,106 @@
         mobZoomResetBtn.textContent = `${state.zoom}%`;
       }
 
-      function scrollToPage(pageNum, broadcast) {
+      function updateBookFolioUI() {
+        const folioText = document.getElementById('bookFolioText');
+        const folioFill = document.getElementById('bookFolioFill');
+        const prevBtn = document.getElementById('bookPrevBtn');
+        const nextBtn = document.getElementById('bookNextBtn');
+        const total = Math.max(1, state.totalPages || slots.length || 1);
+        const cur = Math.max(1, Math.min(total, state.page || 1));
+        const isBn = state.lang === 'bn';
+        if (folioText) {
+          folioText.textContent = isBn
+            ? `পৃষ্ঠা ${cur} / ${total}${state.syncedPdfUrl && !state.syncedPdfEnded ? '+' : ''}`
+            : `Page ${cur} of ${total}${state.syncedPdfUrl && !state.syncedPdfEnded ? '+' : ''}`;
+        }
+        if (folioFill) {
+          folioFill.style.width = `${Math.round((cur / total) * 100)}%`;
+        }
+        if (prevBtn) prevBtn.disabled = cur <= 1;
+        if (nextBtn) nextBtn.disabled = cur >= total && (!state.syncedPdfUrl || state.syncedPdfEnded);
+      }
+
+      function renderBookFlipPage(pageNum, dir) {
+        if (!slots.length || state.nativeEmbedMode) return;
+        if (state.syncedPdfUrl && !state.syncedPdfEnded && pageNum >= slots.length - 3 && typeof window._ensureSyncedPdfSlots === 'function') {
+          window._ensureSyncedPdfSlots(pageNum + 8);
+        }
+        const clamped = Math.max(1, Math.min(slots.length, Number(pageNum) || 1));
+        const prevPage = state.page || 1;
+        state.page = clamped;
+        if (pageSelect) pageSelect.value = String(clamped);
+        if (!state.isCustomPdf) writeStore('la_pdf_page', clamped);
+        updateActiveChapterUI();
+
+        for (let i = 0; i < slots.length; i++) {
+          const el = slots[i].el;
+          if (!el) continue;
+          const isActive = (i === clamped - 1);
+          el.classList.toggle('book-active', isActive);
+          el.classList.remove('book-flip-next', 'book-flip-prev');
+        }
+        const activeSlot = slots[clamped - 1];
+        if (activeSlot && activeSlot.el) {
+          computeBaseSlotWidth();
+          const aspect = activeSlot.aspect || DEFAULT_PAGE_ASPECT;
+          activeSlot.el.style.width = `${state.slotWidth}px`;
+          activeSlot.el.style.height = `${Math.round(state.slotWidth * aspect)}px`;
+          if (dir === 'next' || (!dir && clamped > prevPage)) {
+            void activeSlot.el.offsetWidth;
+            activeSlot.el.classList.add('book-flip-next');
+          } else if (dir === 'prev' || (!dir && clamped < prevPage)) {
+            void activeSlot.el.offsetWidth;
+            activeSlot.el.classList.add('book-flip-prev');
+          }
+          if (state.isCustomPdf && customPdfDoc && !activeSlot.rendered) {
+            renderCustomPdfPage(activeSlot, activeLoadToken);
+          } else if (!state.isCustomPdf && typeof renderDefaultPage === 'function' && !activeSlot.rendered) {
+            renderDefaultPage(activeSlot);
+          }
+        }
+        if (typeof window._preloadSyncedPages === 'function') {
+          window._preloadSyncedPages(clamped);
+        }
+        // Pre-render adjacent PDF.js / default book pages for 0ms instant page flips
+        if (state.isCustomPdf && customPdfDoc) {
+          if (slots[clamped] && !slots[clamped].rendered) renderCustomPdfPage(slots[clamped], activeLoadToken);
+          if (slots[clamped - 2] && !slots[clamped - 2].rendered) renderCustomPdfPage(slots[clamped - 2], activeLoadToken);
+        }
+        updateBookFolioUI();
+      }
+
+      function setBookFlipMode(enabled, shouldBroadcast) {
+        state.bookFlipMode = Boolean(enabled);
+        writeStore('la_book_flip_mode', state.bookFlipMode ? '1' : '0');
+        document.body.classList.toggle('book-flip-mode', state.bookFlipMode);
+        const btn = document.getElementById('bookModeToggleBtn');
+        const lbl = document.getElementById('bookModeLabel');
+        const isBn = state.lang === 'bn';
+        if (btn) btn.classList.toggle('active', state.bookFlipMode);
+        if (lbl) lbl.textContent = state.bookFlipMode ? (isBn ? 'বই' : 'Book') : (isBn ? 'স্ক্রল' : 'Scroll');
+        if (slots.length && !state.nativeEmbedMode) {
+          if (state.bookFlipMode) {
+            renderBookFlipPage(state.page || 1);
+          } else {
+            for (const sl of slots) {
+              if (sl && sl.el) sl.el.classList.remove('book-active', 'book-flip-next', 'book-flip-prev');
+            }
+            resizeSlotsPreserveScroll();
+            scrollToPage(state.page || 1, false);
+          }
+        }
+        if (shouldBroadcast && f4t.isHost) broadcastState();
+      }
+
+      function scrollToPage(pageNum, broadcast, flipDir) {
         if (state.nativeEmbedMode) return;
-        const clamped = Math.max(1, Math.min(state.totalPages, Number(pageNum) || 1));
+        const clamped = Math.max(1, Math.min(Math.max(state.totalPages, slots.length), Number(pageNum) || 1));
+        if (state.bookFlipMode) {
+          renderBookFlipPage(clamped, flipDir);
+          if (broadcast) broadcastState();
+          return;
+        }
         state.page = clamped;
         pageSelect.value = String(clamped);
         if (!state.isCustomPdf) writeStore('la_pdf_page', clamped);
@@ -5672,6 +5993,16 @@
 
       function applyRemoteReaderPosition(pos) {
         if (!pos) return;
+        if (typeof pos.bookFlipMode === 'boolean' && pos.bookFlipMode !== state.bookFlipMode) {
+          setBookFlipMode(pos.bookFlipMode, false);
+        }
+        if (state.bookFlipMode && typeof pos.page === 'number' && !state.nativeEmbedMode) {
+          if (pos.page > slots.length && state.syncedPdfUrl && !state.syncedPdfEnded && typeof window._ensureSyncedPdfSlots === 'function') {
+            window._ensureSyncedPdfSlots(pos.page + 6);
+          }
+          renderBookFlipPage(pos.page);
+          return;
+        }
         if (typeof pos.hostVisibleFrac === 'number' && pos.hostVisibleFrac > 0.15) {
           if (!f4t.hostVisibleFrac || Math.abs(f4t.hostVisibleFrac - pos.hostVisibleFrac) > 0.03) {
             f4t.hostVisibleFrac = pos.hostVisibleFrac;
@@ -5757,6 +6088,7 @@
             page: pos.page,
             pageOffset: pos.pageOffset,
             hostVisibleFrac: pos.hostVisibleFrac,
+            bookFlipMode: state.bookFlipMode,
             zoom: state.zoom,
             ratio: pos.ratio,
             libType: libState ? libState.type : 'books',
@@ -5984,6 +6316,9 @@
                 break;
               }
               if (state.view !== 'reader') enterReaderView();
+              if (typeof data.bookFlipMode === 'boolean' && data.bookFlipMode !== state.bookFlipMode) {
+                setBookFlipMode(data.bookFlipMode, false);
+              }
               if (typeof data.immersive === 'boolean') {
                 document.body.classList.toggle('pdf-immersive', data.immersive);
                 topBarWrap.classList.toggle('bar-hidden', data.immersive);
@@ -6193,6 +6528,7 @@
         state.view = 'reader';
         document.body.classList.remove('view-library');
         document.body.classList.add('view-reader');
+        document.body.classList.toggle('book-flip-mode', state.bookFlipMode);
         topBarWrap.classList.remove('bar-hidden');
       }
 
@@ -6420,6 +6756,10 @@
               }
               if (img.naturalWidth > 0 && img.naturalHeight > 0) {
                 slot.aspect = img.naturalHeight / img.naturalWidth;
+                if (state.bookFlipMode && slot.pageNum === state.page) {
+                  computeBaseSlotWidth();
+                  slot.el.style.width = `${state.slotWidth}px`;
+                }
                 slot.el.style.height = `${Math.round(state.slotWidth * slot.aspect)}px`;
               }
               img.classList.add('ready');
@@ -6518,6 +6858,7 @@
           if (slots[0]) loadSyncedPageImg(slots[0]);
           if (slots[1]) loadSyncedPageImg(slots[1]);
           if (slots[2]) loadSyncedPageImg(slots[2]);
+          if (state.bookFlipMode) renderBookFlipPage(1);
 
           if (pend) {
             f4t._pendingSyncAfterOpen = null;
@@ -7378,6 +7719,69 @@
 
         libUploadBtn.addEventListener('click', triggerUploadPicker);
         if (backToLibraryBtn) backToLibraryBtn.addEventListener('click', () => enterLibraryView(false));
+
+        const bookModeToggleBtn = document.getElementById('bookModeToggleBtn');
+        if (bookModeToggleBtn) {
+          bookModeToggleBtn.addEventListener('click', () => {
+            if (!canControlApp()) { flashViewerLockPill(); return; }
+            setBookFlipMode(!state.bookFlipMode, true);
+          });
+        }
+        const bookPrevBtn = document.getElementById('bookPrevBtn');
+        const bookNextBtn = document.getElementById('bookNextBtn');
+        if (bookPrevBtn) {
+          bookPrevBtn.addEventListener('click', () => {
+            if (!canControlApp()) { flashViewerLockPill(); return; }
+            if (state.page > 1) scrollToPage(state.page - 1, true, 'prev');
+          });
+        }
+        if (bookNextBtn) {
+          bookNextBtn.addEventListener('click', () => {
+            if (!canControlApp()) { flashViewerLockPill(); return; }
+            scrollToPage(state.page + 1, true, 'next');
+          });
+        }
+        // Horizontal swipe + left/right edge tap in Book Mode
+        let bkSwipeX = 0, bkSwipeY = 0;
+        mainScroll.addEventListener('touchstart', (e) => {
+          if (!state.bookFlipMode || state.view !== 'reader' || state.nativeEmbedMode) return;
+          if (e.touches[0]) { bkSwipeX = e.touches[0].clientX; bkSwipeY = e.touches[0].clientY; }
+        }, { passive: true });
+        mainScroll.addEventListener('touchend', (e) => {
+          if (!state.bookFlipMode || state.view !== 'reader' || state.nativeEmbedMode || !canControlApp()) return;
+          if (!e.changedTouches[0]) return;
+          const dx = e.changedTouches[0].clientX - bkSwipeX;
+          const dy = e.changedTouches[0].clientY - bkSwipeY;
+          if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            if (dx < 0) scrollToPage(state.page + 1, true, 'next');
+            else if (state.page > 1) scrollToPage(state.page - 1, true, 'prev');
+          }
+        }, { passive: true });
+        mainScroll.addEventListener('click', (e) => {
+          if (!state.bookFlipMode || state.view !== 'reader' || state.nativeEmbedMode || !canControlApp()) return;
+          if (e.target.closest('button, select, input, a')) return;
+          const rect = mainScroll.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+          if (relX > 0.72) scrollToPage(state.page + 1, true, 'next');
+          else if (relX < 0.28 && state.page > 1) scrollToPage(state.page - 1, true, 'prev');
+        });
+        window.addEventListener('keydown', (e) => {
+          if (!state.bookFlipMode || state.view !== 'reader' || state.nativeEmbedMode || !canControlApp()) return;
+          if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+          if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+            e.preventDefault();
+            scrollToPage(state.page + 1, true, 'next');
+          } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+            e.preventDefault();
+            if (state.page > 1) scrollToPage(state.page - 1, true, 'prev');
+          }
+        });
+        window.addEventListener('resize', () => {
+          if (state.bookFlipMode && state.view === 'reader' && !state.nativeEmbedMode && slots.length) {
+            renderBookFlipPage(state.page || 1);
+          }
+        });
+        setBookFlipMode(state.bookFlipMode, false);
 
 
         // IslamHouse Category Tabs (Books PDF default + Articles, Fatwa, Audios, Videos, Quran, Posters)
